@@ -77,7 +77,7 @@ button,.onglets,.barre,.chemin{-webkit-user-select:none;user-select:none}
 .dalle .jauge{width:88px;height:9px;margin:5px auto 0}.dalle .jauge i{display:block;height:100%;background:var(--rouge);border-radius:8px}
 .total{margin:-16px 0 20px;color:var(--doux)}.total b{color:var(--encre)}
 .libre{background:var(--clair);border-radius:18px;padding:14px 18px;margin:-14px 0 34px}.libre .btn{margin-top:10px}
-.avance{fill:none;stroke:#fff;stroke-width:14;stroke-dasharray:1;animation:avance 1.1s .5s ease-out backwards}
+.avance{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round;stroke-dasharray:1;animation:avance 1.1s .5s ease-out backwards}
 .dalle.posee .badge{animation:surgit2 .5s .1s backwards}.dalle.la.neuve>i{animation:surgit2 .5s 1.4s backwards,pulse 1.6s 2s ease-in-out infinite}
 @keyframes avance{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes surgit2{from{transform:scale(0)}65%{transform:scale(1.2)}}
 .dalle.la>i{animation:pulse 1.6s ease-in-out infinite}
@@ -174,7 +174,7 @@ dialog{border:0;border-radius:14px;padding:24px;max-width:340px;color:var(--encr
 .a-qui .enonce{margin:0}
 .pied{border-top:0;box-shadow:0 -2px 0 var(--trait)}
 .carte{background:var(--clair);border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 var(--trait)}
-.encart{position:relative;margin-top:32px;padding-right:56px}.encart button{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--doux)}.encart button svg{width:16px;height:16px}
+.encart{position:relative;margin:-10px 0 34px;padding-right:56px}.encart button{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--doux)}.encart button svg{width:16px;height:16px}
 .regl{gap:18px}.regl .carte>b{display:block;font-size:18px;font-weight:800;margin-bottom:4px}
 .rang{background:var(--clair);border:0;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 0 var(--trait);align-items:center}
 .rang .son{width:50px;height:50px;border-radius:50%;padding:0;justify-content:center}
@@ -241,10 +241,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 @media(max-height:700px){.courbe{height:38px}.lecon .tete .ke{width:58px}.tete{margin-bottom:8px}.opt{min-height:50px;padding:11px 14px}.choix{gap:11px}.a-qui>.ke{width:70px}.ecoute{gap:10px}.scene{padding:14px 0}.consigne{margin-bottom:10px;font-size:19px}.a-qui{margin-bottom:12px}.scene>.a-qui,.scene>.ecoute{padding-bottom:8px}.ecoute .son,.ecoute .son:first-child{flex-direction:row;width:auto;height:50px;border-radius:25px;padding:0 15px;font-size:16px;box-shadow:0 4px 0 #cf9408}.ecoute .son .ic,.ecoute .son:first-child .ic{width:24px;height:24px}.pied>.ke{width:58px}}
 .kb .a-qui>.ke{width:56px}.kb .a-qui .visage{width:46px;height:46px}.kb .a-qui{margin-bottom:8px}.kb .a-qui>div{padding:8px 14px;margin-bottom:4px}.kb .consigne{margin-bottom:6px}.kb .groupe .note{display:none}
 @media(max-width:360px){.kb .a-qui .enonce{font-size:17px;line-height:1.25}.kb .a-qui>div{padding:4px 12px}}
-.choisi:empty{display:none}.pied .choisi{color:#6b2a1c}
+.choix.plie .opt:not(.bon):not(.faux){display:none}.tasse .avec .son{display:none}.choix.seule .opt.faux{display:none}.rappel{color:var(--doux);font-weight:600}.choisi:empty{display:none}.pied .choisi{color:#6b2a1c}
 @media(max-height:700px){.pied.faux strong,.rep,.rf,.rf i{display:inline;font-size:inherit;line-height:inherit;font-style:normal}}
 /* DA 4 : fin de leçon, le carreau gagné en grand */
-.page.fin{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding-top:calc(30px + env(safe-area-inset-top))}.fin>*{position:relative;z-index:1}.fin>.confetti{position:fixed;z-index:0}
+.page.fin{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding-top:calc(30px + env(safe-area-inset-top))}.fin>*{position:relative;z-index:1}.fin>.confetti{position:absolute;inset:0 0 auto;z-index:0;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#000 calc(100% - 28px),#0000)}.fin>.confetti i{animation-name:tombeFin}@keyframes tombeFin{to{transform:translateY(calc(var(--h) + 50px)) rotate(var(--r))}}
 .fin h1{font-size:36px;line-height:1.2;margin:0 0 4px}.fin>p{font-weight:600;color:var(--doux);max-width:32ch}
 .trophee{display:flex;align-items:flex-end;justify-content:center;margin:auto 0;padding:22px 0 12px}.trophee .ke{width:128px;margin:0 0 -8px -22px;position:relative}.sans .trophee .ke{width:200px;margin:0}
 .carreau{position:relative}.carreau>.cx{width:176px;height:176px;border-radius:46px;box-shadow:0 0 0 6px var(--clair),0 12px 0 5px #a5452f;display:block}
@@ -273,7 +273,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sauve{background:#ffd98a;border-radius:20px;padding:12px 18px 8px;margin-top:8px}.sauve h2{margin-top:4px!important;margin-bottom:2px!important}.sauve .btn{margin-top:12px}.sauve .pli{margin-top:8px}.sauve .pli .btn{margin-bottom:12px}.sauve #msg{font-weight:700;color:var(--encre);margin:14px 0 4px;scroll-margin:110px}
 .sons-ecrits{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:0 0 16px}.sons-ecrits dt{background:#ffe7a3;border-radius:9px;font-weight:800;text-align:center;min-width:42px;padding:3px 8px}.sons-ecrits dd{margin:0}
 .maj{text-align:center;margin-top:6px}.maj p{font-size:15px;margin:0 auto 12px}.regl .carte ol{margin:12px 0 0;padding-left:22px;color:var(--doux)}.regl .carte img{display:block;border-radius:22px}
-@media(max-width:360px){.vedette{padding-left:16px}.vedette .ke{width:98px}.vedette h2{font-size:22px}.faces .visage{width:52px;height:52px}}
+@media(max-width:360px){.fil .glose:not(:has(b)){display:none}.fil .bulle{padding:10px 14px}.fil .mel{margin:2px 0 8px}.vedette{padding-left:16px}.vedette .ke{width:98px}.vedette h2{font-size:22px}.faces .visage{width:52px;height:52px}}
 #liste>.carte:first-child{margin-top:14px}
 /* DA 5 : finitions. Deux arrondis (16 commandes, 20 cartes), une épaisseur (4 px), un seul geste d'appui */
 .btn,.opt,.mot,.saisie,.son{border-radius:16px}.carte,.fiche,.dit-ke,.panneau,.bulle,.libre,dialog{border-radius:20px}
@@ -287,6 +287,15 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .g:active{background:#ffe08a}
 textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
 .saisie::placeholder{color:#7a5a48;opacity:1}
+/* DA v3-4 : Écouter et Lentement côte à côte */
+@media(max-width:400px){.bulle .son{font-size:16px;gap:5px;padding:8px 9px;margin-right:6px}.bulle .son .ic{width:20px;height:20px}}
+@media(max-width:360px){.fiche .son{font-size:16px;gap:5px;padding:8px 9px;margin-right:6px}.fiche .son .ic{width:20px;height:20px}}
+/* DA v3-5 : la fenêtre « Quitter » garde une marge sur petit écran */
+dialog{box-sizing:border-box;max-width:min(388px,calc(100vw - 36px))}@media(max-width:360px){dialog{padding:20px 14px}}
+/* DA v3-6 : lignes à déplier, de l'air sur deux lignes et sous le texte */
+.pli summary{box-sizing:border-box;padding:10px 0}.liste>.pli>p:last-child{margin-bottom:0;padding-bottom:16px}
+/* DA v3-8 : consigne au milieu de la zone vide */
+.ligne:empty{align-content:center}
 </style>
 </head>
 <body>
@@ -295,7 +304,9 @@ textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
 <script src="audio.js"></script>
 <script>
 "use strict";
-const U=UNITES;
+// Espaces insécables du français : un guillemet ou un « ? » ne passe jamais seul à la ligne
+const lie=s=>s.replace(/« /g,"«\u00a0").replace(/ ([»?!;:])/g,"\u00a0$1");
+const U=JSON.parse(lie(JSON.stringify(UNITES)));
 const TON={
  ngang:{n:"plat",e:"ma",s:"fantôme",d:"Voix plate, assez haute. Aucun signe à l'écrit.",c:[[0,3],[1,3]],v:"ma"},
  sac:{n:"montant",e:"má",s:"maman",d:"La voix monte. Signe : á.",c:[[0,0],[.35,1],[1,6]],v:"má"},
@@ -390,9 +401,9 @@ function chanter(k){ // voyelle « a » de synthèse qui suit la courbe du ton
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.05);g.gain.setValueAtTime(.9,t+D-.12);g.gain.linearRampToValueAtTime(0,t+D);
  g.connect(ac.destination);o.start(t);o.stop(t+D+.05)}
 const sons=t=>aSon(t)?`<button class="son" data-dire="${esc(t)}">${ic("son")}Écouter</button><button class="son" data-lent="${esc(t)}">${ic("lent")}Lentement</button>`:"";
-const courbe=k=>`<svg class="courbe" viewBox="0 0 110 60" aria-hidden="true"><path d="M${TON[k].c.map(([x,y])=>(8+x*94).toFixed()+" "+(33-y*2.9).toFixed()).join("L")}"/></svg>`;
+const courbe=k=>`<svg class="courbe" viewBox="0 0 110 60" preserveAspectRatio="xMinYMid" aria-hidden="true"><path d="M${TON[k].c.map(([x,y])=>(8+x*94).toFixed()+" "+(33-y*2.9).toFixed()).join("L")}"/></svg>`;
 const melodie=s=>`<span class="mel" aria-label="Prononciation : ${esc(lire(s))}">${syls(s).map(x=>`<span>${x.t?`<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M${TON[x.t].c.map(([a,y])=>(3+a*28).toFixed(1)+" "+(11-y*.95).toFixed(1)).join("L")}"/></svg>`:""}${esc(x.s)}</span>`).join("")}</span>`;
-const DICO=new Map([...MOTS.map(x=>[x.vi.toLowerCase(),x.fr]),...GLOSES.map(g=>g.split("|"))]);
+const DICO=new Map([...MOTS.map(x=>[x.vi.toLowerCase(),x.fr]),...GLOSES.map(g=>lie(g).split("|"))]);
 function decoupe(vi,dico=DICO){const m=vi.split(/\s+/),p=s=>s.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N} ]/gu,"").trim();let h="";
  for(let i=0;i<m.length;){let k=Math.min(4,m.length-i);for(;k>0;k--){const s=m.slice(i,i+k);if(dico.has(p(s.join(" ")))&&!s.slice(0,-1).some(w=>/[?!.,…]$/.test(w)))break}
   const s=m.slice(i,i+(k||1)).join(" ");h+=k?`<button class="g" data-g="${esc(p(s))}" data-s="${esc(dico.get(p(s)))}">${esc(s)}</button> `:esc(s)+" ";i+=k||1}return h.trim()}
@@ -508,15 +519,15 @@ function accueil(vise,pose){
  if(nouvelle&&!pose)return location.reload();if(ecran==="fin")change();ecran="accueil";ses=null;jourVu=jour();taire();
  const n=dus().length,suiv=L.find(l=>!S.fait[l.id]),p=pointsJour(),c=cours(),but=c&&L.find(l=>l.id===c.id)||suiv,nf=L.filter(l=>S.fait[l.id]).length;
  app.innerHTML=`<div class="page"><header class="haut"><h1 class="nom">Dạ!</h1><span class="stat">${FLAMME}<b>${serie()}</b> jour${serie()>1?"s":""}</span><span class="stat"><svg viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg><b>${S.xp}</b> points</span><div class="but"><div class="jauge" role="progressbar" aria-label="Objectif du jour" aria-valuenow="${Math.min(p,BUT)}" aria-valuemax="${BUT}"><i style="width:${Math.min(100,p/BUT*100)}%"></i></div>${p>=BUT?"Objectif atteint":`${p}/${BUT} aujourd'hui`}</div></header>
- ${seule&&!installee&&!encartFerme()?`<div class="carte encart"><button id="fermer" aria-label="Masquer ce conseil">${ic("croix")}</button><b>Installe Dạ sur ton iPhone</b><p>Dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Laisse « Ouvrir comme app web » activé, puis touche Ajouter.</p></div>`:""}
  <div class="accroche">${ke(p>=BUT?"joie":"")}<p class="dit-ke">${motKe(n)}</p></div>
  ${garde||distant?"":`<p class="intro"><b>Ce navigateur refuse d'enregistrer ta progression.</b> Copie-la depuis les réglages avant de fermer.</p>`}
  <div class="actions">${but?`<button class="btn" data-l="${but.id}">${c?"Reprendre":S.xp?"Continuer":"Commencer"} : ${but.t}</button>`:""}${n?`<button class="btn${but?" sec":""}" id="rev">Réviser (${n})</button>`:""}</div>
+ ${seule&&!installee&&!encartFerme()?`<div class="carte encart"><button id="fermer" aria-label="Masquer ce conseil">${ic("croix")}</button><b>Installe Dạ sur ton iPhone</b><p>Dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Laisse « Ouvrir comme app web » activé, puis touche Ajouter.</p></div>`:""}
  ${S.libre?`<div class="libre"><p><b>Toutes les leçons sont ouvertes.</b> Le chemin ne te guide plus dans l'ordre.</p><button class="btn sec" id="ferm">Suivre le chemin</button></div>`:""}
  <p class="total"><b>${nf}</b> leçon${nf>1?"s":""} terminée${nf>1?"s":""} sur ${L.length}</p>
  ${U.map((u,i)=>chemin(u,i,suiv,pose)).join("")}</div>${onglets()}`;
  tracer();
- app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(b.classList.contains("close"))annonce(`Termine d'abord « ${suiv.t} ».`);else if(pret())lancer(L.find(l=>l.id===b.dataset.l))});
+ app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(b.classList.contains("close"))annonce(`Termine d'abord « ${suiv.t} ».`);else if(pret())lancer(L.find(l=>l.id===b.dataset.l))});
  if($("#fermer"))$("#fermer").onclick=()=>{try{localStorage.setItem("da-encart","0")}catch{}$(".encart").remove()};
  if(S.libre)$("#ferm").onclick=()=>{S.libre=false;S.libreT=Date.now();save();accueil()};if(n)$("#rev").onclick=reviser;const la=$(".dalle.la");if(vise===true&&la)la.scrollIntoView({block:"center"});else scrollTo(0,vise==="ici"?posAccueil:0)}
 function carnet(){
@@ -537,9 +548,9 @@ function reglages(){
  <section class="sauve"><h2>Ta progression</h2><p>${distant&&etatSync==="ok"?"Elle te suit d'un appareil à l'autre, dans ton compte.":!garde?"Elle ne peut pas être enregistrée ici. Copie-la avant de fermer.":"Elle est seulement sur cet appareil. Garde une copie dans tes notes."}</p><button class="btn" id="cop">Copier ma sauvegarde</button><p id="msg" role="status"></p>
  <details class="pli" id="rest"><summary>Restaurer une sauvegarde${CHEVRON}</summary><textarea id="sv" class="saisie" rows="3" aria-label="Sauvegarde" placeholder="Colle ici le texte copié"></textarea><button class="btn sec" id="imp">Restaurer</button></details></section>
  <section><h2>Bien prononcer</h2><div class="carte liste">
- <details class="pli"><summary>Lire la prononciation écrite${CHEVRON}</summary><p>C'est une approximation à la française. Le petit trait au-dessus de chaque syllabe montre la mélodie de la voix.</p><dl class="sons-ecrits"><dt>ư</dt><dd>comme « eu », lèvres étirées</dd><dt>th</dt><dd>un t soufflé</dd><dt>kh</dt><dd>un k qui frotte</dd><dt>h</dt><dd>toujours soufflé, comme en anglais</dd><dt>r</dt><dd>proche du r anglais, pas dans la gorge</dd><dt>ng</dt><dd>comme à la fin de « parking »</dd></dl></details>
+ <details class="pli"><summary>Lire la prononciation écrite${CHEVRON}</summary><p>C'est une approximation à la française. Le petit trait au-dessus de chaque syllabe montre la mélodie de la voix.</p><dl class="sons-ecrits"><dt>ư</dt><dd>comme « eu », lèvres étirées</dd><dt>th</dt><dd>un t soufflé</dd><dt>kh</dt><dd>un k qui frotte</dd><dt>h</dt><dd>toujours soufflé, comme en anglais</dd><dt>r</dt><dd>proche du r anglais, pas dans la gorge</dd><dt>ng</dt><dd>comme à la fin de « parking »</dd></dl></details>
  <details class="pli"><summary>La voix que tu entends${CHEVRON}</summary><p>C'est une voix de synthèse, annoncée avec l'accent du Sud. Si sa famille prononce autrement, imite sa famille.</p></details></div></section>
- ${seule?`<section class="maj"><p id="ver" role="status">Dạ se met à jour toute seule quand tu as internet.</p><button class="btn sec" id="maj">Chercher une mise à jour</button></section>`:`<section><h2>L'icône sur ton iPhone</h2><div class="carte"><img src="logo.png" alt="Logo de Dạ : Kè le gecko" width="96" height="96"><ol><li>Garde le doigt sur le logo et enregistre-le dans Photos.</li><li>Dans Raccourcis, crée un raccourci « Ouvrir les URL » avec le lien de cette page.</li><li>Choisis « Sur l'écran d'accueil », touche l'icône proposée et prends le logo dans tes photos.</li></ol></div></section>`}</div></div>${onglets()}`;
+ ${seule?`<section class="maj"><p id="ver" role="status">Dạ se met à jour toute seule quand tu as internet.</p><button class="btn sec" id="maj">Chercher une mise à jour</button></section>`:`<section><h2>L'icône sur ton iPhone</h2><div class="carte"><img src="logo.png" alt="Logo de Dạ : Kè le gecko" width="96" height="96"><ol><li>Garde le doigt sur le logo et enregistre-le dans Photos.</li><li>Dans Raccourcis, crée un raccourci « Ouvrir les URL » avec le lien de cette page.</li><li>Choisis « Sur l'écran d'accueil », touche l'icône proposée et prends le logo dans tes photos.</li></ol></div></section>`}</div></div>${onglets()}`;
  if(seule){const dit=t=>{if($("#ver"))$("#ver").textContent=t};numero().then(v=>v&&dit(`Version ${v}. Dạ se met à jour toute seule quand tu as internet.`));
   $("#maj").onclick=async()=>{if(nouvelle)return location.reload();if(!sw)return dit("La mise à jour n'est pas possible dans ce navigateur.");dit("Je cherche…");
    try{await sw.update();if(sw.installing||sw.waiting){voulue=true;dit("Nouvelle version trouvée. Dạ redémarre dans un instant.");sw.installing?.addEventListener("statechange",e=>{if(e.target.state==="redundant"){voulue=false;dit("Le téléchargement n'a pas abouti. Réessaie.")}})}else dit("Tu as déjà la dernière version.")}
@@ -637,7 +648,7 @@ function fabriquer(l){
 const q=(x,i)=>DESSINS.includes(x)&&i%2===0?image(x):i%3===2&&aSon(x.vi)?qcm(x,"ecoute"):qcm(x,i%2?"fv":"vf"),carte=x=>({k:"carte",x}),A=l.w.slice(0,3),B=l.w.slice(3);
  return[...A.map(carte),...mel(A).map(q),...B.map(carte),...mel(B).map(q),{k:"paires",w:l.w},...(l.q||[]).map(situ),...l.p.flatMap((x,i)=>[carte(x),i%2?ordre(x):qcm(x,"vf")]),...mel(l.p).map((x,i)=>i%2?trou(x):ordre(x)),ecrire(mel(l.w)[0]),...mel(l.p).slice(0,2).map(x=>({k:"voix",x}))]}
 // Leçons commencées, une par id. L'ancien format n'en gardait qu'une : {id,file,fait,err}
-const CLC="da-cours",enTrain=()=>{try{const o=JSON.parse(localStorage.getItem(CLC)||"null")||{};return o.id&&o.file?{[o.id]:o}:o}catch{return{}}};
+const CLC="da-cours",enTrain=()=>{try{const o=JSON.parse(lie(localStorage.getItem(CLC)||"null"))||{};return o.id&&o.file?{[o.id]:o}:o}catch{return{}}};
 const cours=id=>{const o=enTrain();return Object.keys(o).filter(k=>(!id||k===id)&&o[k]?.file?.length&&L.some(l=>l.id===k)).map(k=>({...o[k],id:k})).sort((a,b)=>(b.t||0)-(a.t||0))[0]||null};
 // Un dialogue compte pour toutes ses répliques à venir
 const reste=f=>f.reduce((n,e)=>n+(e.k==="dia"?Math.ceil((e.f.length-e.i)/2):1),0),pct=c=>Math.round(c.fait/(c.fait+reste(c.file))*100);
@@ -646,22 +657,37 @@ const oublier=id=>{try{const o=enTrain();delete o[id];localStorage.setItem(CLC,J
 function lancer(l){retenir();const c=cours(l.id),vrai=x=>TOUT.find(y=>cle(y)===cle(x)&&y.fr===x.fr)||x;
  if(c)ses={l,file:c.file.map(e=>({...e,...(e.x?{x:vrai(e.x)}:{}),...(e.w?{w:e.w.map(vrai)}:{}),...(e.k==="dia"&&l.dia?.length===e.f.length?{f:l.dia}:{})})),fait:c.fait,err:c.err};
  else ses={l,file:fabriquer(l),fait:0,err:0};montrer()}
-function reviser(){retenir();const v=mel(dus()).slice(0,15);if(v.length){ses={l:null,file:v.map(auHasard),fait:0,err:0};montrer()}}
+// Les mots ratés d'abord (le moins récemment vu en tête, pour qu'aucun ne reste bloqué), puis les plus en retard
+const aRevoir=()=>mel(dus()).map(x=>[x,S.srs[cle(x)]]).sort(([,a],[,b])=>a.b&&b.b?(a.d<b.d?-1:a.d>b.d?1:0):!a.b&&!b.b?(a.t||0)-(b.t||0):a.b?1:-1).map(z=>z[0]);
+function reviser(){retenir();const v=mel(aRevoir().slice(0,15));if(v.length){ses={l:null,file:v.map(auHasard),fait:0,err:0};montrer()}}
 
 // ---------- Déroulé
 let valider=null;
-const sortir=()=>{taire();ses?.parle?parler():accueil("ici")},appuyer=()=>{if(pret())valider?.()};
+// Points gagnés ; le jour compte pour la série, sauf si on dit non
+const gagner=(n,compte=true)=>{S.auj={j:jour(),n:pointsJour()+n};S.xp+=n;if(compte&&S.jour<jour()){S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save()};
+// Révision quittée en route : 1 point toutes les 3 réponses, 5 au plus ; le jour compte dès 5 réponses
+const partiel=()=>{const n=ses&&!ses.l&&!ses.parle&&ecran==="lecon"&&ses.rep||0;return{n,pts:Math.min(5,n/3|0),compte:n>=5}};
+const resteGarde=()=>{const{pts,compte}=partiel();return`Tu gardes les mots revus${pts?` et ${pts} point${pts>1?"s":""}`:""}.${compte&&S.jour<jour()?" Ta journée compte.":""}`};
+const sortir=()=>{taire();const q=partiel();if(q.pts)gagner(q.pts,q.compte);ses?.parle?parler():accueil("ici")},appuyer=()=>{if(pret())valider?.()};
 function cadre(html,btn="Vérifier",actif=false){
  const tot=ses.fait+reste(ses.file);
  app.innerHTML=`<div class="lecon"><div class="barre"><button id="quit" aria-label="Quitter la leçon">${ic("croix")}</button><div class="jauge" role="progressbar" aria-label="Avancement" aria-valuenow="${ses.fait}" aria-valuemax="${tot}"><i style="width:${ses.fait/tot*100}%"></i></div></div><div class="scene">${html}</div><div class="pied" id="pied"><div id="retour" role="status"></div><button class="btn" id="ok" ${actif?"":"disabled"}>${btn}</button></div></div>`;
- $("#quit").onclick=()=>{if(!ses.fait)return sortir();const d=document.createElement("dialog");d.innerHTML=`<b>${ses.l?"Quitter la leçon ?":ses.parle?"Arrêter de répéter ?":"Quitter la révision ?"}</b><br>${ses.l?"Tu la reprendras exactement ici.":ses.parle?"Tu pourras recommencer quand tu veux, avec d'autres phrases.":"Les mots déjà revus sont gardés."}<div><button class="btn" id="rester">Continuer</button><button class="btn sec" id="partir">Quitter</button>${ses.l?`<button class="btn sec" id="debut">Recommencer au début</button>`:""}</div>`;app.append(d);d.onclose=()=>d.remove();d.showModal();d.querySelector("#rester").onclick=()=>d.close();d.querySelector("#partir").onclick=sortir;if(ses.l)d.querySelector("#debut").onclick=()=>{const l=ses.l;oublier(l.id);lancer(l)}};
+ $("#quit").onclick=()=>{if(!ses.fait)return sortir();const d=document.createElement("dialog");d.innerHTML=`<b>${ses.l?"Quitter la leçon ?":ses.parle?"Arrêter de répéter ?":"Quitter la révision ?"}</b><br>${ses.l?"Tu la reprendras ici.":ses.parle?"Tu pourras recommencer quand tu veux, avec d'autres phrases.":resteGarde()}<div><button class="btn" id="rester">Continuer</button><button class="btn sec" id="partir">Quitter</button>${ses.l?`<button class="btn sec" id="debut">Recommencer au début</button>`:""}</div>`;app.append(d);d.onclose=()=>d.remove();d.showModal();d.querySelector("#rester").onclick=()=>d.close();d.querySelector("#partir").onclick=sortir;if(ses.l)d.querySelector("#debut").onclick=()=>{const l=ses.l;oublier(l.id);lancer(l)}};
  $("#ok").onclick=appuyer;change();scrollTo(0,0)}
 function suite(){ses.fait++;ses.file.shift();if(ses.file.length){garder();montrer()}else fin()}
 const bravo=()=>{const n=ses.combo;return["Đúng rồi !","Giỏi quá !","Hay quá !"][n%3]+" C'est juste."+(n>=3?`<span class="suitebonne">${n} d'affilée</span>`:"")};
-// Le panneau de correction ne doit pas cacher les choix
-const montrerChoix=()=>{const c=$(".scene>.choix"),p=$("#pied");if(!c||!p)return;const q=e=>e.getBoundingClientRect(),m=q(c).bottom+10-q(p).top;if(m>0)scrollBy(0,m);
+// Après « Vérifier » : question, bonne réponse et « Continuer » visibles. S'il manque de la place, on replie les choix
+// qui ne servent plus ; s'il en manque encore, la question est rappelée dans la correction
+const montrerChoix=()=>{const c=$(".scene>.choix"),p=$("#pied"),e=ses.file[0];if(!p)return;const q=z=>z.getBoundingClientRect(),haut=q($(".barre")).bottom;
+ // « Traduis » et « Écris » : la réponse est écrite dans la correction, on remontre la question
+ if(!c){const y=$(".a-qui")?q($(".a-qui")).top-haut-4:0;if(y<0)scrollBy(0,y);return}
+ const Q=e.k==="dia"?[...app.querySelectorAll(".avec .dec>p:first-child")].pop():e.k==="trou"?$(".consigne"):$(".a-qui .enonce,.a-qui .vi"),tient=()=>q(c).bottom+10-q(Q).top<=q(p).top-haut-4;
+ if(Q&&!tient()){c.classList.add("plie");if(!tient())$(".scene").classList.add("tasse");if(!tient()&&!$(".rappel")){const d=e.f?.[e.i],t=d?`${d[0]} : ${d[1]}`:e.q||(e.k==="trou"?e.x.fr:Q.textContent);if(!$("#retour").textContent.includes(t))$("#retour").insertAdjacentHTML("afterbegin",`<p class="rappel">${esc(t)}</p>`)}}
+ const B=c.querySelector(".bon");if(B&&q(p).top-haut-16<q(B).height+(c.querySelector(".faux")?.offsetHeight+13||0)&&$(".choisi")?.textContent)c.classList.add("seule"); // le mauvais choix est déjà rappelé en bas
+ const m=q(c).bottom+10-q(p).top;if(m>0)scrollBy(0,m);
+ if(Q&&tient()&&q(Q).top<haut+4)scrollBy(0,q(Q).top-haut-4);
  // Pas assez de place pour tous les choix : la bonne réponse d'abord
- const b=c.querySelector(".bon"),d=b?q(b).top-6-q($(".barre")).bottom:0;if(d<0)scrollBy(0,d)};
+ const d=B?q(B).top-6-haut:0;if(d<0)scrollBy(0,d)};
 // Kè réagit là où il est ; s'il n'est pas dans la question ou s'il est caché, il surgit dans le pied
 function reagir(ok){change();$(".lecon").classList.add("serre");ses.combo=ok?(ses.combo||0)+1:0;const p=$("#pied"),h=ok?"joie":"triste";p.classList.add(ok?"bon":"faux");bruit(ok?"oui":"non");
  queueMicrotask(()=>{if(!p.isConnected)return;const k=$(".a-qui .ke"),r=k?.getBoundingClientRect();if(k&&r.top>=0&&r.bottom<p.getBoundingClientRect().top+12)k.outerHTML=ke(h);else {p.insertAdjacentHTML("afterbegin",ke(h,"petit"));montrerChoix()}})}
@@ -669,7 +695,7 @@ function reagir(ok){change();$(".lecon").classList.add("serre");ses.combo=ok?(se
 // « ba » : papa ou trois, selon la leçon de la question
 const choisi=(e,sel)=>{const x=e.x,l=x.phr?PHR:MOTS,ici=z=>(e.k==="image"?IMAGES[z.vi]:e.sens==="vf"?z.fr:z.vi)===sel,y=e.k==="trou"?DICO.has(sel)&&{vi:sel,fr:DICO.get(sel)}:l.find(z=>ici(z)&&rang(x,z)===0)||l.find(ici);const fr=y&&(y.vi+y.fr).length>40?y.fr.replace(/ \([^)]*\)$/,""):y?.fr;return y?`Tu as choisi : ${y.vi} = ${fr}`:""};
 function verdict(ok,bon,note,x,sel){
- const e=ses.file[0];if(x)noter(x,ok&&!e.bis);
+ const e=ses.file[0];ses.rep=(ses.rep||0)+1;if(x)noter(x,ok&&!e.bis);
  if(!ok){ses.err++;ses.file.push({...e,bis:1,...(e.o&&!/^t(oreille|signe)$/.test(e.k)?{o:mel(e.o)}:{}),...(e.m?{m:mel(e.m)}:{})})}
  save();reagir(ok);garder(ses.file.slice(1),ses.fait+1); // quitter maintenant ne fait pas perdre l'erreur
  const[rv,rf]=bon.split(" = ");
@@ -707,7 +733,7 @@ function montrer(){
   cadre(`<p class="consigne">Relie les paires</p><div class="choix deux">${cs.map(c=>`<button class="opt">${esc(c.t)}</button>`).join("")}</div>`,"Continuer");
   const bs=[...app.querySelectorAll(".opt")];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(z=>z.classList.remove("faux"));
    if(sel===null||cs[sel].c===cs[i].c){if(sel!==null)bs[sel].classList.remove("sel");sel=i;b.classList.add("sel");if(!cs[i].c)dire(cs[i].t);return}
-   bs[sel].classList.remove("sel");if(cs[sel].x===cs[i].x){[b,bs[sel]].forEach(z=>{z.disabled=true;z.classList.add("pris")});if(++n===g.length){$("#ok").disabled=false;valider=suite;$("#ok").focus({preventScroll:true})}}else[b,bs[sel]].forEach(z=>z.classList.add("faux"));sel=null})}
+   bs[sel].classList.remove("sel");if(cs[sel].x===cs[i].x){[b,bs[sel]].forEach(z=>{z.disabled=true;z.classList.add("pris")});if(++n===g.length){$("#ok").disabled=false;valider=suite;$("#ok").focus({preventScroll:true})}}else{[b,bs[sel]].forEach(z=>z.classList.add("faux"));e.rates??=[];[cs[sel].x,cs[i].x].forEach(m=>{if(!e.rates.includes(cle(m))){e.rates.push(cle(m));ses.err++;noter(m,false)}});save();garder()}sel=null})}
  else if(e.k==="tcarte"){const t=TON[e.t];cadre(`<p class="consigne">Ton ${t.n}</p><div class="fiche">${courbe(e.t)}<p class="vi" lang="vi">${t.e}</p><p class="sens">${t.s}</p><p class="note">${t.d} Écoute, puis imite la mélodie à voix haute.</p><button class="son" data-ton="${e.t}">${ic("son")}Mélodie seule</button>${sons(t.v)}</div>`,"Continuer",true);valider=suite}
  else if(e.k==="toreille"){cadre(`<p class="consigne">Quelle mélodie entends-tu&nbsp;?</p><div class="ecoute"><button class="son" data-ton="${e.t}">${ic("son")}Écouter</button></div>`+options(e.o,e.t,ok=>verdict(ok,`ton ${TON[e.t].n}`,TON[e.t].d),k=>courbe(k)+`${TON[k].n}`,"deux")+`<p class="note">Pas de son ? Désactive le mode silencieux.</p>`);chanter(e.t)}
  else if(e.k==="tsigne"){const t=TON[e.t];cadre(`<p class="consigne">Quelle est la mélodie de :</p>${enonce(null,`<p class="vi" lang="vi">${t.e}</p>`)}`+options(e.o,e.t,ok=>{verdict(ok,`ton ${t.n}`,`${t.e} = ${t.s}. ${t.d}`);chanter(e.t)},k=>courbe(k)+TON[k].n,"deux"))}
@@ -768,7 +794,7 @@ function parler(y=0){
  app.innerHTML=`<div class="page">${entete("Parler")}
  <section class="vedette"><div><h2>Répète après&nbsp;Kè</h2><p>Huit phrases ${appris.length?"que tu connais":"pour débuter"}, à dire à voix haute.</p><button class="btn" id="rep">Commencer</button></div>${ke()}</section>
  <section class="partie"><h2>Discuter</h2><p>Claude joue le rôle et corrige tes phrases. Ça compte dans l'utilisation de ton compte Claude.</p>${SAMPLE?`<div class="carte liste">${PERSOS.map((p,i)=>`<button class="perso" data-p="${i}">${visage(p.n)}<span>${p.n}<small>${p.d}</small></span>${CHEVRON}</button>`).join("")}</div>`:`<div class="bande"><span class="faces">${PERSOS.map(p=>visage(p.n)).join("")}</span>${seule?`<a class="btn sec" href="${PAGE}" target="_blank" rel="noopener">Ouvrir sur la page Claude</a>`:`<p><b>${sampleVu?"La conversation n'est pas disponible ici. Ouvre la page dans Safari, connecté à ton compte Claude.":"Connexion en cours…"}</b></p>`}</div>`}</section>
- <section class="partie"><div class="titre-etat"><h2>Le micro</h2><span class="etat${micro?" oui":""}">${!SR?"Indisponible ici":micro?"Actif":"Coupé"}</span></div><p>${!SR?`${installee?"L'appli installée ne peut pas écouter ici.":"Ce navigateur ne sait pas écouter. Essaie dans Safari."} Tu peux répéter sans vérification.`:micro?"Le téléphone vérifie ce que tu dis.":"Touche le bouton, accepte le micro, puis dis « xin chào ». Si la page se recharge, reviens ici et réessaie."}</p>${SR?`<button class="btn sec micro" id="essai">${micro?"Tester le micro":"Activer le micro"}</button>`:""}<p id="em" role="status"></p>
+ <section class="partie"><div class="titre-etat"><h2>Le micro</h2><span class="etat${micro?" oui":""}">${!SR?"Indisponible ici":micro?"Actif":"Coupé"}</span></div><p>${!SR?`${installee?"L'appli installée ne peut pas écouter ici.":"Ce navigateur ne sait pas écouter. Essaie dans Safari."} Tu peux répéter sans vérification.`:micro?"Le téléphone vérifie ce que tu dis.":"Touche le bouton, accepte le micro, puis dis « xin chào ». Si la page se recharge, reviens ici et réessaie."}</p>${SR?`<button class="btn sec micro" id="essai">${micro?"Tester le micro":"Activer le micro"}</button>`:""}<p id="em" role="status"></p>
  ${SR?`<details class="pli"${micro?"":" open"}><summary>Ce qu'il faut savoir${CHEVRON}</summary><p>Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).</p><p>Le téléphone devine parfois un mot grâce au reste de la phrase. Le vrai test, c'est l'oreille de ta copine.</p></details>`:""}</section></div>${onglets()}`;
  $("#rep").onclick=()=>{const v=mel(appris.length?appris:L.slice(0,3).flatMap(l=>l.p)).slice(0,8);ses={l:null,parle:1,file:v.map(x=>({k:"voix",x})),fait:0,err:0};montrer()};
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>discuter(PERSOS[b.dataset.p]));
@@ -794,7 +820,8 @@ function discuter(p){
   const der=fil[fil.length-1];
   $("#bas").innerHTML=attend?`<p class="note">${p.n} écrit…</p>`:faute?`<p>${esc(faute)}</p><button class="btn sec" id="re">Réessayer</button>`:der?.idees?.length?`<p class="note">Tu peux répondre :</p><div class="idees">${der.idees.map((i,k)=>`<button class="opt" data-i="${k}"><span lang="vi">${esc(i.vi)}</span><small>${esc(lire(i.vi))}</small><small>${esc(i.fr)}</small></button>`).join("")}</div>${n===0&&voixTel()?`<p class="note">La voix du téléphone a en général l'accent du Nord : fie-toi plutôt à la prononciation écrite.</p>`:""}`:"";
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>envoi(der.idees[b.dataset.i].vi));if($("#re"))$("#re").onclick=demander;
-  $("#env").disabled=attend||!!faute;scrollTo(0,document.body.scrollHeight)};
+  $("#env").disabled=attend||!!faute;scrollTo(0,document.body.scrollHeight);
+  const h=$("#fil").lastElementChild?.getBoundingClientRect().top-$(".barre").getBoundingClientRect().bottom-10;if(h<0)scrollBy(0,h)};
  async function demander(){if(attend)return;attend=true;faute="";dessin();stop=new AbortController();
   try{const msgs=hist.length>17?[hist[0],...hist.slice(-16)]:hist,r=await SAMPLE(msgs,{signal:stop.signal,modelTier:"default",cache:false}),o=lireRep(r.text);
    hist.push({role:"assistant",content:r.text});const m=fil[fil.length-1];if(m?.moi)m.corr=o.corr;fil.push(o)}
@@ -809,14 +836,16 @@ function discuter(p){
 function fin(){
  const l=ses.l,gain=(l?10:5)+(ses.err?0:5);
  const avant=pointsJour(),neuf=l&&!S.fait[l.id];if(l){oublier(l.id);S.fait[l.id]=Math.max(+S.fait[l.id]||0,ses.err?1:2);[...l.w,...l.p].forEach(x=>S.srs[cle(x)]??={b:1,d:jour(1),t:Date.now()})}
- S.xp+=gain;S.auj={j:jour(),n:avant+gain};if(S.jour<jour()){S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save();if(distant){clearTimeout(minuterie);minuterie=0;envoyer()}ecran="fin";
+ gagner(gain);if(distant){clearTimeout(minuterie);minuterie=0;envoyer()}ecran="fin";
  const encoreDus=!l&&!ses.parle?dus().length:0,obj=avant<BUT&&avant+gain>=BUT;
  // Le carreau gagné prend sa place dans la rangée du chapitre
  const rang=l?L.filter(z=>z.u===l.u):[],nb=rang.filter(z=>S.fait[z.id]).length,parfait=l&&!ses.err,phrase=ses.parle?"":ses.err?`${ses.err} erreur${ses.err>1?"s":""} corrigée${ses.err>1?"s":""}`:l?"":"Sans faute";
- app.innerHTML=`<div class="page fin${l?"":" sans"}">${confettis()}<h1>${l?parfait?"Sans faute !":"Leçon réussie !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?nb===rang.length?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>
+ app.innerHTML=`<div class="page fin${l?"":" sans"}">${confettis()}<h1>${l?parfait?"Sans faute !":"Leçon réussie !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?nb===rang.length?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>
  <div class="trophee">${l?`<div class="carreau${parfait?" or":""}">${dalle(l.u,"fait")}${parfait?`<svg class="badge" viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg>`:""}</div>`:""}${ke("joie")}</div>
  ${l?`<div class="rangee" role="img" aria-label="${nb} carreaux posés sur ${rang.length} dans ce chapitre">${rang.map(z=>`<i class="${z.id===l.id?"ici":""}">${dalle(z.u,S.fait[z.id]?"fait":"ferme")}</i>`).join("")}</div><p class="chap">${U[l.u].t} : ${nb} sur ${rang.length}</p>`:""}
  <div class="gain"><b>+${gain} points</b><p>${serie()} jour${serie()>1?"s":""} de suite${phrase?` · ${phrase}`:""}</p></div><button class="btn" id="ok">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard">Plus tard</button>`:""}</div>`;bruit("fin");
+ // Les confettis tombent seulement entre la phrase du haut et la rangée (ou les points) : jamais derrière un texte
+ const cf=$(".confetti");if(cf){const haut=$(".fin>p").getBoundingClientRect().bottom+4,h=($(".rangee")||$(".gain b")).getBoundingClientRect().top-10-haut;cf.style.top=haut+scrollY+"px";cf.style.height=h+"px";cf.style.setProperty("--h",h+"px")}
  const pose=neuf?l.id:"",sortie=encoreDus?reviser:ses.parle?()=>parler():()=>neuf?accueil(true,pose):accueil("ici");valider=sortie;$("#ok").onclick=appuyer;if(encoreDus)$("#tard").onclick=()=>{if(pret())accueil("ici")};change();scrollTo(0,0);$("#ok").focus({preventScroll:true})}
 document.addEventListener("keydown",e=>{
  if(ecran!=="lecon"||e.ctrlKey||e.altKey||e.metaKey)return;
