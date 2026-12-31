@@ -174,6 +174,7 @@ dialog{border:0;border-radius:14px;padding:24px;max-width:340px;color:var(--encr
 .a-qui .enonce{margin:0}
 .pied{border-top:0;box-shadow:0 -2px 0 var(--trait)}
 .carte{background:var(--clair);border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 var(--trait)}
+.encart{position:relative;margin-top:32px;padding-right:56px}.encart button{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--doux)}.encart button svg{width:16px;height:16px}
 .regl{gap:18px}.regl .carte>b{display:block;font-size:18px;font-weight:800;margin-bottom:4px}
 .rang{background:var(--clair);border:0;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 0 var(--trait);align-items:center}
 .rang .son{width:50px;height:50px;border-radius:50%;padding:0;justify-content:center}
@@ -194,8 +195,98 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 @media(min-width:781px){.page{--bord:calc(50vw - 372px)}.haut,.unite{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}}
 @media(max-width:430px){.haut{column-gap:10px}.stat{font-size:15px;gap:4px}.stat b{font-size:18px}}
 @media(max-width:360px){.deux .opt{padding:12px 10px}.haut .nom:not(.titre){font-size:27px}.stat{font-size:14px;gap:3px}.stat b{font-size:17px}.stat svg{width:17px;height:19px}.chemin .ke{width:84px}.enonce{font-size:20px}.fiche{padding:18px}.score{gap:8px}.score div{padding:12px 6px}.a-qui{gap:12px}.a-qui .visage{width:58px;height:58px}}
-@media(max-height:700px){.fin{padding-top:calc(14px + env(safe-area-inset-top))}.fin .ke{width:104px}.fin h1{margin:8px 0 2px;font-size:26px}.carreau{margin-top:12px!important}.carreau svg{width:84px;height:84px;border-radius:23px}.score{margin-top:12px}.fin p:last-child{margin-top:18px!important}.pied .ke{width:52px}.pied{column-gap:12px}.serre .pied{padding-bottom:calc(12px + env(safe-area-inset-bottom));row-gap:8px}.serre .pied .ke{display:none}.serre #retour{font-size:15px;line-height:1.35}.serre .pied .btn{min-height:46px}.serre .choix{gap:9px}.serre .opt{padding:7px 12px;min-height:42px;line-height:1.35}#retour{max-height:42vh;overflow-y:auto}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:700px){.fin{padding-top:calc(14px + env(safe-area-inset-top))}.fin .ke{width:104px}.fin h1{margin:8px 0 2px;font-size:26px}.carreau{margin-top:12px!important}.carreau svg{width:84px;height:84px;border-radius:23px}.score{margin-top:12px}.fin p:last-child{margin-top:18px!important}.pied .ke{width:52px}.pied{column-gap:12px}.serre .pied{padding-bottom:calc(12px + env(safe-area-inset-bottom));row-gap:8px}.serre .pied .ke{display:none}.serre #retour{font-size:15px;line-height:1.35}.serre .pied .btn{min-height:46px}.serre .choix{gap:9px}.serre .opt{padding:7px 12px;min-height:42px;line-height:1.35}#retour{max-height:50vh;overflow-y:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* DA 1 : route entière, un motif et un décor par chapitre */
+.ta{fill:var(--ta)}.tb{fill:var(--tb)}.tc{fill:var(--tc)}.tl{stroke:var(--tc);stroke-width:3}
+.cx{background:var(--ta)}.cx.ferme{--ta:#f3d58a;--tb:#eac670;--tc:#f8e1a4}
+.da,.db,.dc,.dt{stroke:var(--dt);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.da{fill:var(--da)}.db{fill:var(--db)}.dc{fill:var(--dc)}.dt{fill:none}
+.unite{--da:#f28a55;--db:#ffc629;--dc:#fffaf0;--dt:#a5452f;padding-bottom:6px}.unite.ferme{--da:#ecc36c;--db:#f0cd7f;--dc:#fbe5ae;--dt:#d9a94d}
+.chemin>.decor{inset:auto;width:90px;height:90px}
+.panneau{background:var(--o);gap:14px;padding:14px 16px}.panneau>.cx{width:48px;height:48px;border-radius:14px;flex:none;box-shadow:0 0 0 3px #fffaf0}
+.ferme .panneau{background:#f2cf83;color:var(--encre);box-shadow:inset 0 0 0 2px var(--trait)}.ferme .panneau p{color:#6b3526}.ferme .panneau>.cx{box-shadow:0 0 0 2px var(--trait)}
+.verrou{width:24px;height:24px;flex:none;color:#8a5a2c}
+.dalle{--o:inherit}.dalle span{color:var(--encre)}
+/* Verrouillée : une place vide dans le ciment, à plat. Faite : carreau posé en relief. Sans faute : bord doré et étoile. */
+.dalle.close>i{box-shadow:inset 0 0 0 3px var(--trait),inset 0 7px 0 #d9a94d66}.dalle.close>i>.cx{width:76px;height:76px;border-radius:20px;margin:0;position:relative;top:6px;left:6px}
+.dalle.close span{color:var(--doux)}
+.dalle i>.cadenas{position:absolute;left:29px;top:29px;width:30px;height:30px;color:#7a4a22;background:#fbe5ae;border-radius:50%;padding:6px;box-sizing:border-box;box-shadow:0 0 0 2px var(--trait)}
+.dalle.or>i{box-shadow:0 7px 0 var(--o),0 0 0 4px var(--clair),0 0 0 8px #e8a90f,0 7px 0 8px #b87a06}
+.dalle.or .badge{width:42px;height:42px;right:-18px;top:-18px}
+.dalle:not(.close):active>i{transform:translateY(6px);box-shadow:0 1px 0 var(--o),0 0 0 4px var(--clair)}
+.dalle.la>i{animation:none}.dalle.la.neuve>i{animation:surgit2 .5s 1.4s backwards}
+.dalle.la>i::after{content:"";position:absolute;inset:-4px;border:4px solid var(--rouge);border-radius:30px;animation:onde 1.8s ease-out infinite}
+@keyframes onde{from{opacity:.9;transform:scale(1)}80%,to{opacity:0;transform:scale(1.24)}}
+@media(max-width:360px){.panneau>.cx{width:40px;height:40px;border-radius:12px}.panneau h2{font-size:19px}}
+/* DA 2 : exercices, la question se centre entre la consigne et les réponses */
+.scene{padding:22px 0 20px}.consigne{margin-bottom:14px}
+.a-qui{gap:16px;margin-bottom:20px}.a-qui>.ke{width:104px;margin:0 -4px 2px 0}.a-qui>div{min-width:0}.a-qui .son{margin:10px 6px 0 0;padding:8px 13px}
+.scene>.a-qui,.scene>.groupe,.scene>.ecoute{margin-top:auto;margin-bottom:auto}.scene>.a-qui,.scene>.ecoute{padding-bottom:20px}
+.scene>.tete{margin-top:auto}.scene>.fiche:last-child,.scene>#res{margin-bottom:auto}.scene>.consigne+.fiche{margin-top:auto}
+.scene>.choix.deux{margin-top:auto}.scene>.consigne+.choix.deux{margin-bottom:auto}
+.consigne.suite{margin-top:auto;padding-top:20px}
+.opt{min-height:clamp(54px,7.4dvh,64px)}
+.groupe .a-qui{margin-bottom:16px}.groupe .note{margin-top:10px}
+.ecoute{display:flex;justify-content:center;align-items:flex-end;gap:16px}.ecoute .son{flex-direction:column;justify-content:center;gap:4px;margin:0;padding:0;width:100px;height:100px;border-radius:50%;font-size:14px;box-shadow:0 5px 0 #cf9408}.ecoute .son .ic{width:28px;height:28px}
+.ecoute .son:first-child{width:124px;height:124px;font-size:16px;box-shadow:0 6px 0 #cf9408,0 0 0 6px #fffaf0}.ecoute .son:first-child .ic{width:42px;height:42px}.ecoute .son:active{box-shadow:none}
+.ligne{align-content:flex-start;min-height:76px;background:#ffdc8c;border:2px dashed #c08a2e;border-radius:16px;padding:10px;margin-bottom:18px}.ligne:empty::before{content:"Touche les mots dans l'ordre.";color:var(--doux);font-size:16px;margin:auto}
+.mot.vide{background:#f3cf83;border-color:transparent;box-shadow:none;color:transparent;-webkit-user-select:none;user-select:none}
+.fiche.seul .vi{font-size:44px;line-height:1.25}
+.rep{font-size:21px;font-weight:800;line-height:1.35}.pied strong,.rep,.rf{display:block}.rf i{display:none}.pied .mel{gap:0 10px}.suitebonne{margin-left:6px}
+.pied>.ke{width:86px;margin-bottom:-4px}.pied>.ke.joie{animation:surgitKe .45s cubic-bezier(.2,1.5,.4,1),saute .6s .45s 1}.pied>.ke.triste{animation:surgitKe .35s ease-out,non .4s .35s}
+.a-qui>.ke.joie{transform-origin:50% 100%}
+@keyframes surgitKe{from{transform:translateY(60px) scale(.7);opacity:0}}
+.avec .glose:not(:has(b)){display:none}
+@media(max-width:360px){.a-qui{gap:14px}.a-qui>.ke{width:80px}.ligne{min-height:66px}.fiche.seul .vi{font-size:36px}}
+@media(max-height:700px){.courbe{height:38px}.lecon .tete .ke{width:58px}.tete{margin-bottom:8px}.opt{min-height:50px;padding:11px 14px}.choix{gap:11px}.a-qui>.ke{width:70px}.ecoute{gap:10px}.scene{padding:14px 0}.consigne{margin-bottom:10px;font-size:19px}.a-qui{margin-bottom:12px}.scene>.a-qui,.scene>.ecoute{padding-bottom:8px}.ecoute .son,.ecoute .son:first-child{flex-direction:row;width:auto;height:50px;border-radius:25px;padding:0 15px;font-size:16px;box-shadow:0 4px 0 #cf9408}.ecoute .son .ic,.ecoute .son:first-child .ic{width:24px;height:24px}.pied>.ke{width:58px}}
+.kb .a-qui>.ke{width:56px}.kb .a-qui .visage{width:46px;height:46px}.kb .a-qui{margin-bottom:8px}.kb .a-qui>div{padding:8px 14px;margin-bottom:4px}.kb .consigne{margin-bottom:6px}.kb .groupe .note{display:none}
+@media(max-width:360px){.kb .a-qui .enonce{font-size:17px;line-height:1.25}.kb .a-qui>div{padding:4px 12px}}
+.choisi:empty{display:none}.pied .choisi{color:#6b2a1c}
+@media(max-height:700px){.pied.faux strong,.rep,.rf,.rf i{display:inline;font-size:inherit;line-height:inherit;font-style:normal}}
+/* DA 4 : fin de leçon, le carreau gagné en grand */
+.page.fin{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding-top:calc(30px + env(safe-area-inset-top))}.fin>*{position:relative;z-index:1}.fin>.confetti{position:fixed;z-index:0}
+.fin h1{font-size:36px;line-height:1.2;margin:0 0 4px}.fin>p{font-weight:600;color:var(--doux);max-width:32ch}
+.trophee{display:flex;align-items:flex-end;justify-content:center;margin:auto 0;padding:22px 0 12px}.trophee .ke{width:128px;margin:0 0 -8px -22px;position:relative}.sans .trophee .ke{width:200px;margin:0}
+.carreau{position:relative}.carreau>.cx{width:176px;height:176px;border-radius:46px;box-shadow:0 0 0 6px var(--clair),0 12px 0 5px #a5452f;display:block}
+.carreau.or>.cx{box-shadow:0 0 0 6px var(--clair),0 0 0 12px #e8a90f,0 12px 0 11px #b87a06}
+.carreau>.badge{position:absolute;left:-26px;top:-28px;width:70px;height:70px;animation:surgit2 .5s .45s backwards}
+.rangee{display:flex;justify-content:center;gap:10px;margin-top:14px}.rangee i,.rangee .cx{display:block;width:44px;height:44px;border-radius:13px}.rangee i{box-shadow:0 0 0 2px var(--trait)}.rangee .ici{box-shadow:0 0 0 3px var(--clair),0 0 0 6px var(--rouge)}.rangee .ici .cx{animation:surgit2 .5s .6s backwards}
+.fin .chap{font-size:15px;margin-top:10px}
+.gain{margin:auto 0 18px;padding-top:14px}.gain b{display:inline-block;background:var(--ocre);border-radius:30px;padding:6px 24px;font-size:26px;font-weight:800;line-height:1.35}.gain p{margin-top:8px;font-weight:600}
+.fin>.btn+.btn{margin-top:14px}.fin>.btn{width:100%;max-width:420px;min-height:54px;font-size:18px}
+@media(max-height:700px){.page.fin{padding-top:calc(16px + env(safe-area-inset-top))}.fin h1{font-size:28px;margin:0}.trophee{padding:26px 0 8px}.carreau{margin-top:0!important}.carreau>.cx{width:112px;height:112px;border-radius:30px}.carreau>.badge{width:50px;height:50px;left:-20px;top:-20px}.trophee .ke{width:92px;margin-left:-14px}.sans .trophee .ke{width:112px}.sans .trophee{padding:12px 0 4px}.rangee{margin-top:12px}.rangee i,.rangee .cx{width:36px;height:36px;border-radius:11px}.gain{margin-bottom:12px;padding-top:8px}.gain b{font-size:22px;padding:4px 20px}.gain p{margin-top:4px}}
+/* DA 3 : Parler, Phrases, Réglages. Une vedette, des listes groupées, des détails repliés */
+.vedette{display:flex;align-items:flex-end;gap:6px;background:#ffc629;border-radius:22px;box-shadow:0 5px 0 #cf9408;padding:20px 8px 0 20px;margin-top:34px;overflow:hidden}.vedette>div{flex:1;min-width:0;padding-bottom:20px}
+.vedette h2{font-size:25px;font-weight:800;line-height:1.2}.vedette p{margin:6px 0 14px;font-weight:600}.vedette .ke{width:124px;margin-bottom:-14px}
+.liste{padding:0 16px}.liste>*{border-bottom:2px solid #f0dcae}.liste>:last-child{border-bottom:0}
+.perso{display:flex;align-items:center;gap:14px;width:calc(100% + 32px);margin:0 -16px;padding:11px 16px;border:0;border-bottom:2px solid #f0dcae;background:none;text-align:left;font-weight:700}.perso span{flex:1;min-width:0}.perso small{display:block;color:var(--doux);font-weight:500;font-size:15px}
+.perso:active,.pli summary:active{background:#ffe7a3}.perso:first-child{border-radius:20px 20px 0 0}.perso:last-child{border-radius:0 0 20px 20px}
+.chevron{width:18px;height:18px;flex:none;color:var(--doux);transition:transform .15s}details[open]>summary .chevron{transform:rotate(90deg)}
+.pli summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;font-weight:700;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}.pli summary::-webkit-details-marker{display:none}.pli>p{color:var(--doux);margin-bottom:12px}
+.bande{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}.faces{display:flex;padding-left:12px}.faces .visage{width:58px;height:58px;margin-left:-12px;border-radius:50%;border:3px solid var(--fond)}.bande .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.titre-etat{display:flex;align-items:center;gap:12px;margin-bottom:4px}.etat{font-size:14px;font-weight:700;border-radius:20px;padding:3px 12px;background:var(--ciment);color:#6b3526}.etat.oui{background:var(--vert);color:#fff}#em:empty,#msg:empty{display:none}#em{margin-top:12px}.partie .pli{margin-top:8px}
+.partie .micro.actif{background:var(--encre);color:#fff}
+.outils{margin-top:32px}.outils .coche{margin-top:8px}.outils+.note{margin-top:2px}
+.rang{background:none;border-radius:0;box-shadow:none;margin:0;padding:15px 0;border-bottom:2px solid #f0dcae}.rang .son{width:46px;height:46px}.rang .dec{min-width:0}
+#liste h2 svg{width:38px;height:38px}
+.regl h2{font-size:20px;font-weight:800;margin:10px 0 10px}.regl .coche{justify-content:space-between;padding:11px 0;font-weight:700}.regl .coche small{display:block;color:var(--doux);font-weight:500;font-size:15px;line-height:1.35}
+.sauve{background:#ffd98a;border-radius:20px;padding:12px 18px 8px;margin-top:8px}.sauve h2{margin-top:4px!important;margin-bottom:2px!important}.sauve .btn{margin-top:12px}.sauve .pli{margin-top:8px}.sauve .pli .btn{margin-bottom:12px}.sauve #msg{font-weight:700;color:var(--encre);margin:14px 0 4px;scroll-margin:110px}
+.sons-ecrits{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:0 0 16px}.sons-ecrits dt{background:#ffe7a3;border-radius:9px;font-weight:800;text-align:center;min-width:42px;padding:3px 8px}.sons-ecrits dd{margin:0}
+.maj{text-align:center;margin-top:6px}.maj p{font-size:15px;margin:0 auto 12px}.regl .carte ol{margin:12px 0 0;padding-left:22px;color:var(--doux)}.regl .carte img{display:block;border-radius:22px}
+@media(max-width:360px){.vedette{padding-left:16px}.vedette .ke{width:98px}.vedette h2{font-size:22px}.faces .visage{width:52px;height:52px}}
+#liste>.carte:first-child{margin-top:14px}
+/* DA 5 : finitions. Deux arrondis (16 commandes, 20 cartes), une épaisseur (4 px), un seul geste d'appui */
+.btn,.opt,.mot,.saisie,.son{border-radius:16px}.carte,.fiche,.dit-ke,.panneau,.bulle,.libre,dialog{border-radius:20px}
+.carte,.fiche,.dit-ke,.a-qui>div,.bulle{box-shadow:0 4px 0 var(--trait)}.panneau{box-shadow:0 4px 0 #3b121355}.bulle.moi{box-shadow:0 4px 0 #d9a020}
+.btn{font-weight:700}
+.btn:disabled{background:#f3d58a;color:#7a4a35}
+.note,.glose,.bulle small,.rang small{font-size:15px;line-height:1.45}
+.btn,.son,.opt,.mot,.barre button{transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled),.son:active,.opt:active:not(:disabled),.mot:active:not(:disabled),.barre button:active{transform:translateY(4px);box-shadow:0 0 0 transparent;filter:brightness(.94)}
+.onglets button{transition:transform .08s}.onglets button:active{transform:scale(.93)}.onglets [aria-current]{border-top-width:4px}
+.g:active{background:#ffe08a}
+textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
+.saisie::placeholder{color:#7a5a48;opacity:1}
 </style>
 </head>
 <body>
@@ -212,12 +303,13 @@ const TON={
  hoi:{n:"en creux",e:"mả / mã",s:"tombe / cheval",d:"La voix descend puis remonte. Deux signes, ả et ã, mais un seul son au Sud.",c:[[0,-3],[.45,-6],[1,3]],v:"mả"},
  nang:{n:"grave",e:"mạ",s:"jeune plant de riz",d:"Voix grave, avec une légère remontée à la fin. Signe : point sous la voyelle.",c:[[0,-3],[.55,-7],[1,-3]],v:"mạ"}
 };
-const COUL=[["#cf2a1e","#ffc629","#fffaf0"],["#ffc629","#a5201a","#fffaf0"],["#f0652f","#fffaf0","#8f1710"],["#8f1710","#ffc629","#f0652f"]];
+const COUL=[["#cf2a1e","#ffc629","#fffaf0"],["#fffaf0","#f0652f","#8f1710"],["#ffc629","#cf2a1e","#fffaf0"],["#17693a","#ffc629","#fffaf0"],["#ffc629","#a5201a","#fffaf0"],["#f0652f","#fffaf0","#8f1710"],["#8f1710","#ffc629","#f0652f"],["#fffaf0","#17693a","#ffc629"],["#cf2a1e","#fffaf0","#ffc629"],["#8f1710","#f0652f","#ffc629"],["#cf2a1e","#ffc629","#8f1710"],["#17693a","#fffaf0","#ffc629"]];
 // Prononciation du Sud écrite à la française, calculée syllabe par syllabe
 const RIME={a:"a",ai:"aï",ay:"aï",ây:"euï",ao:"ao",au:"ao",âu:"eu-ou",am:"am",ăm:"am",âm:"eum",an:"ang",ăn:"ang",ân:"eung",ang:"ang",ăng:"ang",âng:"eung",anh:"ane",ac:"ak",ăc:"ak",âc:"euk",at:"ak",ăt:"ak",ât:"euk",ach:"at",ap:"ap",ăp:"ap",âp:"eup",e:"è",eo:"èo",em:"èm",en:"èng",eng:"èng",et:"èk",ep:"èp",ê:"é",êm:"ém",ên:"eune",êt:"eut",ênh:"eune",êch:"eut",êu:"éou",i:"i",y:"i",ia:"i-eu",iu:"iou",im:"im",in:"inn",inh:"inn",it:"it",ich:"it",ip:"ip",iêm:"im",iên:"ièng",iêng:"ièng",iêt:"ièk",iêc:"ièk",iêu:"iou",yêu:"iou",iêp:"ip",o:"o",oi:"oï",om:"om",on:"ong",ong:"aong",oc:"aok",ot:"ok",op:"op",ô:"ô",ôi:"ôï",ôm:"ôm",ôn:"ông",ông:"aong",ôc:"aok",ôt:"ôk",ôp:"ôp",ơ:"eu",ơi:"euï",ơm:"eum",ơn:"eung",ơt:"euk",ơp:"eup",u:"ou",ua:"ou-eu",ui:"ouï",um:"oum",un:"oung",ung:"oung",uc:"ouk",ut:"ouk",uôi:"ouï",uôn:"ouông",uông:"ouông",uôc:"ouôk",uôt:"ouôk",uôm:"oum",ư:"ư",ưa:"ư-eu",ưi:"ưï",ưng:"ưng",ưc:"ưk",ưt:"ưk",ươi:"ưï",ươn:"ưeung",ương:"ưeung",ươc:"ưeuk",ươt:"ưeuk",ươm:"ưeum",oa:"wa",oe:"wè",oai:"waï",oan:"wang",oat:"wak",uy:"wi",uê:"wé",uyên:"wièng",uyêt:"wièk",uân:"weung"};
 const ATT={ngh:"ng",ng:"ng",nh:"gn",ch:"tch",tr:"tch",th:"th",kh:"kh",ph:"f",gh:"g",gi:"y",qu:"w",đ:"d",d:"y",v:"y",x:"s",c:"k",k:"k",q:"w",b:"b",g:"g",h:"h",l:"l",m:"m",n:"n",p:"p",r:"r",s:"s",t:"t"};
 const MQ={"\u0301":"sac","\u0300":"huyen","\u0309":"hoi","\u0303":"hoi","\u0323":"nang"};
 function syllabe(m){
+ if(m.toLowerCase()==="game")return{s:"guém",t:"ngang"}; // mot anglais
  const d=m.toLowerCase().normalize("NFD"),t=d.match(/[\u0301\u0300\u0309\u0303\u0323]/),b=d.replace(/[\u0301\u0300\u0309\u0303\u0323]/g,"").normalize("NFC");
  let a=(b.match(/^(ngh|ng|nh|ch|tr|th|kh|ph|gh|gi|qu|[đdvxckbghlmnprst])/)||[""])[0],r=b.slice(a.length);
  if(a==="gi"&&!r)r="i";
@@ -311,14 +403,43 @@ document.addEventListener("click",e=>{const v=e.target.closest("[data-va]");if(v
  const b=e.target.closest("[data-dire],[data-lent],[data-ton]");if(!b)return;if(b.dataset.ton)chanter(b.dataset.ton);else dire(b.dataset.dire||b.dataset.lent,!!b.dataset.lent)});
 
 // ---------- Carreaux de ciment (gạch bông)
-function dalle(u,etat){
- const[a,b,c]=etat==="fait"?COUL[u%4]:etat==="ouvert"?["#fffaf0","#ffc629","#cf2a1e"]:["#f5d88f","#ecc974","#fae3a8"];
- const m=[
-  `<path d="M0 0H50A50 50 0 0 1 0 50Z" fill="${b}"/><path d="M0 0H28A28 28 0 0 1 0 28Z" fill="${c}"/><path d="M50 50Q22 40 50 14Q40 40 50 50Q40 40 14 50Q40 22 50 50" fill="${c}"/>`,
-  `<path d="M50 0L0 50V0Z" fill="${b}"/><path d="M50 50L12 38L30 30L38 12Z" fill="${c}"/><circle r="17" fill="${a}"/>`,
-  `<path d="M0 0H20L50 30V50H30L0 20Z" fill="${b}"/><circle cx="50" cy="50" r="19" fill="${c}"/><circle r="13" fill="${c}"/>`,
-  `<path d="M50 50C10 50 10 10 50 0Z" fill="${b}"/><path d="M50 50C50 10 10 10 0 50Z" fill="${c}"/><path d="M0 0H24L0 24Z" fill="${b}"/>`][u%4];
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${a}"/>${["","translate(100 0) scale(-1 1)","translate(0 100) scale(1 -1)","translate(100 100) scale(-1 -1)"].map(t=>`<g transform="${t}">${m}</g>`).join("")}<rect x=".4" y=".4" width="99.2" height="99.2" fill="none" stroke="#3b1213" stroke-opacity=".35" stroke-width=".8"/></svg>`}
+// Un motif par chapitre, dessiné une seule fois (un quart, répété en miroir) puis réutilisé partout avec <use>
+const FLEUR=[22.5,67.5].map(r=>`<ellipse class="tb" cx="50" cy="26" rx="9.500" ry="20" transform="rotate(${-r} 50 50)"/>`).join("");
+const MOTIF=[
+ `<path class="tb" d="M0 0H50A50 50 0 0 1 0 50Z"/><path class="tc" d="M0 0H28A28 28 0 0 1 0 28Z"/><path class="tc" d="M50 50Q22 40 50 14Q40 40 50 50Q40 40 14 50Q40 22 50 50"/>`,
+ `<path class="tb" d="M0 8Q12.500 -4 25 8T50 8V20Q37.500 32 25 20T0 20Z"/><path class="tc" d="M0 31Q12.500 19 25 31T50 31V40Q37.500 52 25 40T0 40Z"/>`,
+ `<path class="tb" d="M0 0C-26 -14 -23 -39 -9 -39C-3 -39 0 -34 0 -31C0 -34 3 -39 9 -39C23 -39 26 -14 0 0Z" transform="translate(47.500 47.500) rotate(-45)"/><path class="tc" d="M0 0H13A13 13 0 0 1 0 13Z"/><path class="tc" d="M50 0V10L42 0ZM0 50H10L0 42Z"/>`,
+ `<path class="tb" d="M50 50C10 50 10 10 50 0Z"/><path class="tc" d="M50 50C50 10 10 10 0 50Z"/><path class="tb" d="M0 0H24L0 24Z"/>`,
+ `<path class="tb" d="M50 4L4 34V44H14V50H50Z"/><path class="tc" d="M50 22L28 36V50H50Z"/><path class="tb" d="M50 38H38V50H50Z"/><path class="tc" d="M0 0H22L0 15Z"/>`,
+ `<path class="tb" d="M50 8A42 42 0 0 0 8 50H50Z"/><path d="M50 17A33 33 0 0 0 17 50" fill="none" class="tl"/><path class="tc" d="M50 32A18 18 0 0 0 32 50H50Z"/><path class="tc" d="M0 0Q22 2 21 21Q2 22 0 0Z"/>`,
+ `<path class="tb" d="M50 0L0 50V0Z"/><path class="tc" d="M50 50L12 38L30 30L38 12Z"/><path class="ta" d="M0 0H17A17 17 0 0 1 0 17Z"/>`,
+ `<path class="tb" d="M0 0H20L50 30V50H30L0 20Z"/><path class="tc" d="M50 31A19 19 0 0 0 31 50H50ZM0 0H13A13 13 0 0 1 0 13Z"/>`,
+ `<path class="tb" d="M0 0H25V25H0ZM25 25H50V50H25Z"/><circle class="tc" cx="12.500" cy="37.500" r="6.500"/><circle class="tc" cx="37.500" cy="12.500" r="6.500"/><path class="tc" d="M50 39L39 50H50Z"/>`,
+ `<path class="tb" d="M0 50A25 25 0 0 1 50 50ZM0 0A25 25 0 0 0 50 0Z"/><path class="tc" d="M12 50A13 13 0 0 1 38 50ZM12 0A13 13 0 0 0 38 0Z"/>`,
+ `${FLEUR}<path class="tc" d="M0 0H26L0 26Z"/><path class="tc" d="M50 40A10 10 0 0 0 40 50H50Z"/>`,
+ `<path class="tb" d="M50 50L0 0H18ZM50 50L36 0H50ZM50 50L0 18V36Z"/><path class="tc" d="M50 28A22 22 0 0 0 28 50H50Z"/><path class="ta" d="M50 40A10 10 0 0 0 40 50H50Z"/>`];
+const POSE=["#fffaf0","#ffc629","#cf2a1e"],MIROIR=["","translate(100 0) scale(-1 1)","translate(0 100) scale(1 -1)","translate(100 100) scale(-1 -1)"];
+// Petit décor par chapitre : discret tant que le chapitre est fermé, coloré ensuite (couleurs dans le CSS)
+const DECOR=[
+ `<path class="da" d="M14 14H62A8 8 0 0 1 70 22V46A8 8 0 0 1 62 54H32L18 66V54H14A8 8 0 0 1 6 46V22A8 8 0 0 1 14 14Z"/><path class="dt" d="M20 28H56M20 40H44"/><path class="dc" d="M46 60H86A7 7 0 0 1 93 67V81A7 7 0 0 1 86 88H82V97L70 88H46A7 7 0 0 1 39 81V67A7 7 0 0 1 46 60Z"/><path class="dt" d="M54 74H54.100M66 74H66.100M78 74H78.100"/>`,
+ `<path class="dt" d="M31 76V26L79 14V64M31 40L79 28"/><ellipse class="da" cx="21" cy="77" rx="11" ry="8"/><ellipse class="db" cx="69" cy="65" rx="11" ry="8"/><path class="dt" d="M44 90Q52 82 60 90T76 90T92 90"/>`,
+ `<rect class="dc" x="9" y="24" width="82" height="58" rx="7"/><path class="dt" d="M12 28L50 56L88 28"/><path class="da" d="M50 80C28 66 31 46 41 46C47 46 50 51 50 54C50 51 53 46 59 46C69 46 72 66 50 80Z"/>`,
+ `<path class="dt" d="M50 4L38 14M50 4L62 14"/><rect class="db" x="8" y="14" width="84" height="76" rx="6"/><rect class="dc" x="17" y="23" width="66" height="58" rx="2"/><path class="da" d="M20 81Q20 57 34 57T48 81Z"/><path class="da" d="M52 81Q52 57 66 57T80 81Z"/><path class="db" d="M39 81Q39 67 50 67T61 81Z"/><circle class="dc" cx="34" cy="45" r="8.500"/><circle class="dc" cx="66" cy="45" r="8.500"/><circle class="dc" cx="50" cy="60" r="6.500"/>`,
+ `<path class="dc" d="M18 46H82V88H18Z"/><path class="da" d="M4 48Q16 44 28 18H72Q84 44 96 48Z"/><path class="db" d="M41 60H59V88H41Z"/><path class="dt" d="M24 34H76M17 45H83M25 62H33V72H25ZM67 62H75V72H67ZM6 88H94"/>`,
+ `<path class="dt" d="M60 46L82 8M69 46L94 14M30 34Q24 27 30 20T30 6M44 32Q38 25 44 18"/><path class="da" d="M8 48H92C92 72 76 86 62 88V93H38V88C24 86 8 72 8 48Z"/><ellipse class="dc" cx="50" cy="48" rx="42" ry="9"/><path class="dt" d="M26 48Q32 43 38 48T50 48T62 48T74 48"/>`,
+ `<path class="dt" d="M37 26V18A13 13 0 0 1 63 18V26"/><path class="db" d="M10 56H22V82H16A6 6 0 0 1 10 76ZM90 56H78V82H84A6 6 0 0 0 90 76Z"/><rect class="da" x="20" y="24" width="60" height="68" rx="16"/><rect class="dc" x="31" y="58" width="38" height="24" rx="5"/><path class="dt" d="M31 42H69M50 42V50M44 66H56"/>`,
+ `<path class="dt" d="M50 6V96M36 96H64"/><path class="da" d="M18 14H72L88 27L72 40H18Z"/><path class="db" d="M82 48H28L12 61L28 74H82Z"/><path class="dt" d="M30 27H60M42 61H70"/>`,
+ `<rect class="dc" x="8" y="12" width="84" height="76" rx="7"/><path class="dt" d="M8 32H92M8 50H92M8 68H92"/><g class="da"><circle cx="24" cy="32" r="7"/><circle cx="40" cy="32" r="7"/><circle cx="76" cy="32" r="7"/><circle cx="24" cy="68" r="7"/><circle cx="62" cy="68" r="7"/><circle cx="78" cy="68" r="7"/></g><g class="db"><circle cx="24" cy="50" r="7"/><circle cx="60" cy="50" r="7"/><circle cx="76" cy="50" r="7"/></g>`,
+ `<path class="dt" d="M50 4V12"/><path class="db" d="M33 12H67V28H33Z"/><path class="db" d="M22 28H78V35H22Z"/><path class="dc" d="M27 38H73L68 88H32Z"/><path class="da" d="M29 58H71L68 88H32Z"/><path class="dt" d="M50 40V48M38 66L46 74M54 78L62 70M18 94H82"/>`,
+ `<path class="dt" d="M50 2V14M42 78V92M50 78V97M58 78V92"/><ellipse class="da" cx="50" cy="46" rx="37" ry="27"/><path class="dt" d="M50 19V73M34 22Q18 46 34 70M66 22Q82 46 66 70"/><path class="db" d="M35 12H65V20H35ZM35 72H65V80H35Z"/>`,
+ `<path class="dt" d="M33 66L25 26H13M25 26L31 22"/><path class="da" d="M6 66Q14 54 30 58L42 74H56Q56 54 68 48H92Q99 56 94 68Q80 60 70 80H36Q30 64 6 72Z"/><path class="db" d="M60 40H92A4 4 0 0 1 92 49H64A4.500 4.500 0 0 1 60 40Z"/><circle class="db" cx="25" cy="36" r="6"/><circle class="dc" cx="21" cy="80" r="13"/><circle class="dc" cx="80" cy="80" r="13"/><circle class="dt" cx="21" cy="80" r="3"/><circle class="dt" cx="80" cy="80" r="3"/>`,
+ // seconds décors : lotus, nuage, feuilles
+ `<path class="da" d="M50 78C22 78 8 62 4 44C22 42 36 50 50 78C64 50 78 42 96 44C92 62 78 78 50 78Z"/><path class="dc" d="M50 78C30 64 24 44 28 28C42 34 50 50 50 78C50 50 58 34 72 28C76 44 70 64 50 78Z"/><path class="db" d="M50 78C38 58 38 36 50 18C62 36 62 58 50 78Z"/><path class="dt" d="M22 90H78"/>`,
+ `<path class="dc" d="M18 72A15 15 0 0 1 20 42A19 19 0 0 1 56 32A16 16 0 0 1 82 46A13.500 13.500 0 0 1 82 72Z"/><path class="dt" d="M36 58A8 8 0 1 1 44 50M58 60A7 7 0 1 1 66 52M30 84H62M72 84H80"/>`,
+ `<path class="dt" d="M50 98Q46 56 58 6"/><path class="da" d="M50 74Q20 74 8 50Q38 44 50 74Z"/><path class="db" d="M50 58Q78 58 92 36Q62 28 50 58Z"/><path class="dc" d="M51 40Q28 36 22 16Q48 16 51 40Z"/>`];
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${MOTIF.map((m,i)=>`<symbol id="cx${i}" viewBox="0 0 100 100"><path class="ta" d="M0 0H100V100H0Z"/>${MIROIR.map(t=>`<g transform="${t}">${m}</g>`).join("")}</symbol>`).join("")}${DECOR.map((d,i)=>`<symbol id="dc${i}" viewBox="0 0 100 100">${d}</symbol>`).join("")}</svg>`);
+function dalle(u,etat){const[a,b,c]=etat==="fait"?COUL[u%COUL.length]:POSE;
+ return`<svg class="cx ${etat}" viewBox="0 0 100 100" aria-hidden="true"${etat==="ferme"?"":` style="--ta:${a};--tb:${b};--tc:${c}"`}><use href="#cx${u%MOTIF.length}"/></svg>`}
 
 // ---------- Kè, le gecko des murs de Saïgon, et la famille
 function keTete(h){const joie=h==="joie",tr=h==="triste",T='stroke="#1c5a34" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"';
@@ -366,71 +487,148 @@ function motKe(n){const p=pointsJour();
  if(n)return n>1?`${n} mots et phrases à revoir aujourd'hui.`:"Un mot à revoir aujourd'hui.";
  if(S.jour===jour(-1))return`${S.serie} jour${S.serie>1?"s":""} de suite. On continue ?`;
  return p?`Encore ${BUT-p} points pour ton objectif du jour.`:"Une petite leçon ? Ça prend cinq minutes."}
-const CADENAS='<svg class="cadenas" viewBox="0 0 24 24"><path d="M7.500 11V8A4.500 4.500 0 0 1 16.500 8V11" fill="none" stroke="#79402f" stroke-width="2.600" stroke-linecap="round"/><rect x="4.500" y="10.500" width="15" height="11" rx="3" fill="#79402f"/><circle cx="12" cy="15.500" r="1.700" fill="#fae3a8"/><path d="M12 16V18.500" stroke="#fae3a8" stroke-width="1.700" stroke-linecap="round"/></svg>';
+const CADENAS='<svg class="cadenas" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8A4.500 4.500 0 0 1 16.500 8V11" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="4.500" y="10.500" width="15" height="11" rx="3" fill="currentColor"/></svg>';
 let finAnnonce=0;
 function annonce(t){$(".annonce")?.remove();clearTimeout(finAnnonce);const d=document.createElement("div");d.className="annonce";d.setAttribute("role","status");app.append(d);d.textContent=t;finAnnonce=setTimeout(()=>d.remove(),2800)}
-function chemin(u,i,suiv,pose){const tous=L.filter(l=>l.u===i),H=156,X=k=>160+VIRAGE[(k+i*2)%4],n=tous.filter(l=>S.fait[l.id]).length;
+function chemin(u,i,suiv,pose){const ls=L.filter(l=>l.u===i),H=164,X=k=>160+VIRAGE[(k+i*2)%4],n=ls.filter(l=>S.fait[l.id]).length,ouvert=S.libre||n||suiv?.u===i;
  // Toute la route est visible ; une tuile verrouillée dit quelle leçon finir avant
- const ls=tous,ferme=!S.libre&&!tous.some(l=>S.fait[l.id]||l===suiv);
- const tr=ls.slice(1).map((l,k)=>{const d=`d="M${X(k)} ${44+k*H}C${X(k)} ${134+k*H} ${X(k+1)} ${110+k*H} ${X(k+1)} ${200+k*H}"`,ok=S.fait[ls[k].id]&&(S.fait[l.id]||l===suiv),neuf=ls[k].id===pose;return`<path class="trace" ${d}/>${ok?`${neuf?`<mask id="avance" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="${ls.length*H}"><path class="avance" pathLength="1" ${d}/></mask>`:""}<path class="trace ok" ${neuf?'mask="url(#avance)"':""} ${d}/>`:""}`}).join("");
- return`<section class="unite" style="--b:${BANDE[i%2]}"><div class="panneau${ferme?" ferme":""}" style="--p:${PANNEAU[i%4]}"><div><h2>${u.t}</h2><p>${u.d}</p><div class="jauge"><i style="width:${n/tous.length*100}%"></i></div></div><b aria-label="${n} leçons faites sur ${tous.length}">${n}/${tous.length}</b></div>
- <div class="chemin" style="height:${ls.length*H}px"><svg viewBox="0 0 320 ${ls.length*H}" aria-hidden="true">${tr}</svg>${ls.map((l,k)=>{const f=S.fait[l.id],la=l===suiv,o=f||S.libre||la;
-  const z=cours(l.id),mi=z?pct(z):0;return`<button class="dalle${o?"":" close"}${la?" la":""}${l.id===pose?" posee":""}${la&&pose?" neuve":""}" data-l="${l.id}" style="left:${X(k)}px;top:${k*H}px;--o:${PANNEAU[i%4]}" ${o?"":'aria-disabled="true"'} aria-label="${esc(l.t)}, ${f>1?"réussie sans faute":f?"réussie":o?"à faire":"verrouillée"}"><i>${dalle(i,f?"fait":o?"ouvert":"ferme")}${f?`<svg class="badge" viewBox="0 0 24 24">${f>1?ETOILE:'<circle cx="12" cy="12" r="11" fill="#1d7a45" stroke="#fffaf0" stroke-width="2"/><path d="M7 12.500L10.500 16L17 9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`:o?"":CADENAS}</i><span>${l.t}</span>${mi?`<div class="jauge" aria-label="Commencée : ${mi} %"><i style="width:${mi}%"></i></div>`:""}</button>${la?`<div style="position:absolute;left:${X(k)>160?14:X(k)<160?214:k%2?4:228}px;top:${k*H-8}px">${ke()}</div>`:""}`}).join("")}</div></section>`}
+ const tr=ls.slice(1).map((l,k)=>{const ok=S.fait[ls[k].id]&&(S.fait[l.id]||l===suiv),neuf=ls[k].id===pose;return`<path class="trace" data-k="${k}"/>${ok?`${neuf?`<mask id="avance" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="3000"><path class="avance" pathLength="1" data-k="${k}"/></mask>`:""}<path class="trace ok" ${neuf?'mask="url(#avance)"':""} data-k="${k}"/>`:""}`}).join("");
+ const cotes=[1,3].filter(k=>ls[k]&&ls[k]!==suiv),deco=(cotes.length?cotes:[2]).filter(k=>ls[k]).map((k,j)=>`<svg class="decor" viewBox="0 0 100 100" aria-hidden="true" style="left:${X(k)>160?20:X(k)<160?210:k%2?232:6}px;top:${k*H+4}px" data-y="${k},4"><use href="#dc${j?U.length+i%3:i%U.length}"/></svg>`).join("");
+ return`<section class="unite${ouvert?"":" ferme"}" style="--b:${BANDE[i%2]};--o:${PANNEAU[i%4]}"><div class="panneau">${dalle(i,ouvert?"fait":"ferme")}<div><h2>${u.t}</h2><p>${u.d}</p>${ouvert?`<div class="jauge"><i style="width:${n/ls.length*100}%"></i></div>`:""}</div>${ouvert?`<b aria-label="${n} leçons faites sur ${ls.length}">${n}/${ls.length}</b>`:CADENAS.replace("cadenas","verrou")}</div>
+ <div class="chemin" style="height:${ls.length*H}px"><svg aria-hidden="true">${tr}</svg>${deco}${ls.map((l,k)=>{const f=S.fait[l.id],la=l===suiv,o=f||S.libre||la;
+  const z=cours(l.id),mi=z?pct(z):0;return`<button class="dalle${o?"":" close"}${la?" la":""}${f>1?" or":""}${l.id===pose?" posee":""}${la&&pose?" neuve":""}" data-l="${l.id}" data-x="${X(k)}" style="left:${X(k)}px;top:${k*H}px" ${o?"":'aria-disabled="true"'} aria-label="${esc(l.t)}, ${f>1?"réussie sans faute":f?"réussie":o?"à faire":"verrouillée"}"><i>${dalle(i,f?"fait":o?"ouvert":"ferme")}${f?`<svg class="badge" viewBox="0 0 24 24">${f>1?ETOILE:'<circle cx="12" cy="12" r="11" fill="#1d7a45" stroke="#fffaf0" stroke-width="2"/><path d="M7 12.500L10.500 16L17 9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`:o?"":CADENAS}</i><span>${l.t}</span>${mi?`<div class="jauge" aria-label="Commencée : ${mi} %"><i style="width:${mi}%"></i></div>`:""}</button>${la?`<div style="position:absolute;left:${X(k)>160?14:X(k)<160?214:k%2?4:228}px;top:${k*H-8}px" data-y="${k},-8">${ke()}</div>`:""}`}).join("")}</div></section>`}
+// Les points partent du bas réel de chaque tuile (nom sur deux lignes, barre) ; l'écart grandit s'il le faut
+function tracer(){const C=[...document.querySelectorAll(".chemin")].map(c=>{const d=[...c.querySelectorAll(".dalle")];return{c,d,h:d.map(b=>b.offsetHeight)}});
+ for(const{c,d,h}of C){const y=[0];h.forEach((v,k)=>y.push(y[k]+Math.max(164,v+54)));c.style.height=y[d.length]+"px";d.forEach((b,k)=>b.style.top=y[k]+"px");
+  c.querySelectorAll("[data-y]").forEach(e=>{const[k,p]=e.dataset.y.split(",").map(Number);e.style.top=y[k]+p+"px"});
+  c.querySelectorAll("[data-k]").forEach(p=>{const k=+p.dataset.k,a=d[k].dataset.x,b=d[k+1].dataset.x,s=y[k]+h[k]+12,f=y[k+1]-15;p.setAttribute("d",`M${a} ${s}C${a} ${s+22} ${b} ${f-22} ${b} ${f}`)})}}
+document.fonts?.addEventListener?.("loadingdone",tracer);
+const encartFerme=()=>{try{return localStorage.getItem("da-encart")==="0"}catch{return false}};
 function accueil(vise,pose){
  if(nouvelle&&!pose)return location.reload();if(ecran==="fin")change();ecran="accueil";ses=null;jourVu=jour();taire();
  const n=dus().length,suiv=L.find(l=>!S.fait[l.id]),p=pointsJour(),c=cours(),but=c&&L.find(l=>l.id===c.id)||suiv,nf=L.filter(l=>S.fait[l.id]).length;
  app.innerHTML=`<div class="page"><header class="haut"><h1 class="nom">Dạ!</h1><span class="stat">${FLAMME}<b>${serie()}</b> jour${serie()>1?"s":""}</span><span class="stat"><svg viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg><b>${S.xp}</b> points</span><div class="but"><div class="jauge" role="progressbar" aria-label="Objectif du jour" aria-valuenow="${Math.min(p,BUT)}" aria-valuemax="${BUT}"><i style="width:${Math.min(100,p/BUT*100)}%"></i></div>${p>=BUT?"Objectif atteint":`${p}/${BUT} aujourd'hui`}</div></header>
- ${seule&&!installee?`<div class="carte" style="margin-top:32px"><b>Installe Dạ sur ton iPhone</b><p>Dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Laisse « Ouvrir comme app web » activé, puis touche Ajouter.</p></div>`:""}
+ ${seule&&!installee&&!encartFerme()?`<div class="carte encart"><button id="fermer" aria-label="Masquer ce conseil">${ic("croix")}</button><b>Installe Dạ sur ton iPhone</b><p>Dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Laisse « Ouvrir comme app web » activé, puis touche Ajouter.</p></div>`:""}
  <div class="accroche">${ke(p>=BUT?"joie":"")}<p class="dit-ke">${motKe(n)}</p></div>
  ${garde||distant?"":`<p class="intro"><b>Ce navigateur refuse d'enregistrer ta progression.</b> Copie-la depuis les réglages avant de fermer.</p>`}
  <div class="actions">${but?`<button class="btn" data-l="${but.id}">${c?"Reprendre":S.xp?"Continuer":"Commencer"} : ${but.t}</button>`:""}${n?`<button class="btn${but?" sec":""}" id="rev">Réviser (${n})</button>`:""}</div>
  ${S.libre?`<div class="libre"><p><b>Toutes les leçons sont ouvertes.</b> Le chemin ne te guide plus dans l'ordre.</p><button class="btn sec" id="ferm">Suivre le chemin</button></div>`:""}
  <p class="total"><b>${nf}</b> leçon${nf>1?"s":""} terminée${nf>1?"s":""} sur ${L.length}</p>
  ${U.map((u,i)=>chemin(u,i,suiv,pose)).join("")}</div>${onglets()}`;
+ tracer();
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(b.classList.contains("close"))annonce(`Termine d'abord « ${suiv.t} ».`);else if(pret())lancer(L.find(l=>l.id===b.dataset.l))});
+ if($("#fermer"))$("#fermer").onclick=()=>{try{localStorage.setItem("da-encart","0")}catch{}$(".encart").remove()};
  if(S.libre)$("#ferm").onclick=()=>{S.libre=false;S.libreT=Date.now();save();accueil()};if(n)$("#rev").onclick=reviser;const la=$(".dalle.la");if(vise===true&&la)la.scrollIntoView({block:"center"});else scrollTo(0,vise==="ici"?posAccueil:0)}
 function carnet(){
  ecran="carnet";
- app.innerHTML=`<div class="page">${entete("Phrases")}<p class="intro" style="margin-top:32px">Touche un mot d'une phrase pour voir son sens.</p><input class="saisie" id="cherche" type="search" placeholder="Chercher : merci, manger, con…" aria-label="Chercher un mot ou une phrase"><label class="coche"><input type="checkbox" id="phs" checked> Phrases seulement</label><div id="liste"></div></div>${onglets()}`;
- const dessin=()=>{const q=nu($("#cherche").value),ph=$("#phs").checked;
-  const h=U.map((u,i)=>{const v=L.filter(l=>l.u===i).flatMap(l=>[...(ph&&!q?[]:l.w),...l.p]).filter(x=>!q||nu(x.vi+" "+x.fr+" "+x.n).includes(q));return v.length?`<h2>${dalle(i,"fait")}${u.t}</h2>${v.map(x=>`<div class="rang"><div class="dec"><b lang="vi">${x.phr?decoupe(x.vi):esc(x.vi)}</b>${x.phr?`<p class="glose" role="status" hidden></p>`:""}${melodie(x.vi)}<p>${esc(x.fr)}</p>${x.n?`<small>${esc(x.n)}</small>`:""}</div>${aSon(x.vi)?`<button class="son" data-dire="${esc(x.vi)}" aria-label="Écouter ${esc(x.vi)}">${ic("son")}</button>`:""}</div>`).join("")}`:""}).join("");
+ app.innerHTML=`<div class="page">${entete("Phrases")}<div class="outils"><input class="saisie" id="cherche" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot ou une phrase"><label class="coche"><input type="checkbox" id="phs" checked> Phrases seulement</label></div><p class="note">Touche un mot souligné pour voir son sens.</p><div id="liste"></div></div>${onglets()}`;
+ // Mot exact, puis mot entier, puis début de mot, puis le reste ; les notes passent en dernier
+  const plat=s=>nu(s.replace(/['’\-/]/g," ")),note=(x,q)=>{const v=plat(x.vi),t=" "+v+"  "+plat(x.fr)+" ";return v===q||plat(x.fr)===q?0:t.includes(" "+q+" ")?1:t.includes(" "+q)?2:t.includes(q)?3:plat(x.n).includes(q)?4:9};
+ const dessin=()=>{const q=plat($("#cherche").value),ph=$("#phs").checked;$("#phs").parentElement.hidden=!!q; // la recherche regarde partout
+
+  const ligne=x=>`<div class="rang"><div class="dec"><b lang="vi">${x.phr?decoupe(x.vi):esc(x.vi)}</b>${x.phr?`<p class="glose" role="status" hidden></p>`:""}${melodie(x.vi)}<p>${esc(x.fr)}</p>${x.n?`<small>${esc(x.n)}</small>`:""}</div>${aSon(x.vi)?`<button class="son" data-dire="${esc(x.vi)}" aria-label="Écouter ${esc(x.vi)}">${ic("son")}</button>`:""}</div>`;
+  const groupe=s=>s&&`<div class="carte liste">${s}</div>`,h=q?groupe(TOUT.map(x=>[note(x,q),x]).filter(z=>z[0]<9).sort((a,b)=>a[0]-b[0]).map(z=>ligne(z[1])).join("")):U.map((u,i)=>{const v=L.filter(l=>l.u===i).flatMap(l=>[...(ph?[]:l.w),...l.p]);return v.length?`<h2>${dalle(i,"fait")}${u.t}</h2>${groupe(v.map(ligne).join(""))}`:""}).join("");
   $("#liste").innerHTML=h||"<p>Rien trouvé. Essaie un autre mot, en français ou en vietnamien.</p>"};
  dessin();$("#cherche").oninput=dessin;$("#phs").onchange=dessin;scrollTo(0,0)}
 function reglages(){
  ecran="regl";
  app.innerHTML=`<div class="page">${entete("Réglages")}<div class="regl">
- <section class="carte"><label class="coche"><input type="checkbox" id="lib" ${S.libre?"checked":""}> Ouvrir toutes les leçons (sans suivre le chemin)</label><label class="coche"><input type="checkbox" id="bru" ${bruits?"checked":""}> Petits sons quand tu réponds</label></section>
- ${seule?"":`<section class="carte"><b>L'icône sur ton iPhone</b><img src="logo.png" alt="Logo de Dạ : Kè le gecko" width="132" height="132" style="display:block;border-radius:30px;margin:12px 0"><p>Pour l'avoir sur ton écran d'accueil : garde le doigt sur le logo et enregistre-le dans Photos. Dans l'app Raccourcis, crée un raccourci avec l'action « Ouvrir les URL » et colle le lien de cette page. Choisis ensuite « Sur l'écran d'accueil », touche l'icône proposée et prends le logo dans tes photos.</p></section>`}
- <section class="carte"><b>La voix</b><p>Les mots sont lus par une voix de synthèse annoncée comme ayant l'accent du Sud. Si sa famille prononce autrement, imite sa famille.</p></section>
- <section class="carte"><b>La prononciation écrite</b><p>C'est une approximation à la française. « ư » se dit comme « eu », les lèvres étirées. « th » est un t soufflé, « kh » un k qui frotte. « h » se souffle toujours, comme en anglais. « r » ne se dit pas dans la gorge : il ressemble au r anglais. « ng » se dit comme à la fin de « parking ». Le petit trait au-dessus de chaque syllabe montre la mélodie de la voix.</p></section>
- <section class="carte"><b>Ta progression</b><p>${distant&&etatSync==="ok"?"Elle est enregistrée dans ton compte et te suit d'un appareil à l'autre.":!garde?"Elle ne peut pas être enregistrée ici. Copie ce texte avant de fermer.":"Elle est enregistrée seulement sur cet appareil. Garde une copie de ce texte pour ne pas la perdre."}</p><textarea id="sv" class="saisie" rows="3" aria-label="Sauvegarde"></textarea><div class="actions" style="margin:10px 0 0"><button class="btn sec" id="cop">Copier ma sauvegarde</button><button class="btn sec" id="imp">Restaurer depuis ce texte</button></div><p id="msg" role="status"></p></section>${seule?`<section class="carte"><b>Mise à jour</b><p id="ver" role="status">Dạ se met à jour toute seule quand tu as internet.</p><button class="btn sec" id="maj" style="margin-top:10px">Chercher une mise à jour</button></section>`:""}</div></div>${onglets()}`;
+ <section class="carte liste"><label class="coche"><span>Ouvrir toutes les leçons<small>Sans suivre le chemin</small></span><input type="checkbox" id="lib" ${S.libre?"checked":""}></label><label class="coche"><span>Petits sons<small>Quand tu réponds</small></span><input type="checkbox" id="bru" ${bruits?"checked":""}></label></section>
+ <section class="sauve"><h2>Ta progression</h2><p>${distant&&etatSync==="ok"?"Elle te suit d'un appareil à l'autre, dans ton compte.":!garde?"Elle ne peut pas être enregistrée ici. Copie-la avant de fermer.":"Elle est seulement sur cet appareil. Garde une copie dans tes notes."}</p><button class="btn" id="cop">Copier ma sauvegarde</button><p id="msg" role="status"></p>
+ <details class="pli" id="rest"><summary>Restaurer une sauvegarde${CHEVRON}</summary><textarea id="sv" class="saisie" rows="3" aria-label="Sauvegarde" placeholder="Colle ici le texte copié"></textarea><button class="btn sec" id="imp">Restaurer</button></details></section>
+ <section><h2>Bien prononcer</h2><div class="carte liste">
+ <details class="pli"><summary>Lire la prononciation écrite${CHEVRON}</summary><p>C'est une approximation à la française. Le petit trait au-dessus de chaque syllabe montre la mélodie de la voix.</p><dl class="sons-ecrits"><dt>ư</dt><dd>comme « eu », lèvres étirées</dd><dt>th</dt><dd>un t soufflé</dd><dt>kh</dt><dd>un k qui frotte</dd><dt>h</dt><dd>toujours soufflé, comme en anglais</dd><dt>r</dt><dd>proche du r anglais, pas dans la gorge</dd><dt>ng</dt><dd>comme à la fin de « parking »</dd></dl></details>
+ <details class="pli"><summary>La voix que tu entends${CHEVRON}</summary><p>C'est une voix de synthèse, annoncée avec l'accent du Sud. Si sa famille prononce autrement, imite sa famille.</p></details></div></section>
+ ${seule?`<section class="maj"><p id="ver" role="status">Dạ se met à jour toute seule quand tu as internet.</p><button class="btn sec" id="maj">Chercher une mise à jour</button></section>`:`<section><h2>L'icône sur ton iPhone</h2><div class="carte"><img src="logo.png" alt="Logo de Dạ : Kè le gecko" width="96" height="96"><ol><li>Garde le doigt sur le logo et enregistre-le dans Photos.</li><li>Dans Raccourcis, crée un raccourci « Ouvrir les URL » avec le lien de cette page.</li><li>Choisis « Sur l'écran d'accueil », touche l'icône proposée et prends le logo dans tes photos.</li></ol></div></section>`}</div></div>${onglets()}`;
  if(seule){const dit=t=>{if($("#ver"))$("#ver").textContent=t};numero().then(v=>v&&dit(`Version ${v}. Dạ se met à jour toute seule quand tu as internet.`));
   $("#maj").onclick=async()=>{if(nouvelle)return location.reload();if(!sw)return dit("La mise à jour n'est pas possible dans ce navigateur.");dit("Je cherche…");
    try{await sw.update();if(sw.installing||sw.waiting){voulue=true;dit("Nouvelle version trouvée. Dạ redémarre dans un instant.");sw.installing?.addEventListener("statechange",e=>{if(e.target.state==="redundant"){voulue=false;dit("Le téléchargement n'a pas abouti. Réessaie.")}})}else dit("Tu as déjà la dernière version.")}
    catch{dit("Impossible de vérifier. Regarde ta connexion à internet.")}}}
  $("#bru").onchange=e=>{bruits=e.target.checked;try{localStorage.setItem("da-bruits",bruits?"1":"0")}catch{}if(bruits)bruit("oui")};$("#lib").onchange=e=>{S.libre=e.target.checked;S.libreT=Date.now();save()};
- $("#cop").onclick=async()=>{const t=$("#sv");t.value=JSON.stringify(S);t.select();try{await navigator.clipboard.writeText(t.value);$("#msg").textContent="Sauvegarde copiée."}catch{$("#msg").textContent="Copie le texte sélectionné ci-dessus."}};
- $("#imp").onclick=()=>{try{const o=JSON.parse($("#sv").value);if(typeof o.xp!=="number"||!o.fait||!o.srs)throw 0;S=fusion(S,propre(o));save();$("#msg").textContent="Progression restaurée."}catch{$("#msg").textContent="Ce texte n'est pas une sauvegarde de Dạ. Colle le texte copié en entier."}};scrollTo(0,0)}
+ const avis=t=>{$("#msg").textContent=t;$("#msg").scrollIntoView({block:"nearest"})};
+ $("#cop").onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);avis("Sauvegarde copiée.")}catch{const s=$("#sv");$("#rest").open=true;s.value=t;s.focus({preventScroll:true});s.select();avis("La copie n'a pas marché. Copie le texte sélectionné ci-dessous.")}};
+ $("#imp").onclick=()=>{try{const o=JSON.parse($("#sv").value);if(typeof o.xp!=="number"||!o.fait||!o.srs)throw 0;S=fusion(S,propre(o));save();avis("Progression restaurée.")}catch{avis("Ce texte n'est pas une sauvegarde de Dạ. Colle le texte copié en entier.")}};scrollTo(0,0)}
 
 // ---------- Fabrication des exercices
-const son=x=>syls(x.vi).map(z=>z.s+z.t).join(" "),DOUBLES=[["không","hông"],["thêm","còn"],["yêu","thương"],["Anh yêu em","Anh thương em"]];
-function leurres(x,champ,n=3){const vus=new Set([net(x[champ])]);return mel(x.phr?PHR:MOTS).filter(y=>y.vi!==x.vi&&y.fr!==x.fr&&son(y)!==son(x)&&!DOUBLES.some(g=>g.includes(x.vi)&&g.includes(y.vi))&&!vus.has(net(y[champ]))&&vus.add(net(y[champ]))).slice(0,n)}
+const son=x=>syls(x.vi).map(z=>z.s+z.t).join(" "),DOUBLES=[["không","hông"],["thêm","còn"],["yêu","thương"],["Anh yêu em","Anh thương em"],["ở","sống"],["Tết","năm mới"],["không","thôi"],["gia đình","cả nhà"],["Dạ, con cảm ơn","Con cảm ơn cô chú"],["Món này là món gì?","Cái này là cái gì?"]];
+// Leurres : d'abord la même leçon, puis les leçons faites, puis le reste
+const LECON=new Map(L.flatMap(l=>[...l.w,...l.p].map(x=>[x,l])));
+const rang=(x,y)=>LECON.get(y)===LECON.get(x)?0:S.fait[LECON.get(y)?.id]?1:2;
+const voisins=(x,l)=>{const v=[[],[],[]];l.forEach(y=>v[rang(x,y)].push(y));return v.flatMap(mel)};
+const motsVoisins=(x,f=w=>w)=>{const v=[[],[],[]];PHR.forEach(y=>v[rang(x,y)].push(...f(y.vi.replace(/[?!.,]/g,"")).split(" ")));return[...new Set(v.flatMap(mel))]};
+function leurres(x,champ,n=3){const vus=new Set([net(x[champ])]);return voisins(x,x.phr?PHR:MOTS).filter(y=>y.vi!==x.vi&&y.fr!==x.fr&&son(y)!==son(x)&&!DOUBLES.some(g=>g.includes(x.vi)&&g.includes(y.vi))&&!vus.has(net(y[champ]))&&vus.add(net(y[champ]))).slice(0,n)}
 const qcm=(x,sens)=>{const c=sens==="vf"?"fr":"vi";return{k:"qcm",x,sens,bon:x[c],o:mel([x,...leurres(x,c)]).map(y=>y[c])}};
 // Mots interchangeables : jamais proposés comme leurres l'un de l'autre
-const PROCHES=[["không","hông"],["quá","lắm","rất"],["yêu","thương"],["ăn","cơm"],["rồi","chưa"],["không","hông","chưa"],["cô","chú","bác","ông","bà","ba","má"],["anh","chị","em","con","mình","bạn"],["này","cái"],["cảm","cám"],["để","cho","biếu","xin"],["sao","gì"]];
-const PIEGES={"Em tên gì?":["là"],"Dạ, cô nói chậm lại được không?":["thêm"],"Con sống ở Bỉ":["nước"]},GENS=["anh","chị","em","con","cô","chú","bác","ông","bà"];
+const PROCHES=[["không","hông"],["quá","lắm","rất"],["yêu","thương"],["ăn","cơm"],["rồi","chưa"],["không","hông","chưa"],["cô","chú","bác","ông","bà","ba","má"],["anh","chị","em","con","mình","bạn"],["này","cái"],["cảm","cám"],["để","cho","biếu","xin"],["sao","gì"],["xin","chào"],["xin","cảm"],["xin","mời"],["xin","chúc"]];
+const PIEGES={
+ "Em tên gì?":["là"],
+ "Dạ, cô nói chậm lại được không?":["thêm"],
+ "Con sống ở Bỉ":["nước"],
+ "Con thích món này":["ăn","lắm","quá","ngon"],
+ "Món này ngon quá!":["ăn","nấu","vậy","đi","trời"],
+ "Cô nấu ăn ngon lắm":["món"],
+ "Em muốn ăn gì?":["đi"],
+ "Con đang học tiếng Việt":["nói"],
+ "Dạ, để con phụ cô":["rửa"],
+ "Dạ, để con rửa chén":["phụ","cô","chú"],
+ "Dạ, con cảm ơn":["nhiều"],
+ "Cảm ơn em":["nhiều"],
+ "Anh thương em":["thích"],
+ "Anh yêu em":["thích"],
+ "Con có một em gái":["nhà","người"],
+ "Nhà con có hai anh em":["của","người"],
+ "Gia đình em có mấy người?":["nhà"],
+ "Con chào cả nhà":["gia"],
+ "Dạ, bà khỏe không?":["có"],
+ "Đây là ba của em":["nhà","này"],
+ "Đây là má của em":["nhà","này"],
+ "Con là bạn trai của Lan":["cô","chú"],
+ "Dạ, con có chút quà biếu cô chú":["một","món","này"],
+ "Dạ, con xin phép về":["cô","chú"],
+ "Dạ, con chào cô chú, con về":["xin"],
+ "Hẹn gặp lại":["xin"],
+ "Dạ, con về tới nhà rồi":["cô","chú"],
+ "Con mời cả nhà ăn cơm":["cô","chú","bác","ông","bà","ba","má","ngon"],
+ "Em dễ thương quá!":["vậy","đi","trời"],
+ "Dạ thôi, con no rồi":["ăn","không","được"],
+ "Con ăn thêm một chút":["thôi","được"],
+ "Món này là món gì?":["ăn"],
+ "Con thích ăn cá":["món"],
+ "Con không ăn thịt":["món"],
+ "Con là sinh viên":["làm","còn"],
+ "Con làm nghề gì?":["đi"],
+ "Con bao nhiêu tuổi?":["năm","nay","mấy","rồi","được","vậy"],
+ "Năm nay con hai mươi tuổi":["được","rồi","này","mới"],
+ "Dạ, con không hiểu":["cô","nói","được"],
+ "Dạ, con hiểu rồi":["cô","được"],
+ "Dễ thương nghĩa là gì?":["cái","nói"],
+ "Anh nói đúng không?":["cái","này"],
+ "Tiếng Việt của con còn dở lắm":["nói"],
+ "Tiếng Việt khó quá!":["nói"],
+ "Em nói tiếng Pháp giỏi lắm":["của"],
+ "Cho con hai cái":["ba","má","đi","thôi","thêm","ly","tô","món","phở","muỗng","chén"],
+ "Cái này bao nhiêu tiền?":["ngàn"],
+ "Mắc quá!":["cái","này","tiền"],
+ "Tính tiền nha":["cho"],
+ "Chúc mừng năm mới!":["chào"],
+ "Con chúc cô chú năm mới nhiều sức khỏe":["mừng","có","được","luôn","một","hai","thêm","vui"],
+ "Chúc em luôn hạnh phúc":["nhiều"],
+ "Con chúc ông bà nhiều sức khỏe":["mừng","luôn","có","được","thêm"],
+ "Em khỏe hông?":["vậy"],
+ "Cho con xin cái muỗng":["xài","một","thêm","đi","ba","má"],
+ "Hôm nay trời nóng quá":["rồi"]},GENS=["anh","chị","em","con","cô","chú","bác","ông","bà"];
 const permis=(w,x)=>{w=net(w);const m=net(x.vi).split(" ");return!["dạ","nha","cũng","ơi","rất","đang"].includes(w)&&!m.includes(w)&&!PIEGES[x.vi]?.includes(w)&&!(GENS.includes(w)&&!GENS.some(z=>m.includes(z)))&&!PROCHES.some(g=>g.includes(w)&&g.some(z=>m.includes(z)))};
 // Sans sujet dans la phrase (« Chào chị »), un pronom en plus ferait une autre phrase juste (« Em chào chị »)
-const ordre=x=>{const sujet=GENS.includes(net(x.vi).replace(/^dạ /,"").split(" ")[0]),m=x.vi.replace(/[?!.,]/g,"").split(" "),autres=mel([...new Set(PHR.flatMap(p=>p.vi.replace(/[?!.,]/g,"").split(" ")))].filter(w=>permis(w,x)&&(sujet||!GENS.includes(net(w))))).slice(0,3);return{k:"ordre",x,m:mel([...m,...autres]).map(w=>/^(An|Lan|Bỉ|Việt|Nam|Pháp|Tết)$/.test(w)?w:w.toLowerCase())}};
+const ordre=x=>{const sujet=GENS.includes(net(x.vi).replace(/^dạ /,"").split(" ")[0]),m=x.vi.replace(/[?!.,]/g,"").split(" "),autres=motsVoisins(x).filter(w=>permis(w,x)&&(sujet||!GENS.includes(net(w)))).slice(0,3);return{k:"ordre",x,m:mel([...m,...autres]).map(w=>/^(An|Lan|Bỉ|Việt|Nam|Pháp|Tết)$/.test(w)?w:w.toLowerCase())}};
 const trou=x=>{const m=x.vi.split(" "),c=mel(m.map((_,i)=>i).filter(i=>/^\p{L}+[?!.,]*$/u.test(m[i])&&m[i]!=="An"&&m[i]!=="Lan"))[0],bon=m[c].replace(/[?!.,]/g,"").toLowerCase();
- const pool=[...new Set(PHR.flatMap(p=>p.vi.replace(/[?!.,]/g,"").toLowerCase().split(" ")))].filter(w=>permis(w,x)&&!["an","lan"].includes(w));
- return{k:"trou",x,t:m.map((w,i)=>i===c?"____"+w.replace(/[^?!.,]/g,""):w).join(" "),bon,o:mel([bon,...mel(pool).slice(0,3)])}};
-const ADMIS={"Chào chị":["Em chào chị"],"Chào anh":["Em chào anh"],"Chào em":["Anh chào em"],"Cảm ơn em":["Anh cảm ơn em"],"nước Bỉ":["Bỉ"],"không":["hông"],"hông":["không"]};
+ const pool=motsVoisins(x,s=>s.toLowerCase()).filter(w=>DICO.has(w)&&permis(w,x)&&!["an","lan"].includes(w));
+ return{k:"trou",x,t:m.map((w,i)=>i===c?"____"+w.replace(/[^?!.,]/g,""):w).join(" "),bon,o:mel([bon,...pool.slice(0,3)])}};
+const ADMIS={"Chào chị":["Em chào chị"],"Chào anh":["Em chào anh"],"Chào em":["Anh chào em"],"Cảm ơn em":["Anh cảm ơn em"],"Dạ, để con phụ cô":["Dạ, cô để con phụ"],"nước Bỉ":["Bỉ"],"không":["hông"],"hông":["không"]};
 const ecrire=x=>({k:"ecrire",x});
 const DESSINS=MOTS.filter(x=>IMAGES[x.vi]&&!(x.vi==="ba"&&x.fr!=="papa"));
 // Dessins trop proches pour être proposés ensemble
-const FLOUS=[["bánh","sinh nhật","bánh mì"],["chén","cơm","canh","phở"],["ly","nước"],["học","trường","sinh viên"],["mệt","nóng","ngủ"],["cười","ngon"]];
-const image=x=>({k:"image",x,bon:IMAGES[x.vi],o:mel([x,...mel(DESSINS.filter(y=>son(y)!==son(x)&&IMAGES[y.vi]!==IMAGES[x.vi]&&![...PROCHES,...FLOUS].some(g=>g.includes(x.vi)&&g.includes(y.vi)))).slice(0,3)]).map(y=>IMAGES[y.vi])});
+const FLOUS=[["bánh","sinh nhật","bánh mì"],["chén","cơm","canh","phở"],["ly","nước"],["học","trường","sinh viên"],["mệt","nóng","ngủ"],["cười","ngon"],["Tết","lì xì","quà","tiền","sinh nhật"],["nhà","gia đình"],["nấu","canh"],["nước","mưa"]];
+const image=x=>({k:"image",x,bon:IMAGES[x.vi],o:mel([x,...voisins(x,DESSINS.filter(y=>son(y)!==son(x)&&IMAGES[y.vi]!==IMAGES[x.vi]&&![...PROCHES,...FLOUS].some(g=>g.includes(x.vi)&&g.includes(y.vi)))).slice(0,3)]).map(y=>IMAGES[y.vi])});
 const auHasard=x=>x.phr?([ordre,trou,y=>qcm(y,"vf"),y=>aSon(y.vi)?qcm(y,"ecoute"):ordre(y)][Math.random()*4|0](x)):[()=>qcm(x,"vf"),()=>qcm(x,"fv"),()=>DESSINS.includes(x)?image(x):ecrire(x),()=>aSon(x.vi)?qcm(x,"ecoute"):qcm(x,"fv")][Math.random()*4|0]();
 const situ=([q,o,y])=>({k:"situ",q,bon:o[0],o:mel(o),y});
 function fabriquer(l){
@@ -446,7 +644,7 @@ const reste=f=>f.reduce((n,e)=>n+(e.k==="dia"?Math.ceil((e.f.length-e.i)/2):1),0
 function garder(file=ses.file,fait=ses.fait){if(!ses?.l||!fait||!file.length)return;try{localStorage.setItem(CLC,JSON.stringify({...enTrain(),[ses.l.id]:{file,fait,err:ses.err,t:Date.now()}}))}catch{}}
 const oublier=id=>{try{const o=enTrain();delete o[id];localStorage.setItem(CLC,JSON.stringify(o))}catch{}};
 function lancer(l){retenir();const c=cours(l.id),vrai=x=>TOUT.find(y=>cle(y)===cle(x)&&y.fr===x.fr)||x;
- if(c)ses={l,file:c.file.map(e=>({...e,...(e.x?{x:vrai(e.x)}:{}),...(e.w?{w:e.w.map(vrai)}:{})})),fait:c.fait,err:c.err};
+ if(c)ses={l,file:c.file.map(e=>({...e,...(e.x?{x:vrai(e.x)}:{}),...(e.w?{w:e.w.map(vrai)}:{}),...(e.k==="dia"&&l.dia?.length===e.f.length?{f:l.dia}:{})})),fait:c.fait,err:c.err};
  else ses={l,file:fabriquer(l),fait:0,err:0};montrer()}
 function reviser(){retenir();const v=mel(dus()).slice(0,15);if(v.length){ses={l:null,file:v.map(auHasard),fait:0,err:0};montrer()}}
 
@@ -461,39 +659,48 @@ function cadre(html,btn="Vérifier",actif=false){
 function suite(){ses.fait++;ses.file.shift();if(ses.file.length){garder();montrer()}else fin()}
 const bravo=()=>{const n=ses.combo;return["Đúng rồi !","Giỏi quá !","Hay quá !"][n%3]+" C'est juste."+(n>=3?`<span class="suitebonne">${n} d'affilée</span>`:"")};
 // Le panneau de correction ne doit pas cacher les choix
-const montrerChoix=()=>{const c=$(".scene>.choix"),p=$("#pied");if(!c||!p)return;const m=c.getBoundingClientRect().bottom+10-p.getBoundingClientRect().top;if(m>0)scrollBy(0,m)};
-function reagir(ok){change();ses.combo=ok?(ses.combo||0)+1:0;const p=$("#pied");p.classList.add(ok?"bon":"faux");p.insertAdjacentHTML("afterbegin",ke(ok?"joie":"triste","petit"));bruit(ok?"oui":"non")}
-function verdict(ok,bon,note,x){
+const montrerChoix=()=>{const c=$(".scene>.choix"),p=$("#pied");if(!c||!p)return;const q=e=>e.getBoundingClientRect(),m=q(c).bottom+10-q(p).top;if(m>0)scrollBy(0,m);
+ // Pas assez de place pour tous les choix : la bonne réponse d'abord
+ const b=c.querySelector(".bon"),d=b?q(b).top-6-q($(".barre")).bottom:0;if(d<0)scrollBy(0,d)};
+// Kè réagit là où il est ; s'il n'est pas dans la question ou s'il est caché, il surgit dans le pied
+function reagir(ok){change();$(".lecon").classList.add("serre");ses.combo=ok?(ses.combo||0)+1:0;const p=$("#pied"),h=ok?"joie":"triste";p.classList.add(ok?"bon":"faux");bruit(ok?"oui":"non");
+ queueMicrotask(()=>{if(!p.isConnected)return;const k=$(".a-qui .ke"),r=k?.getBoundingClientRect();if(k&&r.top>=0&&r.bottom<p.getBoundingClientRect().top+12)k.outerHTML=ke(h);else {p.insertAdjacentHTML("afterbegin",ke(h,"petit"));montrerChoix()}})}
+// « Tu as choisi : uống = boire »
+// « ba » : papa ou trois, selon la leçon de la question
+const choisi=(e,sel)=>{const x=e.x,l=x.phr?PHR:MOTS,ici=z=>(e.k==="image"?IMAGES[z.vi]:e.sens==="vf"?z.fr:z.vi)===sel,y=e.k==="trou"?DICO.has(sel)&&{vi:sel,fr:DICO.get(sel)}:l.find(z=>ici(z)&&rang(x,z)===0)||l.find(ici);const fr=y&&(y.vi+y.fr).length>40?y.fr.replace(/ \([^)]*\)$/,""):y?.fr;return y?`Tu as choisi : ${y.vi} = ${fr}`:""};
+function verdict(ok,bon,note,x,sel){
  const e=ses.file[0];if(x)noter(x,ok&&!e.bis);
  if(!ok){ses.err++;ses.file.push({...e,bis:1,...(e.o&&!/^t(oreille|signe)$/.test(e.k)?{o:mel(e.o)}:{}),...(e.m?{m:mel(e.m)}:{})})}
  save();reagir(ok);garder(ses.file.slice(1),ses.fait+1); // quitter maintenant ne fait pas perdre l'erreur
- $("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse : "+esc(bon)}</strong>${x?melodie(x.vi):""}${note?`<div>${esc(note)}</div>`:""}`;
+ const[rv,rf]=bon.split(" = ");
+ $("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse :"}</strong>${ok?"":` <b class="rep">${esc(rv)}</b>${rf?`<span class="rf"><i> = </i>${esc(rf)}</span>`:""}`}${x?melodie(x.vi):""}${!ok&&sel?`<p class="choisi">${esc(choisi(e,sel))}</p>`:""}${note?`<p>${esc(note)}</p>`:""}`;
  $("#ok").textContent="Continuer";$("#ok").disabled=false;$("#ok").focus({preventScroll:true});valider=suite;montrerChoix();if(x)dire(x.vi)}
 function options(liste,bon,cb,rendu=esc,cls=""){
  setTimeout(()=>{let sel=null;const bs=[...app.querySelectorAll(".opt")];
   bs.forEach((b,i)=>b.onclick=()=>{sel=liste[i];bs.forEach(c=>c.classList.toggle("sel",c===b));$("#ok").disabled=false});
-  valider=()=>{if(sel===null)return;bs.forEach((b,i)=>{b.disabled=true;b.classList.remove("sel");if(liste[i]===bon)b.classList.add("bon");else if(liste[i]===sel)b.classList.add("faux")});cb(sel===bon)}});
+  valider=()=>{if(sel===null)return;bs.forEach((b,i)=>{b.disabled=true;b.classList.remove("sel");if(liste[i]===bon)b.classList.add("bon");else if(liste[i]===sel)b.classList.add("faux")});cb(sel===bon,sel)}});
  return`<div class="choix ${cls}">${liste.map(o=>`<button class="opt">${rendu(o)}</button>`).join("")}</div>`}
 const aQui=x=>{if(!x.phr)return"";const f=x.fr;return/copine/.test(f)?"Ta copine":/grand-père/.test(f)?"Son grand-père":/homme un peu plus âgé/.test(f)?"Anh":/grand/.test(f)?"Sa grand-mère":/ses parents|son père/.test(f)?"Son père":/mère|aîné|famille/.test(f)?"Sa mère":/un peu plus âgé/.test(f)?"Au café":""};
-const enonce=(x,html)=>{const q=aQui(x);return q?`<div class="a-qui">${visage(q)}<div>${html}</div></div>`:html};
+// Sans personnage, c'est Kè qui pose la question
+const enonce=(x,html)=>{const q=x&&aQui(x);return`<div class="a-qui">${q?visage(q):ke()}<div>${html}</div></div>`};
 function montrer(){
  ecran="lecon";const e=ses.file[0],x=e.x;valider=null;
  const note=x?x.n:"";
  if(e.k==="carte"&&x.phr&&!e.vu&&aSon(x.vi)){cadre(`${tete("Écoute d'abord. Qu'est-ce que tu reconnais ?")}${sons(x.vi)}`,"Voir la phrase",true);valider=()=>{e.vu=1;montrer()};dire(x.vi);$("#ok").focus({preventScroll:true})}
  else if(e.k==="voix")exoVoix(x);
- else if(e.k==="carte"){cadre(`${tete(x.phr?"Nouvelle phrase":"Nouveau mot")}<div class="fiche">${DESSINS.includes(x)?`<p class="image" aria-hidden="true">${IMAGES[x.vi]}</p>`:""}${x.phr?decode(x.vi):`<p class="vi" lang="vi">${esc(x.vi)}</p>`}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${x.n?`<p class="note">${esc(x.n)}</p>`:""}${sons(x.vi)}</div>`,"Continuer",true);valider=suite;dire(x.vi);$("#ok").focus({preventScroll:true})}
+ else if(e.k==="carte"){cadre(`${tete(x.phr?"Nouvelle phrase":"Nouveau mot")}<div class="fiche${x.phr?"":" seul"}">${DESSINS.includes(x)?`<p class="image" aria-hidden="true">${IMAGES[x.vi]}</p>`:""}${x.phr?decode(x.vi):`<p class="vi" lang="vi">${esc(x.vi)}</p>`}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${x.n?`<p class="note">${esc(x.n)}</p>`:""}${sons(x.vi)}</div>`,"Continuer",true);valider=suite;dire(x.vi);$("#ok").focus({preventScroll:true})}
  else if(e.k==="qcm"){const son=e.sens==="ecoute",vf=e.sens==="vf";
-  cadre(`<p class="consigne">${son?"Qu'est-ce que tu entends ?":vf?"Que veut dire :":"Comment dit-on :"}</p>${son?`<div style="margin-bottom:22px">${sons(x.vi)}</div>`:enonce(x,`<p class="enonce">${esc(vf?x.vi:x.fr)}</p>`)}`+options(e.o,e.bon,ok=>verdict(ok,`${x.vi} = ${x.fr}`,note,x)));if(son)dire(x.vi)}
- else if(e.k==="image"){cadre(`<p class="consigne">Quelle image va avec :</p><div class="enonce"><span lang="vi">${esc(x.vi)}</span><br>${sons(x.vi)}</div>`+options(e.o,e.bon,ok=>verdict(ok,`${x.vi} = ${x.fr}`,note,x),o=>`<span class="gros">${o}</span>`,"deux"));dire(x.vi)}
- else if(e.k==="trou")cadre(`<p class="consigne">Complète : ${esc(x.fr)}</p>${enonce(x,`<p class="enonce" lang="vi">${esc(e.t)}</p>`)}`+options(e.o,e.bon,ok=>verdict(ok,x.vi,note,x)));
- else if(e.k==="situ")cadre(`<p class="consigne">${esc(e.q)}</p>`+options(e.o,e.bon,ok=>verdict(ok,e.bon,e.y)));
+  cadre(`<p class="consigne">${son?"Qu'est-ce que tu entends ?":vf?"Que veut dire :":"Comment dit-on :"}</p>${son?`<div class="ecoute">${sons(x.vi)}</div>`:enonce(x,`<p class="enonce">${esc(vf?x.vi:x.fr)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z)));if(son)dire(x.vi)}
+ else if(e.k==="image"){cadre(`<p class="consigne">Quelle image va avec :</p>${enonce(null,`<p class="enonce" lang="vi">${esc(x.vi)}</p>${sons(x.vi)}`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z),o=>`<span class="gros">${o}</span>`,"deux"));dire(x.vi)}
+ else if(e.k==="trou")cadre(`<p class="consigne">Complète : ${esc(x.fr)}</p>${enonce(x,`<p class="enonce" lang="vi">${esc(e.t)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,x.vi,note,x,z)));
+ else if(e.k==="situ")cadre(`<p class="consigne">Que dis-tu ?</p>${enonce(null,`<p class="enonce">${esc(e.q)}</p>`)}`+options(e.o,e.bon,ok=>verdict(ok,e.bon,e.y)));
  else if(e.k==="ordre"){let r=[];
   cadre(`<p class="consigne">Traduis en vietnamien</p>${enonce(x,`<p class="enonce">${esc(x.fr)}</p>`)}<div class="ligne" id="lg" aria-label="Ta réponse"></div><div class="banque" id="bq"></div>`);
-  const dessin=()=>{$("#lg").innerHTML=r.map(i=>`<button class="mot" data-r="${i}">${esc(e.m[i])}</button>`).join("");$("#bq").innerHTML=e.m.map((m,i)=>r.includes(i)?"":`<button class="mot" data-a="${i}">${esc(m)}</button>`).join("");$("#ok").disabled=!r.length;
+  const dessin=()=>{$("#lg").innerHTML=r.map(i=>`<button class="mot" data-r="${i}">${esc(e.m[i])}</button>`).join("");$("#bq").innerHTML=e.m.map((m,i)=>r.includes(i)?`<span class="mot vide" aria-hidden="true">${esc(m)}</span>`:`<button class="mot" data-a="${i}">${esc(m)}</button>`).join("");$("#ok").disabled=!r.length;
    app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{r.push(+b.dataset.a);dessin()});app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{r=r.filter(i=>i!==+b.dataset.r);dessin()})};dessin();
   valider=()=>{if(!r.length)return;app.querySelectorAll(".mot").forEach(b=>b.disabled=true);const rep=net(r.map(i=>e.m[i]).join(" "));verdict([x.vi,...x.alt,...(ADMIS[x.vi]||[])].some(v=>net(v)===rep),x.vi,note,x)}}
  else if(e.k==="ecrire"){
-  cadre(`<p class="consigne">Écris en vietnamien</p><p class="enonce">${esc(x.fr)}</p><input class="saisie" id="sa" aria-label="Ta réponse" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><p class="note">Sans clavier vietnamien, écris sans accents : la réponse compte quand même. La touche de validation du clavier vérifie ta réponse.</p>`);
+  cadre(`<p class="consigne">Écris en vietnamien</p><div class="groupe">${enonce(x,`<p class="enonce">${esc(x.fr)}</p>`)}<input class="saisie" id="sa" placeholder="Ta réponse" aria-label="Ta réponse" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><p class="note">Tu peux écrire sans les accents.</p></div>`);
   const s=$("#sa");s.focus();s.oninput=()=>$("#ok").disabled=!s.value.trim();
   valider=()=>{if(!s.value.trim())return;s.disabled=true;const bons=[x.vi,...x.alt,...(ADMIS[x.vi]||[])],ok=bons.some(v=>nu(v)===nu(s.value)),pile=bons.some(v=>net(v)===net(s.value));verdict(ok,x.vi,(ok&&!pile?`Avec les accents : ${x.vi}. `:"")+note,x)}}
  else if(e.k==="paires"){const g=mel(e.w),d=mel(e.w),cs=g.flatMap((a,i)=>[{x:a,t:a.vi,c:0},{x:d[i],t:d[i].fr,c:1}]);let sel=null,n=0;
@@ -502,14 +709,14 @@ function montrer(){
    if(sel===null||cs[sel].c===cs[i].c){if(sel!==null)bs[sel].classList.remove("sel");sel=i;b.classList.add("sel");if(!cs[i].c)dire(cs[i].t);return}
    bs[sel].classList.remove("sel");if(cs[sel].x===cs[i].x){[b,bs[sel]].forEach(z=>{z.disabled=true;z.classList.add("pris")});if(++n===g.length){$("#ok").disabled=false;valider=suite;$("#ok").focus({preventScroll:true})}}else[b,bs[sel]].forEach(z=>z.classList.add("faux"));sel=null})}
  else if(e.k==="tcarte"){const t=TON[e.t];cadre(`<p class="consigne">Ton ${t.n}</p><div class="fiche">${courbe(e.t)}<p class="vi" lang="vi">${t.e}</p><p class="sens">${t.s}</p><p class="note">${t.d} Écoute, puis imite la mélodie à voix haute.</p><button class="son" data-ton="${e.t}">${ic("son")}Mélodie seule</button>${sons(t.v)}</div>`,"Continuer",true);valider=suite}
- else if(e.k==="toreille"){cadre(`<p class="consigne">Quelle mélodie entends-tu&nbsp;?</p><button class="son" style="margin:0 0 22px" data-ton="${e.t}">${ic("son")}Écouter la mélodie</button>`+options(e.o,e.t,ok=>verdict(ok,`ton ${TON[e.t].n}`,TON[e.t].d),k=>courbe(k)+`${TON[k].n}`,"deux")+`<p class="note">Pas de son ? Désactive le mode silencieux.</p>`);chanter(e.t)}
- else if(e.k==="tsigne"){const t=TON[e.t];cadre(`<p class="consigne">Quelle est la mélodie de :</p><p class="vi" style="margin-bottom:20px">${t.e}</p>`+options(e.o,e.t,ok=>{verdict(ok,`ton ${t.n}`,`${t.e} = ${t.s}. ${t.d}`);chanter(e.t)},k=>courbe(k)+TON[k].n,"deux"))}
+ else if(e.k==="toreille"){cadre(`<p class="consigne">Quelle mélodie entends-tu&nbsp;?</p><div class="ecoute"><button class="son" data-ton="${e.t}">${ic("son")}Écouter</button></div>`+options(e.o,e.t,ok=>verdict(ok,`ton ${TON[e.t].n}`,TON[e.t].d),k=>courbe(k)+`${TON[k].n}`,"deux")+`<p class="note">Pas de son ? Désactive le mode silencieux.</p>`);chanter(e.t)}
+ else if(e.k==="tsigne"){const t=TON[e.t];cadre(`<p class="consigne">Quelle est la mélodie de :</p>${enonce(null,`<p class="vi" lang="vi">${t.e}</p>`)}`+options(e.o,e.t,ok=>{verdict(ok,`ton ${t.n}`,`${t.e} = ${t.s}. ${t.d}`);chanter(e.t)},k=>courbe(k)+TON[k].n,"deux"))}
  else if(e.k==="dia"){
   const f=e.f,avant=f.slice(0,e.i+1),q=f[e.i+1];
   const bulles=avant.map((b,n)=>Array.isArray(b)?`<div class="avec">${visage(b[0])}<div class="bulle"><b>${b[0]}</b>${decode(b[1],"")}<small>${esc(b[2])}</small>${n===e.i?sons(b[1]):""}</div></div>`:`<div class="bulle moi">${esc(b.o[0])}</div>`).join("");
   e.o??=mel(q.o);
-  cadre(bulles+`<p class="consigne" style="margin-top:22px">${esc(q.q)}</p>`+options(e.o,q.o[0],ok=>{
-   if(!ok)ses.err++;reagir(ok);if(e.i+2<f.length)ses.file.splice(1,0,{k:"dia",f,i:e.i+2});garder(ses.file.slice(1),ses.fait+1);$("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse est en vert."}</strong>${melodie(q.o[0])}<div>${esc(q.y)}</div>`;$(".lecon").classList.add("serre");
+  cadre(bulles+`<p class="consigne suite">${esc(q.q)}</p>`+options(e.o,q.o[0],ok=>{
+   if(!ok)ses.err++;reagir(ok);if(e.i+2<f.length)ses.file.splice(1,0,{k:"dia",f,i:e.i+2});garder(ses.file.slice(1),ses.fait+1);$("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse est en vert."}</strong>${melodie(q.o[0])}<div>${esc(q.y)}</div>`;
    $("#ok").textContent="Continuer";montrerChoix();dire(q.o[0]);valider=suite}));
   dire(f[e.i][1]);if(e.i)scrollTo(0,document.body.scrollHeight)}
 }
@@ -548,6 +755,7 @@ function exoVoix(x){
 
 let SAMPLE=null,sampleVu=false;
 async function relierChat(){try{SAMPLE=await window.claude?.use?.("sample")||null}catch{}sampleVu=true;if(ecran==="parler")parler(scrollY)}
+const CHEVRON='<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PERSOS=[
  {n:"Ta copine",d:"Un message le soir, tout simple",moi:"anh",lui:"em",r:"la copine vietnamienne de l'utilisateur, tendre et taquine. Elle se dit em et l'appelle anh"},
  {n:"Sa mère",d:"Elle t'accueille à la maison",moi:"con",lui:"cô",r:"la mère de sa copine, chaleureuse, qui l'accueille chez elle et veut le faire manger. Elle se dit cô et l'appelle con"},
@@ -558,9 +766,10 @@ function parler(y=0){
  ecran="parler";ses=null;
  const appris=L.filter(l=>S.fait[l.id]).flatMap(l=>l.p);
  app.innerHTML=`<div class="page">${entete("Parler")}
- <section class="carte" style="margin-top:34px"><div class="tete" style="margin:0 0 8px">${ke("","petit")}<p class="consigne" style="margin-bottom:14px">Répète après Kè</p></div><p class="intro" style="margin-top:0">Huit phrases ${appris.length?"que tu as déjà vues":"des premières leçons"}, à écouter puis à dire à voix haute.</p><button class="btn" id="rep">Répéter à voix haute</button></section>
- <section class="partie"><h2>Discuter</h2><p>Une vraie petite conversation avec Claude, qui joue le rôle et corrige tes phrases. Ça compte dans l'utilisation de ton compte Claude.</p>${SAMPLE?`<div class="choix">${PERSOS.map((p,i)=>`<button class="opt perso" data-p="${i}">${visage(p.n)}<span>${p.n}<small>${p.d}</small></span></button>`).join("")}</div>`:seule?`<a class="btn" style="display:inline-block;text-decoration:none" href="${PAGE}" target="_blank" rel="noopener">Discuter sur la page Claude</a>`:`<p><b>${sampleVu?"La conversation n'est pas disponible ici. Ouvre la page dans Safari, connecté à ton compte Claude.":"Connexion en cours…"}</b></p>`}</section>
- <section class="partie carte"><h2>Le micro</h2>${!SR?`<p>${installee?"L'appli installée ne peut pas écouter sur cet appareil. Tu peux quand même répéter sans vérification.":"Ce navigateur ne sait pas écouter. Essaie dans Safari. Tu peux quand même répéter sans vérification."}</p>`:`<p>${micro?"Il est actif : le téléphone vérifie ce que tu dis.":"Dis « xin chào ». L'iPhone demande ton accord et la page peut se recharger une fois : reviens alors ici et réessaie."} Ta voix est transcrite par le service de dictée de ton navigateur (Apple sur iPhone).</p><button class="btn sec micro" id="essai">${micro?"Tester le micro":"Activer le micro"}</button>`}<p id="em" role="status" style="margin-top:12px"></p><p>Le téléphone devine parfois un mot grâce au sens de la phrase. S'il a tout compris, c'est bon signe, mais l'oreille de ta copine reste le vrai test.</p></section></div>${onglets()}`;
+ <section class="vedette"><div><h2>Répète après&nbsp;Kè</h2><p>Huit phrases ${appris.length?"que tu connais":"pour débuter"}, à dire à voix haute.</p><button class="btn" id="rep">Commencer</button></div>${ke()}</section>
+ <section class="partie"><h2>Discuter</h2><p>Claude joue le rôle et corrige tes phrases. Ça compte dans l'utilisation de ton compte Claude.</p>${SAMPLE?`<div class="carte liste">${PERSOS.map((p,i)=>`<button class="perso" data-p="${i}">${visage(p.n)}<span>${p.n}<small>${p.d}</small></span>${CHEVRON}</button>`).join("")}</div>`:`<div class="bande"><span class="faces">${PERSOS.map(p=>visage(p.n)).join("")}</span>${seule?`<a class="btn sec" href="${PAGE}" target="_blank" rel="noopener">Ouvrir sur la page Claude</a>`:`<p><b>${sampleVu?"La conversation n'est pas disponible ici. Ouvre la page dans Safari, connecté à ton compte Claude.":"Connexion en cours…"}</b></p>`}</div>`}</section>
+ <section class="partie"><div class="titre-etat"><h2>Le micro</h2><span class="etat${micro?" oui":""}">${!SR?"Indisponible ici":micro?"Actif":"Coupé"}</span></div><p>${!SR?`${installee?"L'appli installée ne peut pas écouter ici.":"Ce navigateur ne sait pas écouter. Essaie dans Safari."} Tu peux répéter sans vérification.`:micro?"Le téléphone vérifie ce que tu dis.":"Touche le bouton, accepte le micro, puis dis « xin chào ». Si la page se recharge, reviens ici et réessaie."}</p>${SR?`<button class="btn sec micro" id="essai">${micro?"Tester le micro":"Activer le micro"}</button>`:""}<p id="em" role="status"></p>
+ ${SR?`<details class="pli"${micro?"":" open"}><summary>Ce qu'il faut savoir${CHEVRON}</summary><p>Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).</p><p>Le téléphone devine parfois un mot grâce au reste de la phrase. Le vrai test, c'est l'oreille de ta copine.</p></details>`:""}</section></div>${onglets()}`;
  $("#rep").onclick=()=>{const v=mel(appris.length?appris:L.slice(0,3).flatMap(l=>l.p)).slice(0,8);ses={l:null,parle:1,file:v.map(x=>({k:"voix",x})),fait:0,err:0};montrer()};
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>discuter(PERSOS[b.dataset.p]));
  if($("#essai"))$("#essai").onclick=e=>ecouter(e.currentTarget,l=>{$("#em").textContent="Ça marche. J'ai entendu : "+l[0]},t=>{$("#em").textContent=t});
@@ -602,7 +811,12 @@ function fin(){
  const avant=pointsJour(),neuf=l&&!S.fait[l.id];if(l){oublier(l.id);S.fait[l.id]=Math.max(+S.fait[l.id]||0,ses.err?1:2);[...l.w,...l.p].forEach(x=>S.srs[cle(x)]??={b:1,d:jour(1),t:Date.now()})}
  S.xp+=gain;S.auj={j:jour(),n:avant+gain};if(S.jour<jour()){S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save();if(distant){clearTimeout(minuterie);minuterie=0;envoyer()}ecran="fin";
  const encoreDus=!l&&!ses.parle?dus().length:0,obj=avant<BUT&&avant+gain>=BUT;
- app.innerHTML=`<div class="page fin">${confettis()}${ke("joie")}<h1>${l?ses.err?"Leçon réussie !":"Sans faute !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?L.filter(z=>z.u===l.u).every(z=>S.fait[z.id])?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>${l?`<div class="carreau" style="margin-top:18px">${dalle(l.u,"fait")}</div>`:""}<div class="score"><div><b>+${gain}</b>points</div><div><b>${serie()}</b>jour${serie()>1?"s":""} de suite</div>${ses.parle?"":`<div><b>${ses.err}</b>erreur${ses.err>1?"s":""}</div>`}</div><p style="margin-top:28px"><button class="btn" id="ok" style="width:100%;max-width:360px">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard" style="width:100%;max-width:360px;margin-top:12px">Plus tard</button>`:""}</p></div>`;bruit("fin");
+ // Le carreau gagné prend sa place dans la rangée du chapitre
+ const rang=l?L.filter(z=>z.u===l.u):[],nb=rang.filter(z=>S.fait[z.id]).length,parfait=l&&!ses.err,phrase=ses.parle?"":ses.err?`${ses.err} erreur${ses.err>1?"s":""} corrigée${ses.err>1?"s":""}`:l?"":"Sans faute";
+ app.innerHTML=`<div class="page fin${l?"":" sans"}">${confettis()}<h1>${l?parfait?"Sans faute !":"Leçon réussie !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?nb===rang.length?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>
+ <div class="trophee">${l?`<div class="carreau${parfait?" or":""}">${dalle(l.u,"fait")}${parfait?`<svg class="badge" viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg>`:""}</div>`:""}${ke("joie")}</div>
+ ${l?`<div class="rangee" role="img" aria-label="${nb} carreaux posés sur ${rang.length} dans ce chapitre">${rang.map(z=>`<i class="${z.id===l.id?"ici":""}">${dalle(z.u,S.fait[z.id]?"fait":"ferme")}</i>`).join("")}</div><p class="chap">${U[l.u].t} : ${nb} sur ${rang.length}</p>`:""}
+ <div class="gain"><b>+${gain} points</b><p>${serie()} jour${serie()>1?"s":""} de suite${phrase?` · ${phrase}`:""}</p></div><button class="btn" id="ok">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard">Plus tard</button>`:""}</div>`;bruit("fin");
  const pose=neuf?l.id:"",sortie=encoreDus?reviser:ses.parle?()=>parler():()=>neuf?accueil(true,pose):accueil("ici");valider=sortie;$("#ok").onclick=appuyer;if(encoreDus)$("#tard").onclick=()=>{if(pret())accueil("ici")};change();scrollTo(0,0);$("#ok").focus({preventScroll:true})}
 document.addEventListener("keydown",e=>{
  if(ecran!=="lecon"||e.ctrlKey||e.altKey||e.metaKey)return;
