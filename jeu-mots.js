@@ -158,3 +158,16 @@ function finM(){
  ${w?`<div class="phrases-m carte liste">${neufs.map(i=>fiche(i,0)).join("")}</div>`:""}</div>`;bruit("fin");
  const cf=$(".confetti");if(cf){const h=$(".fin>p").getBoundingClientRect().bottom+4,b=$(".gain b").getBoundingClientRect().top-10-h;cf.style.top=h+scrollY+"px";cf.style.height=b+"px";cf.style.setProperty("--h",b+"px")}
  vuP=null;vuQ=-1;valider=mots;$("#ok").onclick=appuyer;$("#encore").onclick=()=>{if(pret())commencerM()};change();scrollTo(0,0);$("#ok").focus({preventScroll:true})}
+// Ke vivant 7 : à la fin d'une partie, Kè va d'un carreau gagné à l'autre et les pose, puis reste à côté de la mosaïque
+document.head.insertAdjacentHTML("beforeend",`<style>.fin>.quart.grand.ke-pose{position:relative}.fin .ke-pose>.ke{position:absolute;margin:0;z-index:2;pointer-events:none}
+.ke-pose .place.neuf{animation-delay:calc(.75s + var(--k)*.65s)}.ke-pose .place.neuf svg{animation:poseKe .3s calc(.6s + var(--k)*.65s) ease-out backwards}.ke-pose .place.neuf::after{animation-delay:calc(.8s + var(--k)*.65s)}@keyframes poseKe{from{transform:translate(var(--d),-16px) scale(.6) rotate(-8deg);opacity:0}30%{opacity:1}}</style>`);
+finM=(f=>()=>{f();const g=$(".fin>.quart.grand"),C=g?[...g.querySelectorAll(".place.neuf")].sort((a,b)=>a.style.getPropertyValue("--k")-b.style.getPropertyValue("--k")):[];if(!C.length)return;
+ g.classList.add("ke-pose");g.insertAdjacentHTML("beforeend",ke("joie"));const k=g.lastElementChild,G=g.getBoundingClientRect(),w=Math.max(44,Math.min(62,innerWidth-10-G.right)),h=w*200/166,x0=Math.min(G.width+2,innerWidth-8-w-G.left),y0=g.querySelector(".place:last-of-type").getBoundingClientRect().bottom-G.top-h+3;
+ k.style.cssText=`width:${w}px;left:${x0}px;top:${y0}px;animation:none`;
+ const P=C.map(c=>{const r=c.getBoundingClientRect(),gauche=r.left+r.width/2>G.left+G.width/2;c.style.setProperty("--d",gauche?"-24px":"24px");return[(gauche?r.left-G.left-w*.8:r.right-G.left-w*.2)-x0,r.bottom-G.top-h+4-y0]});
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches||!k.animate)return;
+ // Un saut de .3 s vers chaque carreau, puis .35 s pour le poser ; à la fin, retour à sa place
+ const T=300+C.length*650+350,F=[{transform:"translate(0,0)",offset:0}];let a=[0,0];
+ [...P,[0,0]].forEach((b,i)=>{const t=300+i*650,at=d=>Math.min(1,(t+d)/T),z=([x,y],s="")=>`translate(${x}px,${y}px)${s}`;F.push({transform:z(a),offset:at(0)},{transform:z([(a[0]+b[0])/2,Math.min(a[1],b[1])-16]," rotate(-6deg)"),offset:at(150)},{transform:z(b),offset:at(300)});if(i<P.length)F.push({transform:z([b[0],b[1]+3]),offset:at(420)},{transform:z(b),offset:at(520)});a=b});
+ k.animate(F,{duration:T,easing:"linear"})})(finM);
+// fin Ke 7

@@ -255,6 +255,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .gain{margin:auto 0 18px;padding-top:14px}.gain b{display:inline-block;background:var(--ocre);border-radius:30px;padding:6px 24px;font-size:26px;font-weight:800;line-height:1.35}.gain p{margin-top:8px;font-weight:600}
 .fin>.btn+.btn{margin-top:14px}.fin>.btn{width:100%;max-width:420px;min-height:54px;font-size:18px}
 @media(max-height:700px){.page.fin{padding-top:calc(16px + env(safe-area-inset-top))}.fin h1{font-size:28px;margin:0}.trophee{padding:26px 0 8px}.carreau{margin-top:0!important}.carreau>.cx{width:112px;height:112px;border-radius:30px}.carreau>.badge{width:50px;height:50px;left:-20px;top:-20px}.trophee .ke{width:92px;margin-left:-14px}.sans .trophee .ke{width:112px}.sans .trophee{padding:12px 0 4px}.rangee{margin-top:12px}.rangee i,.rangee .cx{width:36px;height:36px;border-radius:11px}.gain{margin-bottom:12px;padding-top:8px}.gain b{font-size:22px;padding:4px 20px}.gain p{margin-top:4px}}
+/* Avant d'y aller : listes courtes, et phrases à montrer */
+.avant .perso small{font-weight:500}.montre{padding:16px 16px 18px;margin-bottom:14px}.montre small{color:var(--doux);font-size:15px}.montre .gros{font-size:31px;font-weight:800;line-height:1.25}.montre .mel{margin:6px 0 4px}.montre .son{margin:12px 8px 0 0}.aide{display:flex;align-items:center;gap:14px;margin:30px 0 14px}.aide .btn{flex:none}.aide+.montre{margin-top:0}
+@media(max-width:360px){.avant>p{display:none}.partie.avant{margin-top:24px}.haut .pascomp{font-size:21px}.aide{margin:26px 0 12px}.montre{padding:12px 14px 14px}.montre .gros{font-size:27px}.montre .son{font-size:16px;gap:5px;padding:8px 9px;margin-right:6px}.montre .son .ic{width:20px;height:20px}}
 /* DA 3 : Parler, Phrases, Réglages. Une vedette, des listes groupées, des détails repliés */
 .vedette{display:flex;align-items:flex-end;gap:6px;background:#ffc629;border-radius:22px;box-shadow:0 5px 0 #cf9408;padding:20px 8px 0 20px;margin-top:34px;overflow:hidden}.vedette>div{flex:1;min-width:0;padding-bottom:20px}
 .vedette h2{font-size:25px;font-weight:800;line-height:1.2}.vedette p{margin:6px 0 14px;font-weight:600}.vedette .ke{width:124px;margin-bottom:-14px}
@@ -285,6 +288,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .btn:active:not(:disabled),.son:active,.opt:active:not(:disabled),.mot:active:not(:disabled),.barre button:active{transform:translateY(4px);box-shadow:0 0 0 transparent;filter:brightness(.94)}
 .onglets button{transition:transform .08s}.onglets button:active{transform:scale(.93)}.onglets [aria-current]{border-top-width:4px}
 .g:active{background:#ffe08a}
+.sourd{display:block;margin:0 auto 14px;padding:12px;min-height:44px;background:none;border:0;color:inherit;font:inherit;font-size:15px;text-decoration:underline}.serre .sourd{display:none}@media(max-height:700px){.lecon:not(.serre) .scene>.ecoute:has(+.sourd){padding:0;margin:0}.scene>.sourd{padding:10px;margin:0 auto}}
 .duo{display:flex;gap:8px}.duo .son{margin:14px 0 0;padding:8px 12px}
 textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
 .saisie::placeholder{color:#7a5a48;opacity:1}
@@ -300,12 +304,42 @@ dialog{box-sizing:border-box;max-width:min(388px,calc(100vw - 36px))}@media(max-
 @media(max-height:700px){.voix .fiche>.son{margin-bottom:6px}}
 /* DA v3-8 : consigne au milieu de la zone vide */
 .ligne:empty{align-content:center}
+/* Ke vivant 1 : il écoute et il parle */
+.k-parle,.k-oreille{display:none}.ke-parle .ke .k-parle{display:inline}.ke-parle .ke .k-bouche{display:none}.k-parle>g{transform-box:fill-box;transform-origin:50% 20%;animation:parle .34s ease-in-out infinite alternate}@keyframes parle{from{transform:scale(.8,.3)}45%{transform:scale(1.05,.8)}to{transform:scale(.9,1)}}
+#app:has(.micro.actif) .ke .k-oreille{display:inline}#app:has(.micro.actif) .ke .k-bras-d{display:none}#app:has(.micro.actif) .ke .k-tete{transform:rotate(7deg)}
+.ke-ecoute .ke .k-oreille{display:inline}.ke-ecoute .ke .k-bras-d{display:none}.ke-ecoute .ke .k-tete{transform:rotate(7deg)}
+.k-tete{transform-origin:80px 130px;transition:transform .2s}.k-ondes{animation:ondes 1s ease-in-out infinite alternate}@keyframes ondes{from{opacity:.25}}
+/* fin Ke 1 */
+/* Ke vivant 2 : il encourage */
+.pied>.ke:is(.pense,.encore){animation:surgitKe .35s ease-out}.ke.pense .k-tete{transform:rotate(-5deg)}.ke.pense .k-plus circle{animation:bulle 1.2s backwards}.ke.pense .k-plus circle:nth-child(2){animation-delay:.2s}.ke.pense .k-plus circle:nth-child(3){animation-delay:.4s}@keyframes bulle{from{opacity:0}40%{opacity:1}}
+.ke.encore .k-bras-d,.ke.encore .k-plus{transform-origin:104px 146px;animation:signe .45s ease-in-out 5 alternate}@keyframes signe{to{transform:rotate(-13deg)}}
+.ke.danse{transform-origin:50% 100%;animation:danse .42s ease-in-out 8 alternate}.pied>.ke.danse{animation:surgitKe .4s ease-out,danse .42s .4s ease-in-out 8 alternate}@keyframes danse{from{transform:translateX(-4px) rotate(-5deg)}50%{transform:translateY(-5px)}to{transform:translateX(4px) rotate(5deg)}}
+.ke.danse .k-tete{transform-origin:80px 130px;animation:hoche .42s ease-in-out 8 alternate}@keyframes hoche{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
+/* fin Ke 2 */
+/* Ke vivant 3 : sa queue montre les tons */
+.ke.k-large{width:146px}.fiche:has(>.ke){position:relative}.fiche>.ke.k-large{position:absolute;right:12px;top:10px;width:116px}.pied>.ke.k-large{width:112px}
+@media(max-width:360px),(max-height:700px){.a-qui>.ke.k-large{width:108px}.fiche>.ke.k-large{width:98px;top:8px;right:10px}.pied>.ke.k-large{width:98px}}
+.k-ton path{stroke-dasharray:1;animation:trace .65s linear backwards}.k-ton .k-pts{stroke-dasharray:.1 13;animation:points .3s .6s backwards}.k-chante .k-ton path{animation-name:trace2}.k-chante .k-ton .k-pts{animation-name:points2}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes trace2{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes points{from{opacity:0}}@keyframes points2{from{opacity:0}}
+/* fin Ke 3 */
+/* Ke vivant 4 : un objet selon le chapitre */
+.ke:is(.joie,.danse) .k-objet{transform:translateY(-3px)}
+/* fin Ke 4 */
+/* Ke vivant 5 : il vit avec toi */
+.ke.baille .k-bouche{transform-box:fill-box;transform-origin:50% 40%;animation:baille 5s ease-in-out 3}@keyframes baille{0%,45%,100%{transform:scale(.5,.18)}60%,82%{transform:none}}.ke.baille .oeil,.ke.dort .oeil{animation:none}
+.ke.dort .k-tete{transform-origin:80px 130px;transform:rotate(5deg);animation:dort 3.2s ease-in-out 4 alternate}@keyframes dort{to{transform:translateY(3px) rotate(7deg)}}.ke.dort .k-plus path{animation:zzz 3.2s ease-in-out 4}.ke.dort .k-plus path+path{animation-delay:.6s}@keyframes zzz{0%{opacity:0;transform:translateY(8px)}40%,80%{opacity:1;transform:none}100%{opacity:0}}
+/* fin Ke 5 */
+/* Ke vivant 6 : il réagit au toucher */
+.ke{cursor:pointer;-webkit-tap-highlight-color:transparent}.ke.rit{animation:rit .22s ease-in-out 5 alternate}@keyframes rit{from{transform:rotate(-2.5deg)}to{transform:translateY(-3px) rotate(2.5deg)}}
+.ke-mot{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-100%);background:var(--encre);color:#fff;border-radius:14px;padding:6px 12px;font-weight:700;font-size:17px;line-height:1.25;text-align:center;white-space:nowrap;animation:surgit .25s}.ke-mot small{display:block;font-size:14px;font-weight:600}
+/* fin Ke 6 */
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="contenu.js"></script>
 <script src="audio.js"></script>
+<script src="boutique.js"></script>
 <script>
 "use strict";
 // Espaces insécables du français : un guillemet ou un « ? » ne passe jamais seul à la ligne
@@ -348,7 +382,7 @@ try{S=propre(JSON.parse(localStorage.getItem(CLE)||"null"));localStorage.setItem
 // Réunit deux appareils : on garde toutes les leçons faites et, pour chaque mot, l'état le plus récent
 function fusion(a,b){const srs={...a.srs};for(const k in b.srs)if(!srs[k]||(b.srs[k].t||0)>(srs[k].t||0))srs[k]=b.srs[k];
  const r=a.jour>=b.jour?a:b,o=r===a?b:a,n=j=>Date.parse(j)/864e5,dr=n(r.jour)-r.serie+1,d0=n(o.jour)-o.serie+1;
- const serie=o.jour&&n(o.jour)>=dr-1?n(r.jour)-Math.min(dr,d0)+1:r.serie,lib=(b.libreT||0)>(a.libreT||0)?b:a;return{...a,libre:lib.libre,libreT:lib.libreT||0,auj:!b.auj?.j||a.auj?.j>b.auj.j?a.auj:a.auj?.j===b.auj.j&&a.auj.n>b.auj.n?a.auj:b.auj,fait:Object.fromEntries([...new Set([...Object.keys(a.fait),...Object.keys(b.fait)])].map(k=>[k,Math.max(+a.fait[k]||0,+b.fait[k]||0)])),srs,xp:Math.max(a.xp,b.xp),jour:r.jour,serie}}
+ const serie=o.jour&&n(o.jour)>=dr-1?n(r.jour)-Math.min(dr,d0)+1:r.serie,lib=(b.libreT||0)>(a.libreT||0)?b:a;return{...a,...fusB(a.bout,b.bout),libre:lib.libre,libreT:lib.libreT||0,auj:!b.auj?.j||a.auj?.j>b.auj.j?a.auj:a.auj?.j===b.auj.j&&a.auj.n>b.auj.n?a.auj:b.auj,fait:Object.fromEntries([...new Set([...Object.keys(a.fait),...Object.keys(b.fait)])].map(k=>[k,Math.max(+a.fait[k]||0,+b.fait[k]||0)])),srs,xp:Math.max(a.xp,b.xp),jour:r.jour,serie}}
 // Un autre onglet a enregistré depuis notre dernière écriture : on réunit au lieu d'écraser
 function relire(){try{const v=localStorage.getItem(CLE);if(!v||v===ecrit)return false;S=fusion(S,propre(JSON.parse(v)));ecrit=v;return true}catch{return false}}
 function save(){relire();try{localStorage.setItem(CLE,ecrit=JSON.stringify(S))}catch{garde=false}
@@ -459,15 +493,35 @@ function dalle(u,etat){const[a,b,c]=etat==="fait"?COUL[u%COUL.length]:POSE;
  return`<svg class="cx ${etat}" viewBox="0 0 100 100" aria-hidden="true"${etat==="ferme"?"":` style="--ta:${a};--tb:${b};--tc:${c}"`}><use href="#cx${u%MOTIF.length}"/></svg>`}
 
 // ---------- Kè, le gecko des murs de Saïgon, et la famille
-function keTete(h){const joie=h==="joie",tr=h==="triste",T='stroke="#1c5a34" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"';
- const oeil=(x,s)=>joie?`<path d="M${x-13} 80Q${x} 58 ${x+13} 80" fill="none" stroke="#3b1213" stroke-width="5.500" stroke-linecap="round"/>`:`<g class="oeil"><circle cx="${x}" cy="74" r="19" fill="#fff" stroke="#1c5a34" stroke-width="3"/><circle cx="${x+s}" cy="${tr?77:75}" r="15" fill="#ffbe2e"/><ellipse cx="${x+s}" cy="${tr?77:75}" rx="7" ry="13" fill="#3b1213"/><circle cx="${x+s+4}" cy="${tr?71:69}" r="4.500" fill="#fff"/><circle cx="${x+s-3}" cy="${tr?84:82}" r="2" fill="#fff"/></g>${tr?`<path d="M${x-s*17} 64L${x+s*11} 55" stroke="#1c5a34" stroke-width="4" stroke-linecap="round"/>`:""}`;
- return`<path d="M80 50C108 44 140 52 142 74C143 90 128 96 117 107C107 118 100 134 80 134C60 134 53 118 43 107C32 96 17 90 18 74C20 52 52 44 80 50Z" fill="#4cc26a" ${T}/><path d="M45 106C56 117 62 128 80 128C98 128 104 117 115 106C106 118 99 132.500 80 132.500C61 132.500 54 118 45 106Z" fill="#34a354"/><path d="M72 60Q80 66 88 60M70 70Q80 77 90 70" fill="none" stroke="#2f9a4e" stroke-width="4" stroke-linecap="round"/><g fill="#ff9440"><circle cx="80" cy="84" r="3.500"/><circle cx="72" cy="91" r="2.300"/><circle cx="88" cy="91" r="2.300"/><circle cx="27" cy="84" r="2.500"/><circle cx="133" cy="84" r="2.500"/></g><ellipse cx="50" cy="101" rx="7" ry="4.500" fill="#ff8f7a" opacity=".9"/><ellipse cx="110" cy="101" rx="7" ry="4.500" fill="#ff8f7a" opacity=".9"/>${oeil(45,1)}${oeil(115,-1)}<circle cx="75" cy="101" r="2" fill="#1c5a34"/><circle cx="85" cy="101" r="2" fill="#1c5a34"/>${tr?'<path d="M67 121Q80 109 93 121" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round"/><path d="M26 90C21 98 23 104 27 104S33 98 26 90Z" fill="#7cc8f2"/>':joie?'<path d="M57 105Q80 112 103 105Q97 128 80 128Q63 128 57 105Z" fill="#8f1710" stroke="#3b1213" stroke-width="3" stroke-linejoin="round"/><path d="M68 121Q74 114 80 117Q86 114 92 121Q86 126 80 126Q74 126 68 121Z" fill="#ff7d6b"/>':'<path d="M56 107Q66 121 80 120Q94 121 104 107" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'}<path d="M22 49Q80 69 138 49L136 54Q80 73 24 54Z" fill="#1c5a34" opacity=".45"/><path d="M80 4C92 18 124 38 142 48Q80 68 18 48C36 38 68 18 80 4Z" fill="#ffdc85" stroke="#a86b12" stroke-width="3.500" stroke-linejoin="round"/><path d="M80 5C90 20 118 40 141 48Q118 56 92 57.500Q92 28 80 5Z" fill="#f0b94e"/><path d="M62 22Q80 28 98 22M44 34Q80 45 116 34" fill="none" stroke="#a86b12" stroke-width="2"/>`}
-function ke(h="",cl=""){const joie=h==="joie",tr=h==="triste",V="#4cc26a",B="#1c5a34",T=`stroke="${B}" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"`;
- const bras=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${B}" stroke-width="17" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${V}" stroke-width="10.500" stroke-linecap="round"/>`;
- const main=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="${V}" ${T}><circle r="8"/><circle cx="-9" cy="-4" r="5"/><circle cx="9" cy="-4" r="5"/><circle cx="0" cy="-9" r="5.500"/><circle r="7" stroke="none"/></g>`;
- const G=joie||!tr&&!h,gx=G?[56,146,22,128]:[56,148,34,162],dr=joie?[104,146,138,128]:[104,148,126,162];
- return`<svg class="ke ${h} ${cl}" viewBox="0 0 166 200" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M98 178C140 190 162 162 148 144C138 132 124 146 136 154" stroke="${B}" stroke-width="17"/><path d="M98 178C140 190 162 162 148 144C138 132 124 146 136 154" stroke="${V}" stroke-width="10.500"/><path d="M126 176L128 184M144 167L151 171M149 151L155 148" stroke="#ff9440" stroke-width="4"/></g>${bras(...gx)}${bras(...dr)}${main(gx[2],gx[3],G?-40:-140)}${main(dr[2],dr[3],joie?40:140)}<path d="M80 122C104 122 112 146 112 164C112 184 98 192 80 192C62 192 48 184 48 164C48 146 56 122 80 122Z" fill="${V}" ${T}/><path d="M80 136C94 136 100 152 100 165C100 180 92 187 80 187C68 187 60 180 60 165C60 152 66 136 80 136Z" fill="#f3f7b8"/><path d="M69 168Q80 172 91 168M70 177Q80 181 90 177" fill="none" stroke="#c9d67a" stroke-width="2.500" stroke-linecap="round"/>${main(58,191,0)}${main(102,191,0)}
-<g stroke="#2b2b33" stroke-linejoin="round"><path d="M92 140L108 144L104 172L88 168Z" fill="#fff" stroke-width="3"/><path d="M96 142L92.500 168M102.500 143L99 170M91 149L107 153M89.500 158L105.500 162" stroke-width="3" fill="none"/><path d="M45 124Q80 146 115 124L117 137Q80 160 43 137Z" fill="#fff" stroke-width="3"/><path d="M55 130L53 143M66 134L65 147M77 136V149M88 135.500L89 148M99 132L101 145M44 131Q80 153 116 131" fill="none" stroke-width="3"/></g>${keTete(h)}</svg>`}
+// Ke vivant : socle
+// Kè en couches : queue, bras, corps, cou, tête (chapeau compris), puis ce qui passe devant. Une pose = deux bras, des yeux, une bouche.
+// Bras : [épaule x, y, main x, y, angle de la main] ; gav, dav = le bras passe devant la tête. PLUS : dessins ajoutés derrière, dans la tête ou devant
+// Tenues : si la boutique est là, sa fonction habit() habille chaque couche (t tête, c cou, k corps, m manches) ; sinon, le dessin de base
+const KV="#4cc26a",KB="#1c5a34",KT=`stroke="${KB}" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"`,HAUT=[56,146,22,128,-40],BAS_D=[104,148,126,162,140];
+const POSES={"":{g:HAUT,d:BAS_D},joie:{g:HAUT,d:[104,146,138,128,40],yeux:"joie",bouche:"rire"},triste:{g:[56,148,34,162,-140],d:BAS_D,yeux:"triste",bouche:"triste"}},PLUS={fond:[],tete:[],avant:[]},LOIN=[-999,-999,-999,-999],tenue=(T,q,o,...a)=>typeof habit==="function"?habit(T||porte(),q,o,...a):o;
+const YEUX={joie:x=>`<path d="M${x-13} 80Q${x} 58 ${x+13} 80" fill="none" stroke="#3b1213" stroke-width="5.500" stroke-linecap="round"/>`,
+ clos:x=>`<path d="M${x-13} 74Q${x} 88 ${x+13} 74" fill="none" stroke="#3b1213" stroke-width="5" stroke-linecap="round"/>`,
+ normal:(x,s,dx=0,dy=0,plus="")=>`<g class="oeil"><circle cx="${x}" cy="74" r="19" fill="#fff" stroke="#1c5a34" stroke-width="3"/><circle cx="${x+s+dx}" cy="${75+dy}" r="15" fill="#ffbe2e"/><ellipse cx="${x+s+dx}" cy="${75+dy}" rx="7" ry="13" fill="#3b1213"/><circle cx="${x+s+4+dx}" cy="${69+dy}" r="4.500" fill="#fff"/><circle cx="${x+s-3+dx}" cy="${82+dy}" r="2" fill="#fff"/></g>${plus}`,
+ triste:(x,s)=>YEUX.normal(x,s,0,2,`<path d="M${x-s*17} 64L${x+s*11} 55" stroke="#1c5a34" stroke-width="4" stroke-linecap="round"/>`)};
+const BOUCHES={sourire:'<path d="M56 107Q66 121 80 120Q94 121 104 107" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ rire:'<path d="M57 105Q80 112 103 105Q97 128 80 128Q63 128 57 105Z" fill="#8f1710" stroke="#3b1213" stroke-width="3" stroke-linejoin="round"/><path d="M68 121Q74 114 80 117Q86 114 92 121Q86 126 80 126Q74 126 68 121Z" fill="#ff7d6b"/>',
+ triste:'<path d="M67 121Q80 109 93 121" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round"/><path d="M26 90C21 98 23 104 27 104S33 98 26 90Z" fill="#7cc8f2"/>'};
+const keBras=([x,y,X,Y])=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${KB}" stroke-width="17" stroke-linecap="round"/><path d="M${x} ${y}L${X} ${Y}" stroke="${KV}" stroke-width="10.500" stroke-linecap="round"/>`;
+const keMain=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="${KV}" ${KT}><circle r="8"/><circle cx="-9" cy="-4" r="5"/><circle cx="9" cy="-4" r="5"/><circle cx="0" cy="-9" r="5.500"/><circle r="7" stroke="none"/></g>`;
+const keMembre=(b,c,T)=>`<g class="${c}">${keBras(b)}${tenue(T,"m","",b,LOIN)}${keMain(b[2],b[3],b[4])}</g>`;
+function keQueue(){return`<g fill="none" stroke-linecap="round"><path d="M98 178C140 190 162 162 148 144C138 132 124 146 136 154" stroke="${KB}" stroke-width="17"/><path d="M98 178C140 190 162 162 148 144C138 132 124 146 136 154" stroke="${KV}" stroke-width="10.500"/><path d="M126 176L128 184M144 167L151 171M149 151L155 148" stroke="#ff9440" stroke-width="4"/></g>`}
+function keCorps(T,p){return`<path d="M80 122C104 122 112 146 112 164C112 184 98 192 80 192C62 192 48 184 48 164C48 146 56 122 80 122Z" fill="${KV}" ${KT}/><path d="M80 136C94 136 100 152 100 165C100 180 92 187 80 187C68 187 60 180 60 165C60 152 66 136 80 136Z" fill="#f3f7b8"/><path d="M69 168Q80 172 91 168M70 177Q80 181 90 177" fill="none" stroke="#c9d67a" stroke-width="2.500" stroke-linecap="round"/>${tenue(T,"k","",p.g,p.d,keMain(p.g[2],p.g[3],p.g[4])+keMain(p.d[2],p.d[3],p.d[4]))}${keMain(58,191,0)}${keMain(102,191,0)}`}
+function keCou(){return'<g stroke="#2b2b33" stroke-linejoin="round"><path d="M92 140L108 144L104 172L88 168Z" fill="#fff" stroke-width="3"/><path d="M96 142L92.500 168M102.500 143L99 170M91 149L107 153M89.500 158L105.500 162" stroke-width="3" fill="none"/><path d="M45 124Q80 146 115 124L117 137Q80 160 43 137Z" fill="#fff" stroke-width="3"/><path d="M55 130L53 143M66 134L65 147M77 136V149M88 135.500L89 148M99 132L101 145M44 131Q80 153 116 131" fill="none" stroke-width="3"/></g>'}
+function keChapeau(){return'<path d="M22 49Q80 69 138 49L136 54Q80 73 24 54Z" fill="#1c5a34" opacity=".45"/><path d="M80 4C92 18 124 38 142 48Q80 68 18 48C36 38 68 18 80 4Z" fill="#ffdc85" stroke="#a86b12" stroke-width="3.500" stroke-linejoin="round"/><path d="M80 5C90 20 118 40 141 48Q118 56 92 57.500Q92 28 80 5Z" fill="#f0b94e"/><path d="M62 22Q80 28 98 22M44 34Q80 45 116 34" fill="none" stroke="#a86b12" stroke-width="2"/>'}
+function keTete(h,T){const p=POSES[h]||POSES[""],oeil=YEUX[p.yeux||"normal"];
+ return`<path d="M80 50C108 44 140 52 142 74C143 90 128 96 117 107C107 118 100 134 80 134C60 134 53 118 43 107C32 96 17 90 18 74C20 52 52 44 80 50Z" fill="${KV}" ${KT}/><path d="M45 106C56 117 62 128 80 128C98 128 104 117 115 106C106 118 99 132.500 80 132.500C61 132.500 54 118 45 106Z" fill="#34a354"/><path d="M72 60Q80 66 88 60M70 70Q80 77 90 70" fill="none" stroke="#2f9a4e" stroke-width="4" stroke-linecap="round"/><g fill="#ff9440"><circle cx="80" cy="84" r="3.500"/><circle cx="72" cy="91" r="2.300"/><circle cx="88" cy="91" r="2.300"/><circle cx="27" cy="84" r="2.500"/><circle cx="133" cy="84" r="2.500"/></g><ellipse cx="50" cy="101" rx="7" ry="4.500" fill="#ff8f7a" opacity=".9"/><ellipse cx="110" cy="101" rx="7" ry="4.500" fill="#ff8f7a" opacity=".9"/>${oeil(45,1)}${oeil(115,-1)}<circle cx="75" cy="101" r="2" fill="#1c5a34"/><circle cx="85" cy="101" r="2" fill="#1c5a34"/><g class="k-bouche">${BOUCHES[p.bouche||"sourire"]}</g>${PLUS.tete.map(f=>f(h)).join("")}${tenue(T,"t",keChapeau())}`}
+function ke(h="",cl="",T,o={}){const p=POSES[h]||POSES[""],g=keMembre(p.g,"k-bras-g",T),d=keMembre(p.d,"k-bras-d",T);
+ return`<svg class="ke ${h} ${cl}" data-h="${h}"${T?` data-tenue="${T}"`:""} viewBox="0 0 166 200" aria-hidden="true"><g class="k-queue">${keQueue(o)}</g>${PLUS.fond.map(f=>f(h,p,T)).join("")}${p.gav?"":g}${p.dav?"":d}<g class="k-corps">${keCorps(T,p)}</g><g class="k-cou">${tenue(T,"c",keCou())}</g><g class="k-tete">${keTete(h,T)}</g>${p.gav?g:""}${p.dav?d:""}${p.plus||""}${PLUS.avant.map(f=>f(h,p,T)).join("")}</svg>`}
+// Humeur après une réponse ; change la pose d'un Kè déjà à l'écran (sa queue reste), et la rend après « ms » si demandé
+function humeur(ok){return ok?"joie":"triste"}
+function poserKe(k,h,ms){const a=k.dataset.h,t=document.createElement("template"),dit=()=>k.isConnected&&k.dataset.h===h;if(a===h)return;
+ t.innerHTML=ke(h,"",k.dataset.tenue?.split(","));const n=t.content.firstChild,q=k.querySelector(".k-queue");n.querySelector(".k-queue").replaceWith(q);k.replaceChildren(...n.childNodes);if(a)k.classList.remove(a);if(h)k.classList.add(h);k.dataset.h=h;if(ms)setTimeout(()=>{if(dit())poserKe(k,a)},ms)}
+// fin socle Ke
 const tete=t=>`<div class="tete">${ke("","petit")}<div class="dit-ke"><p class="consigne">${t}</p></div></div>`;
 const FACES={"Ta copine":["#ffb3a1","#2a1716","long"],Em:["#ffb3a1","#2a1716","long"],"Chị Hai":["#ffc629","#2a1716","carre"],"Au café":["#9fd6a5","#4a2418","carre"],"Sa mère":["#ff9a5c","#2a1716","chignon"],"Cô":["#ff9a5c","#2a1716","chignon"],"Son père":["#9cc7e8","#2a1716","court"],"Chú":["#9cc7e8","#2a1716","court"],Anh:["#9fd6a5","#2a1716","court"],"Son grand-père":["#e3b6dd","#d9d4cf","court"],"Sa grand-mère":["#e3b6dd","#d9d4cf","mamie"]};
 function visage(n){const[f,c,t]=FACES[n]||FACES["Chị Hai"];
@@ -525,7 +579,7 @@ function accueil(vise,pose){
  if(nouvelle&&!pose)return location.reload();if(ecran==="fin")change();ecran="accueil";ses=null;jourVu=jour();taire();
  const n=dus().length,suiv=L.find(l=>!S.fait[l.id]),p=pointsJour(),c=cours(),but=c&&L.find(l=>l.id===c.id)||suiv,nf=L.filter(l=>S.fait[l.id]).length;
  app.innerHTML=`<div class="page"><header class="haut"><h1 class="nom">Dạ!</h1><span class="stat">${FLAMME}<b>${serie()}</b> jour${serie()>1?"s":""}</span><span class="stat"><svg viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg><b>${S.xp}</b> points</span><div class="but"><div class="jauge" role="progressbar" aria-label="Objectif du jour" aria-valuenow="${Math.min(p,BUT)}" aria-valuemax="${BUT}"><i style="width:${Math.min(100,p/BUT*100)}%"></i></div>${p>=BUT?"Objectif atteint":`${p}/${BUT} aujourd'hui`}</div></header>
- <div class="accroche">${ke(p>=BUT?"joie":"")}<p class="dit-ke">${motKe(n)}</p></div>
+ <div class="accroche">${ke(p>=BUT?"joie":humeurAccueil())}<div class="cote-ke"><p class="dit-ke">${motKe(n)}</p>${boutonTenues()}</div></div>
  ${garde||distant?"":`<p class="intro"><b>Ce navigateur refuse d'enregistrer ta progression.</b> Copie-la depuis les réglages avant de fermer.</p>`}
  <div class="actions">${but?`<button class="btn" data-l="${but.id}">${c?"Reprendre":S.xp?"Continuer":"Commencer"} : ${but.t}</button>`:""}${n?`<button class="btn${but?" sec":""}" id="rev">Réviser (${n})</button>`:""}</div>
  ${seule&&!installee&&!encartFerme()?`<div class="carte encart"><button id="fermer" aria-label="Masquer ce conseil">${ic("croix")}</button><b>Installe Dạ sur ton iPhone</b><p>Dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Laisse « Ouvrir comme app web » activé, puis touche Ajouter.</p></div>`:""}
@@ -538,7 +592,7 @@ function accueil(vise,pose){
  if(S.libre)$("#ferm").onclick=()=>{S.libre=false;S.libreT=Date.now();save();accueil()};if(n)$("#rev").onclick=reviser;const la=$(".dalle.la");if(vise===true&&la)la.scrollIntoView({block:"center"});else scrollTo(0,vise==="ici"?posAccueil:0)}
 function carnet(){
  ecran="carnet";
- app.innerHTML=`<div class="page">${entete("Phrases")}<div class="outils"><input class="saisie" id="cherche" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot ou une phrase"><label class="coche"><input type="checkbox" id="phs" checked> Phrases seulement</label></div><p class="note">Touche un mot souligné pour voir son sens.</p><div id="liste"></div></div>${onglets()}`;
+ app.innerHTML=`<div class="page">${entete("Phrases")}${boutonPhrases()}<div class="outils"><input class="saisie" id="cherche" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot ou une phrase"><label class="coche"><input type="checkbox" id="phs" checked> Phrases seulement</label></div><p class="note">Touche un mot souligné pour voir son sens.</p><div id="liste"></div></div>${onglets()}`;
  // Mot exact, puis mot entier, puis début de mot, puis le reste ; les notes passent en dernier
   const plat=s=>nu(s.replace(/œ/gi,"oe").replace(/['’\-/]/g," ")),note=(x,q)=>{const v=plat(x.vi),t=" "+v+"  "+plat(x.fr)+" ";return v===q||plat(x.fr)===q?0:t.includes(" "+q+" ")?1:t.includes(" "+q)?2:t.includes(q)?3:plat(x.n).includes(q)?4:9};
  const dessin=()=>{const q=plat($("#cherche").value),ph=$("#phs").checked;$("#phs").parentElement.hidden=!!q; // la recherche regarde partout
@@ -573,8 +627,8 @@ const LECON=new Map(L.flatMap(l=>[...l.w,...l.p].map(x=>[x,l])));
 const rang=(x,y)=>LECON.get(y)===LECON.get(x)?0:S.fait[LECON.get(y)?.id]?1:2;
 const voisins=(x,l)=>{const v=[[],[],[]];l.forEach(y=>v[rang(x,y)].push(y));return v.flatMap(mel)};
 const motsVoisins=(x,f=w=>w)=>{const v=[[],[],[]];PHR.forEach(y=>v[rang(x,y)].push(...f(y.vi.replace(/[?!.,]/g,"")).split(" ")));return[...new Set(v.flatMap(mel))]};
-function leurres(x,champ,n=3){const vus=new Set([net(x[champ])]);return voisins(x,x.phr?PHR:MOTS).filter(y=>y.vi!==x.vi&&y.fr!==x.fr&&son(y)!==son(x)&&!DOUBLES.some(g=>g.includes(x.vi)&&g.includes(y.vi))&&!vus.has(net(y[champ]))&&vus.add(net(y[champ]))).slice(0,n)}
-const qcm=(x,sens)=>{const c=sens==="vf"?"fr":"vi";return{k:"qcm",x,sens,bon:x[c],o:mel([x,...leurres(x,c)]).map(y=>y[c])}};
+function leurres(x,champ,n=3,ok=()=>true){const vus=new Set([net(x[champ])]);return voisins(x,x.phr?PHR:MOTS).filter(y=>y.vi!==x.vi&&y.fr!==x.fr&&ok(y)&&son(y)!==son(x)&&!DOUBLES.some(g=>g.includes(x.vi)&&g.includes(y.vi))&&!vus.has(net(y[champ]))&&vus.add(net(y[champ]))).slice(0,n)}
+const qcm=(x,sens)=>{const c=/^(vf|entendu)$/.test(sens)?"fr":"vi";return{k:"qcm",x,sens,bon:x[c],o:mel([x,...leurres(x,c,3,/^(ecoute|entendu)$/.test(sens)?y=>loin(x,y):void 0)]).map(y=>y[c])}};
 // Mots interchangeables : jamais proposés comme leurres l'un de l'autre
 const PROCHES=[["không","hông"],["quá","lắm","rất"],["yêu","thương"],["ăn","cơm"],["rồi","chưa"],["không","hông","chưa"],["cô","chú","bác","ông","bà","ba","má"],["anh","chị","em","con","mình","bạn"],["này","cái"],["cảm","cám"],["để","cho","biếu","xin"],["sao","gì"],["xin","chào"],["xin","cảm"],["xin","mời"],["xin","chúc"]];
 const PIEGES={
@@ -645,19 +699,44 @@ const ecrire=x=>({k:"ecrire",x});
 const DESSINS=MOTS.filter(x=>IMAGES[x.vi]&&!(x.vi==="ba"&&x.fr!=="papa"));
 // Dessins trop proches pour être proposés ensemble
 const FLOUS=[["bánh","sinh nhật","bánh mì"],["chén","cơm","canh","phở"],["ly","nước"],["học","trường","sinh viên"],["mệt","nóng","ngủ"],["cười","ngon"],["Tết","lì xì","quà","tiền","sinh nhật"],["nhà","gia đình"],["nấu","canh"],["nước","mưa"]];
-const image=x=>({k:"image",x,bon:IMAGES[x.vi],o:mel([x,...voisins(x,DESSINS.filter(y=>son(y)!==son(x)&&IMAGES[y.vi]!==IMAGES[x.vi]&&![...PROCHES,...FLOUS].some(g=>g.includes(x.vi)&&g.includes(y.vi)))).slice(0,3)]).map(y=>IMAGES[y.vi])});
-const auHasard=x=>x.phr?([ordre,trou,y=>qcm(y,"vf"),y=>aSon(y.vi)?qcm(y,"ecoute"):ordre(y)][Math.random()*4|0](x)):[()=>qcm(x,"vf"),()=>qcm(x,"fv"),()=>DESSINS.includes(x)?image(x):ecrire(x),()=>aSon(x.vi)?qcm(x,"ecoute"):qcm(x,"fv")][Math.random()*4|0]();
+const image=(x,cache=0)=>({k:"image",x,...(cache?{cache}:{}),bon:IMAGES[x.vi],o:mel([x,...voisins(x,DESSINS.filter(y=>son(y)!==son(x)&&(!cache||loin(x,y))&&IMAGES[y.vi]!==IMAGES[x.vi]&&![...PROCHES,...FLOUS].some(g=>g.includes(x.vi)&&g.includes(y.vi)))).slice(0,3)]).map(y=>IMAGES[y.vi])});
+// ---------- À l'oreille : entendre sans texte, choisir le sens
+// Jamais ensemble à l'oreille : sons trop proches pour un débutant, puis sens qui se confondent (mots, puis phrases)
+const OREILLE=[["ông","hông"],["anh","ăn"],["là","làm"],["nón","nóng"],["sao","sai"],["tới","mấy"],["chú","chúc"],["ở","dở"],["để","dễ"],["cô","vô","tô"],["đang","ăn"],
+ ["chào","tạm biệt"],["cô","dì","bác","cô chú"],["chú","cậu","bác","cô chú"],["anh","anh Hai"],["chị","chị Hai"],["em","con","út","em trai","em gái"],["mấy","bao nhiêu"],["thêm","lại","còn"],["thích","thương","yêu"],["ở","là"],["vui","hạnh phúc"],["khỏe","sức khỏe"],["chén","tô"],["dở","sai"],["dạ","đúng"],["đi","đi làm"],["làm","đi làm"],["chơi","chơi game","đá banh"],["năm","năm nay","năm mới"],["mừng","chúc"],
+ ["Dạ, con chào cô chú","Chào em","Chào chị","Chào anh","Con chào cả nhà","Con chào ông"],["Dạ, con chào cô chú","Chào em","Chào chị","Chào anh","Con chào cả nhà","Con chào bà"],
+ ["Dạ, con chào cô chú","Dạ, con chào cô chú, con về","Dạ, con xin phép về","Hẹn gặp lại"],["Dạ, con xin phép về","Dạ, con về tới nhà rồi"],["Dạ, con cảm ơn","Cảm ơn em","Con cảm ơn cô chú"],["Em đang làm gì?","Con làm nghề gì?"],
+ ["Dạ, con mời cô chú ăn cơm","Con mời cả nhà ăn cơm"],["Con là sinh viên","Con còn đi học"],["Dạ, bà khỏe không?","Dạ, cô chú khỏe không?","Em khỏe hông?","Sao vậy?"],["Chúc mừng năm mới!","Con chúc cô chú năm mới nhiều sức khỏe","Con chúc ông bà nhiều sức khỏe"],
+ ["Anh rất vui","Con rất vui được gặp cô chú"],["Món này ngon quá!","Con thích món này"],["Tính tiền nha","Cái này bao nhiêu tiền?"]];
+// Phrases trop courtes ou trop voisines : mauvais choix écrits à la main. Liste vide = jamais à l'oreille
+const CHAO=["Bonjour (à quelqu'un de plus jeune)","Bonjour (à une femme un peu plus âgée)","Bonjour (à un homme un peu plus âgé)"];
+const ALAMAIN={"Chào em":CHAO,"Chào chị":CHAO,"Chào anh":CHAO,"Cho con hai cái":["Donnez-m'en trois","Donnez-m'en cinq"],"Mười một":["Douze","Vingt"],"Hai mươi mốt":["Vingt-cinq","Trente et un"],"Năm mươi ngàn":["Cinq mille","Quinze mille"],"Dạ, con cảm ơn":["Pardon","Bonjour"],"Cảm ơn em":["Pardon","Bonjour"],"Con cảm ơn cô chú":["Pardon","Bonjour"],"Dạ, con chào cô chú":["Merci","Pardon"],"Dễ thương nghĩa là gì?":[],"Con chúc cô chú năm mới nhiều sức khỏe":[]};
+// Petits mots sans traduction nette : on choisit le mot écrit
+const PETITS=["nha","nè","ơi","vậy","hông","là","đang","lại","quá","lắm","rồi","chưa"];
+const sansTon=x=>syls(x.vi).map(z=>z.s).join(" "),loin=(x,y)=>sansTon(x)!==sansTon(y)&&![...OREILLE,...PROCHES,...DOUBLES].some(g=>g.includes(x.vi)&&g.includes(y.vi));
+// « (à un aîné) » se devinerait dès qu'on entend dạ ou con
+const court=s=>s.replace(/ \([^)]*\)$/,"");
+function entendre(x){
+ if(!aSon(x.vi))return x.phr?ordre(x):qcm(x,"vf");
+ if(!x.phr)return DESSINS.includes(x)?image(x,1):qcm(x,PETITS.includes(x.vi)?"ecoute":"entendu");
+ const m=ALAMAIN[x.vi],bon=m===CHAO?x.fr:court(x.fr),n=bon.length,cles=y=>net(y.vi).split(" ").filter(w=>w!=="dạ"&&!GENS.includes(w)),k=cles(x);let o=m?.filter(z=>z!==bon);
+ if(!m){const l=voisins(x,PHR).filter(y=>y!==x&&loin(x,y)&&court(y.fr)!==bon&&Math.abs(court(y.fr).length-n)<=Math.max(6,n*.3)),a=l.find(y=>cles(y).some(w=>k.includes(w)))||l[0];o=[...new Set([a,...l].filter(Boolean).map(y=>court(y.fr)))].slice(0,2)}
+ return o.length<2?ordre(x):{k:"qcm",x,sens:"entendu",bon,o:mel([bon,...o])}}
+// « Je ne peux pas écouter » : la même question, avec le texte
+const enTexte=()=>{const e=ses.file[0];taire();if(e.k==="image")e.cache=0;else if(e.sens==="entendu")e.sens="vf";else Object.assign(e,qcm(e.x,"vf"));montrer()};
+const aEcouter=x=>`<div class="ecoute">${sons(x.vi)}</div><button class="sourd" onclick="enTexte()">Je ne peux pas écouter</button>`;
+const auHasard=x=>x.phr?([ordre,trou,y=>qcm(y,"vf"),entendre][Math.random()*4|0](x)):[()=>qcm(x,"vf"),()=>qcm(x,"fv"),()=>DESSINS.includes(x)?image(x):ecrire(x),()=>entendre(x)][Math.random()*4|0]();
 const situ=([q,o,y])=>({k:"situ",q,bon:o[0],o:mel(o),y});
 function fabriquer(l){
  if(l.dia)return[{k:"dia",f:l.dia,i:0}];
  if(l.tons)return[...l.tons.map(t=>({k:"tcarte",t})),...mel([...l.tons,...l.tons]).map(t=>({k:"toreille",t,o:l.tons})),...mel(l.tons).map(t=>({k:"tsigne",t,o:l.tons}))];
-const q=(x,i)=>DESSINS.includes(x)&&i%2===0?image(x):i%3===2&&aSon(x.vi)?qcm(x,"ecoute"):qcm(x,i%2?"fv":"vf"),carte=x=>({k:"carte",x}),A=l.w.slice(0,3),B=l.w.slice(3);
- return[...A.map(carte),...mel(A).map(q),...B.map(carte),...mel(B).map(q),{k:"paires",w:l.w},...(l.q||[]).map(situ),...l.p.flatMap((x,i)=>[carte(x),i%2?ordre(x):qcm(x,"vf")]),...mel(l.p).map((x,i)=>i%2?trou(x):ordre(x)),ecrire(mel(l.w)[0]),...mel(l.p).slice(0,2).map(x=>({k:"voix",x}))]}
+const q=(x,i)=>DESSINS.includes(x)&&i%2===0?image(x):qcm(x,i%2?"fv":"vf"),carte=x=>({k:"carte",x}),A=l.w.slice(0,3),B=l.w.slice(3),mots=g=>mel(g).map((x,i)=>i===g.length-1?entendre(x):q(x,i)),P=l.p,R=mel(P),E=P.length>1;if(E&&R.at(-1)===P[2])R.reverse(); // la phrase écoutée ensuite ne vient pas d'être vue
+ return[...A.map(carte),...mots(A),...B.map(carte),...mots(B),{k:"paires",w:l.w},...(l.q||[]).map(situ),...P.flatMap((x,i)=>[carte(x),...(i%2?[ordre(x)]:i>2?[qcm(x,"vf")]:[]),...(i===1?[entendre(P[0])]:[])]),...R.map((x,i)=>i%2?trou(x):ordre(x)),...(P[2]?[entendre(P[2])]:[]),ecrire(mel(l.w)[0]),...(E?[]:P.map(entendre)),...mel(l.p).slice(0,2).map(x=>({k:"voix",x}))]}
 // Leçons commencées, une par id. L'ancien format n'en gardait qu'une : {id,file,fait,err}
 const CLC="da-cours",enTrain=()=>{try{const o=JSON.parse(lie(localStorage.getItem(CLC)||"null"))||{};return o.id&&o.file?{[o.id]:o}:o}catch{return{}}};
 const cours=id=>{const o=enTrain();return Object.keys(o).filter(k=>(!id||k===id)&&o[k]?.file?.length&&L.some(l=>l.id===k)).map(k=>({...o[k],id:k})).sort((a,b)=>(b.t||0)-(a.t||0))[0]||null};
 // Un dialogue compte pour toutes ses répliques à venir
-const reste=f=>f.reduce((n,e)=>n+(e.k==="dia"?Math.ceil((e.f.length-e.i)/2):1),0),pct=c=>Math.round(c.fait/(c.fait+reste(c.file))*100);
+const reste=f=>f.reduce((n,e)=>n+(e.k==="dia"&&!e.bis?Math.ceil((e.f.length-e.i)/2):1),0),pct=c=>Math.round(c.fait/(c.fait+reste(c.file))*100);
 function garder(file=ses.file,fait=ses.fait){if(!ses?.l||!fait||!file.length)return;try{localStorage.setItem(CLC,JSON.stringify({...enTrain(),[ses.l.id]:{file,fait,err:ses.err,t:Date.now()}}))}catch{}}
 const oublier=id=>{try{const o=enTrain();delete o[id];localStorage.setItem(CLC,JSON.stringify(o))}catch{}};
 function lancer(l){retenir();const c=cours(l.id),vrai=x=>TOUT.find(y=>cle(y)===cle(x)&&y.fr===x.fr)||x;
@@ -670,17 +749,21 @@ function reviser(){retenir();const v=mel(aRevoir().slice(0,15));if(v.length){ses
 // ---------- Déroulé
 let valider=null;
 // Points gagnés ; le jour compte pour la série, sauf si on dit non
-const gagner=(n,compte=true)=>{S.auj={j:jour(),n:pointsJour()+n};S.xp+=n;if(compte&&S.jour<jour()){if(ses?.j===jour(-1)&&S.jour===jour(-2)){S.serie++;S.jour=ses.j}S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save()};
+const gagner=(n,compte=true)=>{relire();S.auj={j:jour(),n:pointsJour()+n};S.xp+=n;if(compte&&S.jour<jour()){if(ses?.j===jour(-1)&&S.jour===jour(-2)){S.serie++;S.jour=ses.j}S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save()};
 // Révision quittée en route : 1 point toutes les 3 réponses, 5 au plus ; le jour compte dès 5 réponses
 const partiel=()=>{const n=ses&&!ses.l&&!ses.parle&&ecran==="lecon"&&ses.rep||0;return{n,pts:Math.min(5,n/3|0),compte:n>=5}};
-const resteGarde=()=>{const{pts,compte}=partiel();return`Tu gardes les mots revus${pts?` et ${pts}&nbsp;point${pts>1?"s":""}`:""}.${compte&&S.jour<jour()?" Ta journée compte.":""}`};
-const sortir=()=>{taire();effacer();const q=partiel();if(q.pts)gagner(q.pts,q.compte);ses?.parle?parler():accueil("ici");
+// Points donnés tout de suite, à chaque réponse : fermer l'appli de force ne les perd pas. ses.deja = déjà donnés, ses.jour = cette révision a fait compter la journée.
+// Révision à cheval sur minuit : sa journée devient celle du lendemain, elle n'en vaut jamais deux
+const minuit=()=>{if(ses.jour&&S.jour===jour(-1))S.jour=jour()};
+const crediter=()=>{const{n,pts,compte}=partiel(),d=ses.deja||0;if(pts>d||n===5){minuit();if(compte&&S.jour<jour())ses.jour=1;ses.deja=pts;gagner(pts-d,compte)}};
+const resteGarde=()=>{const{pts,compte}=partiel();return`Tu gardes les mots revus${pts?` et ${pts}&nbsp;point${pts>1?"s":""}`:""}.${compte&&ses.jour?" Ta journée compte.":""}`};
+const sortir=()=>{taire();effacer();ses?.parle?parler():ses?.phr?carnet():accueil("ici");
  // Double appui sur « Quitter » : le deuxième tomberait sur un bouton de l'écran qui vient d'apparaître
  const t=performance.now(),avale=e=>{if(performance.now()-t<(window.ANTI??350)){e.stopPropagation();e.preventDefault()}};document.addEventListener("click",avale,true);setTimeout(()=>document.removeEventListener("click",avale,true),400)},appuyer=()=>{if(pret())valider?.()};
 function cadre(html,btn="Vérifier",actif=false){
  const tot=ses.fait+reste(ses.file);
  app.innerHTML=`<div class="lecon"><div class="barre"><button id="quit" aria-label="Quitter la leçon">${ic("croix")}</button><div class="jauge" role="progressbar" aria-label="Avancement" aria-valuenow="${ses.fait}" aria-valuemax="${tot}"><i style="width:${ses.fait/tot*100}%"></i></div></div><div class="scene">${html}</div><div class="pied" id="pied"><div id="retour" role="status"></div><button class="btn" id="ok" ${actif?"":"disabled"}>${btn}</button></div></div>`;
- $("#quit").onclick=()=>{if(!ses.fait)return sortir();const d=document.createElement("dialog");d.innerHTML=`<b>${ses.l?"Quitter la leçon ?":ses.parle?"Arrêter de répéter ?":"Quitter la révision ?"}</b><br>${ses.l?"Tu la reprendras ici.":ses.parle?"Tu pourras recommencer quand tu veux, avec d'autres phrases.":resteGarde()}<div><button class="btn" id="rester">Continuer</button><button class="btn sec" id="partir">Quitter</button>${ses.l?`<button class="btn sec" id="debut">Recommencer au début</button>`:""}</div>`;app.append(d);d.onclose=()=>d.remove();d.showModal();d.querySelector("#rester").onclick=()=>d.close();d.querySelector("#partir").onclick=sortir;if(ses.l)d.querySelector("#debut").onclick=()=>{const l=ses.l;oublier(l.id);lancer(l)}};
+ $("#quit").onclick=()=>{if(!ses.fait)return sortir();const d=document.createElement("dialog");d.innerHTML=`<b>${ses.l?"Quitter la leçon ?":ses.parle?"Arrêter de répéter ?":ses.phr?"Arrêter l'entraînement ?":"Quitter la révision ?"}</b><br>${ses.l?"Tu la reprendras ici.":ses.parle?"Tu pourras recommencer quand tu veux"+(ses.avant?".":", avec d'autres phrases."):resteGarde()}<div><button class="btn" id="rester">Continuer</button><button class="btn sec" id="partir">Quitter</button>${ses.l?`<button class="btn sec" id="debut">Recommencer au début</button>`:""}</div>`;app.append(d);d.onclose=()=>d.remove();d.showModal();d.querySelector("#rester").onclick=()=>d.close();d.querySelector("#partir").onclick=sortir;if(ses.l)d.querySelector("#debut").onclick=()=>{const l=ses.l;oublier(l.id);lancer(l)}};
  $("#ok").onclick=appuyer;change();scrollTo(0,0)}
 function suite(){ses.fait++;ses.file.shift();if(ses.file.length){garder();montrer()}else fin()}
 const bravo=()=>{const n=ses.combo;return["Đúng rồi !","Giỏi quá !","Hay quá !"][n%3]+" C'est juste."+(n>=3?`<span class="suitebonne">${n} d'affilée</span>`:"")};
@@ -697,17 +780,17 @@ const montrerChoix=()=>{const c=$(".scene>.choix"),p=$("#pied"),e=ses.file[0];if
  // Pas assez de place pour tous les choix : la bonne réponse d'abord
  const d=B?q(B).top-6-haut:0;if(d<0)scrollBy(0,d)};
 // Kè réagit là où il est ; s'il n'est pas dans la question ou s'il est caché, il surgit dans le pied
-function reagir(ok){change();$(".lecon").classList.add("serre");ses.combo=ok?(ses.combo||0)+1:0;const p=$("#pied"),h=ok?"joie":"triste";p.classList.add(ok?"bon":"faux");bruit(ok?"oui":"non");
+function reagir(ok){change();$(".lecon").classList.add("serre");ses.combo=ok?(ses.combo||0)+1:0;const p=$("#pied"),h=humeur(ok);p.classList.add(ok?"bon":"faux");bruit(ok?"oui":"non");
  queueMicrotask(()=>{if(!p.isConnected)return;const k=$(".a-qui .ke"),r=k?.getBoundingClientRect();if(k&&r.top>=0&&r.bottom<p.getBoundingClientRect().top+12)k.outerHTML=ke(h);else {p.insertAdjacentHTML("afterbegin",ke(h,"petit"));montrerChoix()}})}
 // « Tu as choisi : uống = boire »
 // « ba » : papa ou trois, selon la leçon de la question
-const choisi=(e,sel)=>{const x=e.x,l=x.phr?PHR:MOTS,ici=z=>(e.k==="image"?IMAGES[z.vi]:e.sens==="vf"?z.fr:z.vi)===sel,y=e.k==="trou"?DICO.has(sel)&&{vi:sel,fr:DICO.get(sel)}:l.find(z=>ici(z)&&rang(x,z)===0)||l.find(ici);const fr=y&&(y.vi+y.fr).length>40?y.fr.replace(/ \([^)]*\)$/,""):y?.fr;return y?`Tu as choisi : ${y.vi} = ${fr}`:""};
+const choisi=(e,sel)=>{const x=e.x,l=x.phr?PHR:MOTS,ici=z=>(e.k==="image"?IMAGES[z.vi]:/^(vf|entendu)$/.test(e.sens)?z.fr:z.vi)===sel||/^(vf|entendu)$/.test(e.sens)&&x.phr&&court(z.fr)===sel,y=e.k==="trou"?DICO.has(sel)&&{vi:sel,fr:DICO.get(sel)}:l.find(z=>ici(z)&&rang(x,z)===0)||l.find(ici);const fr=y&&(y.vi+y.fr).length>40?y.fr.replace(/ \([^)]*\)$/,""):y?.fr;return y?`Tu as choisi : ${y.vi} = ${fr}`:x.phr&&e.k==="qcm"?`Tu as choisi : ${sel}`:""};
 function verdict(ok,bon,note,x,sel){
  const e=ses.file[0];ses.rep=(ses.rep||0)+1;if(x)noter(x,ok&&!e.bis);
  if(!ok){ses.err++;ses.file.push({...e,bis:1,...(e.o&&!/^t(oreille|signe)$/.test(e.k)?{o:mel(e.o)}:{}),...(e.m?{m:mel(e.m)}:{})})}
- save();reagir(ok);garder(ses.file.slice(1),ses.fait+1); // quitter maintenant ne fait pas perdre l'erreur
+ crediter();save();reagir(ok);garder(ses.file.slice(1),ses.fait+1); // quitter maintenant ne fait pas perdre l'erreur
  const[rv,rf]=bon.split(" = ");
- $("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse :"}</strong>${ok?"":` <b class="rep">${esc(rv)}</b>${rf?`<span class="rf"><i> = </i>${esc(rf)}</span>`:""}`}${x?melodie(x.vi):""}${!ok&&sel?`<p class="choisi">${esc(choisi(e,sel))}</p>`:""}${note?`<p>${esc(note)}</p>`:""}`;
+ $("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse :"}</strong>${ok&&!e.cache&&e.sens!=="entendu"?"":` <b class="rep">${esc(rv)}</b>${rf?`<span class="rf"><i> = </i>${esc(rf)}</span>`:""}`}${x?melodie(x.vi):""}${!ok&&sel?`<p class="choisi">${esc(choisi(e,sel))}</p>`:""}${note?`<p>${esc(note)}</p>`:""}`;
  $("#ok").textContent="Continuer";$("#ok").disabled=false;$("#ok").focus({preventScroll:true});valider=suite;montrerChoix();if(x)dire(x.vi)}
 // Toucher une réponse en vietnamien la prononce, sauf si l'entendre donne la réponse (« Qu'est-ce que tu entends ? », tons).
 // Dans « Que dis-tu ? », certains choix sont en français : sans son dans audio.js, ils restent muets
@@ -729,9 +812,9 @@ function montrer(){
  if(e.k==="carte"&&x.phr&&!e.vu&&aSon(x.vi)){cadre(`${tete("Écoute d'abord. Qu'est-ce que tu reconnais ?")}<div class="duo">${sons(x.vi)}</div>`,"Voir la phrase",true);valider=()=>{e.vu=1;montrer()};dire(x.vi);$("#ok").focus({preventScroll:true})}
  else if(e.k==="voix")exoVoix(x);
  else if(e.k==="carte"){cadre(`${tete(x.phr?"Nouvelle phrase":"Nouveau mot")}<div class="fiche${x.phr?"":" seul"}">${DESSINS.includes(x)?`<p class="image" aria-hidden="true">${IMAGES[x.vi]}</p>`:""}${x.phr?decode(x.vi):`<p class="vi" lang="vi">${esc(x.vi)}</p>`}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${x.n?`<p class="note">${esc(x.n)}</p>`:""}${sons(x.vi)}</div>`,"Continuer",true);valider=suite;dire(x.vi);$("#ok").focus({preventScroll:true})}
- else if(e.k==="qcm"){const son=e.sens==="ecoute",vf=e.sens==="vf";
-  cadre(`<p class="consigne">${son?"Qu'est-ce que tu entends ?":vf?"Que veut dire :":"Comment dit-on :"}</p>${son?`<div class="ecoute">${sons(x.vi)}</div>`:enonce(x,`<p class="enonce">${esc(vf?x.vi:x.fr)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z)));if(son)dire(x.vi)}
- else if(e.k==="image"){cadre(`<p class="consigne">Quelle image va avec :</p>${enonce(null,`<p class="enonce" lang="vi">${esc(x.vi)}</p>${sons(x.vi)}`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z),o=>`<span class="gros">${o}</span>`,"deux"));dire(x.vi)}
+ else if(e.k==="qcm"){const dit=e.sens==="entendu",son=dit||e.sens==="ecoute",vf=e.sens==="vf";
+  cadre(`<p class="consigne">${dit?"Qu'est-ce que ça veut dire ?":son?"Qu'est-ce que tu entends ?":vf?"Que veut dire :":"Comment dit-on :"}</p>${son?aEcouter(x):enonce(x,`<p class="enonce">${esc(vf?x.vi:x.fr)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z)));if(son)dire(x.vi)}
+ else if(e.k==="image"){cadre(`<p class="consigne">Quelle image va avec${e.cache?" ce mot ?":" :"}</p>${e.cache?aEcouter(x):enonce(null,`<p class="enonce" lang="vi">${esc(x.vi)}</p>${sons(x.vi)}`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z),o=>`<span class="gros">${o}</span>`,"deux"));dire(x.vi)}
  else if(e.k==="trou")cadre(`<p class="consigne">Complète : ${esc(x.fr)}</p>${enonce(x,`<p class="enonce" lang="vi">${esc(e.t)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,x.vi,note,x,z)));
  else if(e.k==="situ")cadre(`<p class="consigne">Que dis-tu ?</p>${enonce(null,`<p class="enonce">${esc(e.q)}</p>`)}`+options(e.o,e.bon,ok=>{verdict(ok,e.bon,e.y);prononcer(aDire(e))}));
  else if(e.k==="ordre"){let r=[];
@@ -748,15 +831,15 @@ function montrer(){
   const bs=[...app.querySelectorAll(".opt")];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(z=>z.classList.remove("faux"));if(!cs[i].c)prononcer(cs[i].t);
    if(sel===null||cs[sel].c===cs[i].c){if(sel!==null)bs[sel].classList.remove("sel");sel=i;b.classList.add("sel");return}
    bs[sel].classList.remove("sel");if(cs[sel].x===cs[i].x){[b,bs[sel]].forEach(z=>{z.disabled=true;z.classList.add("pris")});if(++n===g.length){$("#ok").disabled=false;valider=suite;$("#ok").focus({preventScroll:true})}}else{[b,bs[sel]].forEach(z=>z.classList.add("faux"));e.rates??=[];[cs[sel].x,cs[i].x].forEach(m=>{if(!e.rates.includes(cle(m))){e.rates.push(cle(m));ses.err++;noter(m,false)}});save();garder()}sel=null});presse(bs)}
- else if(e.k==="tcarte"){const t=TON[e.t];cadre(`<p class="consigne">Ton ${t.n}</p><div class="fiche">${courbe(e.t)}<p class="vi" lang="vi">${t.e}</p><p class="sens">${t.s}</p><p class="note">${t.d} Écoute, puis imite la mélodie à voix haute.</p><button class="son" data-ton="${e.t}">${ic("son")}Mélodie seule</button>${sons(t.v)}</div>`,"Continuer",true);valider=suite}
+ else if(e.k==="tcarte"){const t=TON[e.t];cadre(`<p class="consigne">Ton ${t.n}</p><div class="fiche">${ke("","",undefined,{ton:e.t})}${courbe(e.t)}<p class="vi" lang="vi">${t.e}</p><p class="sens">${t.s}</p><p class="note">${t.d} Écoute, puis imite la mélodie à voix haute.</p><button class="son" data-ton="${e.t}">${ic("son")}Mélodie seule</button>${sons(t.v)}</div>`,"Continuer",true);valider=suite}
  else if(e.k==="toreille"){cadre(`<p class="consigne">Quelle mélodie entends-tu&nbsp;?</p><div class="ecoute"><button class="son" data-ton="${e.t}">${ic("son")}Écouter</button></div>`+options(e.o,e.t,ok=>verdict(ok,`ton ${TON[e.t].n}`,TON[e.t].d),k=>courbe(k)+`${TON[k].n}`,"deux")+`<p class="note">Pas de son ? Désactive le mode silencieux.</p>`);chanter(e.t)}
  else if(e.k==="tsigne"){const t=TON[e.t];cadre(`<p class="consigne">Quelle est la mélodie de :</p>${enonce(null,`<p class="vi" lang="vi">${t.e}</p>`)}`+options(e.o,e.t,ok=>{verdict(ok,`ton ${t.n}`,`${t.e} = ${t.s}. ${t.d}`);chanter(e.t)},k=>courbe(k)+TON[k].n,"deux"))}
  else if(e.k==="dia"){
-  const f=e.f,avant=f.slice(0,e.i+1),q=f[e.i+1];
-  const bulles=avant.map((b,n)=>Array.isArray(b)?`<div class="avec">${visage(b[0])}<div class="bulle"><b>${b[0]}</b>${decode(b[1],"")}<small>${esc(b[2])}</small>${n===e.i?sons(b[1]):""}</div></div>`:`<div class="bulle moi">${esc(b.o[0])}</div>`).join("");
+  const f=e.f,avant=f.slice(0,e.i+1),q=f[e.i+1]; // e.bis : réplique ratée, reprise une fois à la fin avec la seule phrase d'avant
+  const bulles=avant.map((b,n)=>e.bis&&n<e.i?"":Array.isArray(b)?`<div class="avec">${visage(b[0])}<div class="bulle"><b>${b[0]}</b>${decode(b[1],"")}<small>${esc(b[2])}</small>${n===e.i?sons(b[1]):""}</div></div>`:`<div class="bulle moi">${esc(b.o[0])}</div>`).join("");
   e.o??=mel(q.o);
-  cadre(bulles+`<p class="consigne suite">${esc(q.q)}</p>`+options(e.o,q.o[0],ok=>{
-   if(!ok)ses.err++;reagir(ok);if(e.i+2<f.length)ses.file.splice(1,0,{k:"dia",f,i:e.i+2});garder(ses.file.slice(1),ses.fait+1);$("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse est en vert."}</strong>${melodie(q.o[0])}<div>${esc(q.y)}</div>`;
+  cadre(bulles+`<p class="consigne suite">${e.bis?"Encore une fois. ":""}${esc(q.q)}</p>`+options(e.o,q.o[0],ok=>{
+   if(!ok&&!e.bis){ses.err++;ses.file.push({k:"dia",f,i:e.i,bis:1})}reagir(ok);if(!e.bis&&e.i+2<f.length)ses.file.splice(1,0,{k:"dia",f,i:e.i+2});garder(ses.file.slice(1),ses.fait+1);$("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse est en vert."}</strong>${melodie(q.o[0])}<div>${esc(q.y)}</div>`;
    $("#ok").textContent="Continuer";montrerChoix();dire(q.o[0]);valider=suite}));
   dire(f[e.i][1]);if(e.i)scrollTo(0,document.body.scrollHeight)}
 }
@@ -818,8 +901,8 @@ function comparer(vi,dit){const a=vi.split(/\s+/),A=a.map(w=>entendu(w)[0]||""),
 function exoVoix(x){
  effacer();
  const parle=!coupe&&(ENR||SR&&!sansSR);
- cadre(`${tete("À toi de le dire à voix haute")}<div class="fiche">${decode(x.vi)}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${sons(x.vi)}</div><p class="note">Écoute, puis répète deux ou trois fois en suivant la mélodie.${coupe&&(SR||ENR)?" Le micro est coupé. Tu peux le remettre dans l'onglet Parler.":""}</p><div id="res" role="status" style="margin-top:18px"></div>`,parle?"Passer":"Je l'ai dit",true);
- valider=()=>{couper();effacer();suite()};dire(x.vi);if(!parle)return;
+ cadre(`${tete(ses.file[0].quand?ses.file[0].quand+", dis\u00a0:":"À toi de le dire à voix haute")}<div class="fiche">${decode(x.vi)}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${sons(x.vi)}</div>${ses.file[0].mot?`<p class="note">${ses.file[0].mot}</p>`:""}<p class="note">Écoute, puis répète deux ou trois fois en suivant la mélodie.${coupe&&(SR||ENR)?" Le micro est coupé. Tu peux le remettre dans l'onglet Parler.":""}</p><div id="res" role="status" style="margin-top:18px"></div>`,parle?"Passer":"Je l'ai dit",true);$(".lecon").classList.add("voix");
+ valider=()=>{couper();effacer();suite()};dire(x.vi);if(ses.avant)$(".lecon").classList.add("voix");if(!parle)return;
  // Dans la barre du bas, le bouton reste visible même sous une longue phrase
  $(".lecon").classList.add("voix");$("#ok").classList.add("sec");$("#ok").style.cssText="flex:0 0 auto;min-width:0;margin:0";
  $("#ok").insertAdjacentHTML("beforebegin",`<p class="note" id="avis" style="flex:1 1 100%;margin:0"></p>`);$("#ok").insertAdjacentHTML("afterend",`<button class="btn micro" id="mic" style="flex:1 1 0;min-width:0;margin:0;padding:8px;font-size:16px"></button>`);
@@ -829,14 +912,14 @@ function exoVoix(x){
   $("#mic").onclick=e=>{if(!prise){res("");e.currentTarget.classList.remove("sec")}enregistrer(e.currentTarget,()=>{
    $("#res").innerHTML=`<button class="son" data-dire="${esc(x.vi)}" style="margin-top:0">${ic("son")}Modèle</button><button class="son" id="moi" style="margin-top:0">${ic("son")}Ma voix</button>`;
    $("#moi").onclick=()=>{taire();lecteur.src=maVoix;lecteur.defaultPlaybackRate=lecteur.playbackRate=1;lecteur.play().catch(e=>{if(e?.name!=="AbortError"&&$("#moi"))$("#res").insertAdjacentHTML("beforeend",`<p class="note">La réécoute n'a pas marché. Réessaie.</p>`)})};
-   $("#mic").textContent="Refaire";avis("");passe();voir()},n=>{res(PANNE_ENR(n));$("#mic").textContent="Réessayer";voir()})}};
+   $("#mic").textContent="Refaire";avis("");passe();voixDite();voir()},n=>{res(PANNE_ENR(n));$("#mic").textContent="Réessayer";voir()})}};
  const voir=()=>{const d=$("#res").getBoundingClientRect().bottom+10-$(".pied").getBoundingClientRect().top;if(d>0)scrollBy(0,d)};
  if(!SR||sansSR)return parEnr();
  avis(micro?"":"Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).");$("#mic").textContent="Parler";
  $("#mic").onclick=e=>{e.currentTarget.classList.remove("sec");ecouter(e.currentTarget,l=>{avis("");
   const m=l.map(d=>({d,...comparer(x.vi,d)})).sort((a,b)=>b.part-a.part)[0],nt=m.n.some(v=>v===.5);
   $("#res").innerHTML=`<p class="dit" lang="vi">${m.a.map((w,i)=>`<span class="${m.n[i]===1?"oui":m.n[i]?"ton":"non"}">${esc(w)}</span>`).join(" ")}</p><p><b>${m.part===1?"Đúng rồi ! Le téléphone a tout compris.":m.part>=.6?"Presque. Réessaie les mots marqués.":"Pas encore. Réécoute lentement, puis réessaie."}</b></p>${nt?`<p class="note" style="margin-top:4px">Souligné : la bonne syllabe, mais entendue avec un autre ton.</p>`:""}<p class="note" style="margin-top:4px">Entendu : ${esc(m.d)}</p>`;
-  $("#mic").textContent="Réessayer";passe();voir()},(t,c,r)=>{
+  $("#mic").textContent="Réessayer";passe();if(m.part>=.6)voixDite();voir()},(t,c,r)=>{
   if(passerEnr(c)){parEnr();res((c==="network"?"La vérification a besoin d'internet.":/^not-allowed/.test(c)?"Le micro n'est pas autorisé pour la dictée.":/no-speech|vide|muet|aborted/.test(c)?"Le téléphone n'a rien reconnu.":"La vérification ne marche pas ici.")+" Tu peux t'enregistrer à la place."+(c==="network"?"":" "+CONSEIL),r)}
   else{res(t,r);$("#mic").textContent="Réessayer"}voir()})}}
 
@@ -849,15 +932,28 @@ const PERSOS=[
  {n:"Son père",d:"Il te pose des questions sur toi",moi:"con",lui:"chú",r:"le père de sa copine, calme et curieux, qui lui demande ce qu'il fait, d'où il vient, ce qu'il aime. Il se dit chú et l'appelle con"},
  {n:"Sa grand-mère",d:"Elle prend de tes nouvelles",moi:"con",lui:"bà",r:"la grand-mère maternelle de sa copine, très douce, aux phrases très courtes. Elle se dit bà et l'appelle con"},
  {n:"Au café",d:"Tu commandes à Saïgon",moi:"em",lui:"chị",r:"la serveuse d'un café de Saïgon, un peu plus âgée que lui. Elle se dit chị et l'appelle em"}];
+// Avant d'y aller : phrases des leçons, dans l'ordre où elles servent. Rien n'est ouvert ni noté dans la révision
+const AVANT=[
+{t:"Chez ses parents",p:[["Dạ, con chào cô chú","En arrivant, à la porte","Cô chú : ses deux parents. Si ta copine te dit de les appeler bác, dis bác à la place."],["Dạ, con có chút quà biếu cô chú","En donnant ton cadeau, à deux mains"],["Dạ, để con phụ cô","Si elle s'active en cuisine","Cô : sa mère. À son père, dis chú à la place de cô. Ici, répète avec cô."],["Dạ, con mời cô chú ăn cơm","À table, avant la première bouchée"],["Dạ, con cảm ơn","Quand on te donne quelque chose"],["Món này ngon quá!","Après avoir goûté"],["Dạ thôi, con no rồi","Quand on veut te resservir"],["Dạ, con xin phép về","Au moment de partir"]]},
+ {t:"Pour le Tết",p:[["Chúc mừng năm mới!","En arrivant, après le bonjour","Le bonjour, le cadeau et le repas sont dans « Chez ses parents »."],["Con chúc ông bà nhiều sức khỏe","Si ses grands-parents sont là, d'abord","S'il n'y en a qu'un, dis seulement ông (lui) ou bà (elle)."],["Con chúc cô chú năm mới nhiều sức khỏe","Ensuite, à ses parents"],["Dạ, con cảm ơn","Si on te donne un lì xì","Lì xì : une enveloppe rouge avec de l'argent. Prends-la à deux mains et ouvre-la plus tard. Chaque famille a ses habitudes, demande à ta copine."]]}
+];
+const COMPRIS=[["Dạ, con không hiểu","Quand tu es perdu"],["Dạ, cô nói lại được không?","Pour faire répéter"],["Dạ, cô nói chậm lại được không?","Si ça va trop vite"],["Dạ, con hiểu rồi","Quand tu as vraiment compris"]];
+const phrase1=v=>PHR.find(x=>x.vi===v);
+const lancerAvant=i=>{ses={l:null,parle:1,avant:1,file:AVANT[i].p.map(([v,quand,mot])=>({k:"voix",x:phrase1(v),quand,mot})).filter(e=>e.x),fait:0,err:0};montrer()};
+function compris(){ecran="parler";ses=null;taire();effacer(); // « parler » le temps de dessiner l'onglet actif
+ app.innerHTML=`<div class="page"><header class="haut"><h1 class="nom titre pascomp">Je n'ai pas compris</h1></header><div class="aide"><button class="btn sec" id="retourP">Retour</button><p>Cô, c'est sa mère. Pour son père, dis chú à la place.</p></div>${COMPRIS.map(([v,quand])=>[phrase1(v),quand]).filter(z=>z[0]).map(([x,quand])=>`<div class="carte montre"><small>${quand}</small><p class="gros" lang="vi">${esc(x.vi)}</p>${melodie(x.vi)}<p>${esc(x.fr.replace(/ \([^)]*\)$/,""))}</p>${sons(x.vi)}</div>`).join("")}<p class="note">Cô se trouve dans les phrases 2 et 3. Le son, lui, dit toujours cô.</p></div>${onglets()}`;
+ ecran="compris";$("#retourP").onclick=()=>{if(!pret())return;taire();parler()};change();scrollTo(0,0)}
 function parler(y=0){
  ecran="parler";ses=null;effacer();const enr=ENR&&(!SR||sansSR);
  const appris=L.filter(l=>S.fait[l.id]).flatMap(l=>l.p);
  app.innerHTML=`<div class="page">${entete("Parler")}
  <section class="vedette"><div><h2>Répète après&nbsp;Kè</h2><p>Huit phrases ${appris.length?"que tu connais":"pour débuter"}, à dire à voix haute.</p><button class="btn" id="rep">Commencer</button></div>${ke()}</section>
+ <section class="partie avant"><h2>Avant d'y aller</h2><p>Les phrases utiles, sans attendre la leçon.</p><div class="carte liste"><button class="perso" id="pascompris"><span>Je n'ai pas compris<small>Quatre phrases à faire écouter ou à montrer</small></span>${CHEVRON}</button>${AVANT.map((a,i)=>`<button class="perso" data-avant="${i}"><span>${a.t}<small>${a.p.length} phrases à dire, dans l'ordre</small></span>${CHEVRON}</button>`).join("")}</div></section>
  <section class="partie"><h2>Discuter</h2><p>Claude joue le rôle et corrige tes phrases. Ça compte dans l'utilisation de ton compte Claude.</p>${SAMPLE?`<div class="carte liste">${PERSOS.map((p,i)=>`<button class="perso" data-p="${i}">${visage(p.n)}<span>${p.n}<small>${p.d}</small></span>${CHEVRON}</button>`).join("")}</div>`:`<div class="bande"><span class="faces">${PERSOS.map(p=>visage(p.n)).join("")}</span>${seule?`<a class="btn sec" href="${PAGE}" target="_blank" rel="noopener">Ouvrir sur la page Claude</a>`:`<p><b>${sampleVu?"La conversation n'est pas disponible ici. Ouvre la page dans Safari, connecté à ton compte Claude.":"Connexion en cours…"}</b></p>`}</div>`}</section>
  <section class="partie"><div class="titre-etat"><h2>Le micro</h2><span class="etat${micro?" oui":""}">${!SR&&!ENR?"Indisponible ici":coupe?"Coupé":enr?"Enregistrement":micro?"Actif":"À activer"}</span></div><p>${enr?coupe?"Les exercices ne te proposent plus de t'enregistrer.":`${SR?"La dictée n'a pas marché sur ce téléphone.":"Le téléphone ne peut pas vérifier ici."} Dans les exercices, tu peux t'enregistrer et comparer à l'oreille.`:!SR?`${installee?"L'appli installée ne peut pas écouter ici.":"Ce navigateur ne sait pas écouter. Essaie dans Safari."} Tu peux répéter sans vérification.`:micro?"Le téléphone vérifie ce que tu dis.":"Touche le bouton, accepte le micro, puis dis « xin chào ». Si la page se recharge, reviens ici et réessaie."}</p>${enr&&!coupe?`<button class="btn sec micro" id="enr">M'enregistrer</button> `:""}${SR?`<button class="btn sec micro" id="essai"${enr&&!coupe?' style="margin-top:12px"':""}>${coupe?"Remettre le micro":sansSR?"Réessayer la dictée":micro?"Tester le micro":"Activer le micro"}</button> `:""}${ENR&&!enr&&!coupe?`<button class="btn sec micro" id="enr" style="margin-top:12px">M'enregistrer</button> `:""}${(SR||ENR)&&!(SR&&coupe)?`<button class="btn sec" id="coupe" style="margin-top:12px">${coupe?"Remettre le micro":"Couper le micro"}</button>`:""}<div id="em" role="status"></div>
  ${SR?`<details class="pli"${micro?"":" open"}><summary>Ce qu'il faut savoir${CHEVRON}</summary><p>Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).</p><p>Le téléphone devine parfois un mot grâce au reste de la phrase. Le vrai test, c'est l'oreille de ta copine.</p></details>`:""}</section></div>${onglets()}`;
  $("#rep").onclick=()=>{const v=mel(appris.length?appris:L.slice(0,3).flatMap(l=>l.p)).slice(0,8);ses={l:null,parle:1,file:v.map(x=>({k:"voix",x})),fait:0,err:0};montrer()};
+ $("#pascompris").onclick=compris;app.querySelectorAll("[data-avant]").forEach(b=>b.onclick=()=>lancerAvant(b.dataset.avant));
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>discuter(PERSOS[b.dataset.p]));
  if($("#coupe"))$("#coupe").onclick=()=>{if(coupe)retenirMicro(false);else couperMicro();parler(scrollY)};
  const bilan=(t,c,r)=>{const e=c!=null&&passerEnr(c);parler(scrollY);$("#em").innerHTML=`<p>${esc(e&&c!=="network"?(/^not-allowed/.test(c)?t:"La dictée n'a pas marché.")+" Touche «\u00a0M'enregistrer\u00a0» pour voir si le micro t'entend.":t)}</p>${petit(r)}`;const d=$("#em").getBoundingClientRect().bottom+10-$(".onglets").getBoundingClientRect().top;if(d>0)scrollBy(0,d)};
@@ -900,19 +996,19 @@ function discuter(p){
  demander()}
 
 function fin(){
- const l=ses.l,gain=(l?10:5)+(ses.err?0:5);
- const avant=pointsJour(),neuf=l&&!S.fait[l.id];if(l){oublier(l.id);S.fait[l.id]=Math.max(+S.fait[l.id]||0,ses.err?1:2);[...l.w,...l.p].forEach(x=>S.srs[cle(x)]??={b:1,d:jour(1),t:Date.now()})}
- gagner(gain);if(distant){clearTimeout(minuterie);minuterie=0;envoyer()}ecran="fin";
- const encoreDus=!l&&!ses.parle?dus().length:0,obj=avant<BUT&&avant+gain>=BUT;
+ const l=ses.l,gain=gainFin((l?10:5)+(ses.err?0:5));
+ const deja=ses.deja||0,avant=Math.max(0,pointsJour()-deja),neuf=l&&!S.fait[l.id];if(l){oublier(l.id);S.fait[l.id]=Math.max(+S.fait[l.id]||0,ses.err?1:2);[...l.w,...l.p].forEach(x=>S.srs[cle(x)]??={b:1,d:jour(1),t:Date.now()})}
+ minuit();gagner(Math.max(0,gain-deja));if(distant){clearTimeout(minuterie);minuterie=0;envoyer()}ecran="fin";
+ const encoreDus=!l&&!ses.parle&&!ses.phr?dus().length:0,obj=avant<BUT&&avant+gain>=BUT;
  // Le carreau gagné prend sa place dans la rangée du chapitre
  const rang=l?L.filter(z=>z.u===l.u):[],nb=rang.filter(z=>S.fait[z.id]).length,parfait=l&&!ses.err,phrase=ses.parle?"":ses.err?`${ses.err} erreur${ses.err>1?"s":""} corrigée${ses.err>1?"s":""}`:l?"":"Sans faute";
- app.innerHTML=`<div class="page fin${l?"":" sans"}">${confettis()}<h1>${l?parfait?"Sans faute !":"Leçon réussie !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?nb===rang.length?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>
+ app.innerHTML=`<div class="page fin${l?"":" sans"}">${confettis()}<h1>${l?parfait?"Sans faute !":"Leçon réussie !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":ses.phr?"Bien entraîné !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?nb===rang.length?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>
  <div class="trophee">${l?`<div class="carreau${parfait?" or":""}">${dalle(l.u,"fait")}${parfait?`<svg class="badge" viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg>`:""}</div>`:""}${ke("joie")}</div>
  ${l?`<div class="rangee" role="img" aria-label="${nb} carreaux posés sur ${rang.length} dans ce chapitre">${rang.map(z=>`<i class="${z.id===l.id?"ici":""}">${dalle(z.u,S.fait[z.id]?"fait":"ferme")}</i>`).join("")}</div><p class="chap">${U[l.u].t} : ${nb} sur ${rang.length}</p>`:""}
- <div class="gain"><b>+${gain} points</b><p>${serie()} jour${serie()>1?"s":""} de suite${phrase?` · ${phrase}`:""}</p></div><button class="btn" id="ok">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard">Plus tard</button>`:""}</div>`;bruit("fin");
+ <div class="gain"><b>+${gain} points</b><p>${serie()} jour${serie()>1?"s":""} de suite${phrase?` · ${phrase}`:""}${motReduit()}</p></div><button class="btn" id="ok">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard">Plus tard</button>`:""}</div>`;bruit("fin");
  // Les confettis tombent seulement entre la phrase du haut et la rangée (ou les points) : jamais derrière un texte
  const cf=$(".confetti");if(cf){const haut=$(".fin>p").getBoundingClientRect().bottom+4,h=($(".rangee")||$(".gain b")).getBoundingClientRect().top-10-haut;cf.style.top=haut+scrollY+"px";cf.style.height=h+"px";cf.style.setProperty("--h",h+"px")}
- const pose=neuf?l.id:"",sortie=encoreDus?reviser:ses.parle?()=>parler():()=>neuf?accueil(true,pose):accueil("ici");valider=sortie;$("#ok").onclick=appuyer;if(encoreDus)$("#tard").onclick=()=>{if(pret())accueil("ici")};change();scrollTo(0,0);$("#ok").focus({preventScroll:true})}
+ const pose=neuf?l.id:"",sortie=encoreDus?reviser:ses.phr?()=>carnet():ses.parle?()=>parler():()=>neuf?accueil(true,pose):accueil("ici");valider=sortie;$("#ok").onclick=appuyer;if(encoreDus)$("#tard").onclick=()=>{if(pret())accueil("ici")};change();scrollTo(0,0);$("#ok").focus({preventScroll:true})}
 document.addEventListener("keydown",e=>{
  if(ecran!=="lecon"||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.key==="Enter"&&(e.target.id==="sa"||e.target===document.body||e.target.classList.contains("opt")&&e.target.classList.contains("sel"))){if(!$("#ok").disabled&&!e.isComposing){e.preventDefault();appuyer()}}
@@ -926,6 +1022,73 @@ if(window.visualViewport){const vv=visualViewport,d=document.documentElement;let
   if(kb===avant)return;const ouvre=!avant&&kb;avant=kb;d.style.setProperty("--kb",kb+"px");d.classList.toggle("kb",kb>0);
   if(ouvre&&a.id==="sa"){if(ecran==="chat")scrollTo(0,document.body.scrollHeight);else{const m=a.getBoundingClientRect().bottom+12-$(".pied").getBoundingClientRect().top;if(m>0)scrollBy(0,m)}}};
  vv.addEventListener("resize",mesure);vv.addEventListener("scroll",mesure);document.addEventListener("focusout",()=>setTimeout(mesure,50))}
+// Ke vivant 1 : il écoute et il parle
+// La bouche bouge avec la voix vietnamienne et s'arrête avec elle ; il tend l'oreille quand on parle (CSS) ou se réécoute
+PLUS.tete.push(()=>'<g class="k-parle"><g><path d="M65 108Q80 104 95 108Q95 126 80 126Q65 126 65 108Z" fill="#8f1710" stroke="#3b1213" stroke-width="3" stroke-linejoin="round"/><path d="M71 121Q80 113 89 121Q85 124 80 124Q75 124 71 121Z" fill="#ff7d6b"/></g></g>');
+PLUS.fond.push((h,p,T)=>`<g class="k-oreille">${keMembre([104,148,142,101,40],"",T)}<path class="k-ondes" d="M149 80Q154 82 155 88M152 70Q162 74 163 86" fill="none" stroke="#cf2a1e" stroke-width="4" stroke-linecap="round"/></g>`);
+{const R=document.documentElement.classList;let fin=0;const parle=v=>{clearTimeout(fin);R.toggle("ke-parle",v)},stop=()=>{parle(false);R.remove("ke-ecoute")};
+ lecteur.addEventListener("playing",()=>{const moi=!!maVoix&&lecteur.src===maVoix;parle(!moi);R.toggle("ke-ecoute",moi)});
+ ["pause","ended","emptied","error","waiting"].forEach(t=>lecteur.addEventListener(t,stop));
+ chanter=(f=>k=>{f(k);parle(true);fin=setTimeout(()=>parle(false),690)})(chanter);
+ direTel=(f=>t=>{f(t);const s=()=>{if(speechSynthesis.speaking){parle(true);fin=setTimeout(s,120)}else parle(false)};if(voixTel())fin=setTimeout(s,120)})(direTel)}
+// fin Ke 1
+// Ke vivant 2 : il encourage
+// Après une erreur : il réfléchit, puis fait signe de réessayer. À la 3e bonne réponse de suite, puis toutes les 5, il danse
+POSES.pense={g:[56,148,34,162,-140],d:[104,150,95,129,-25],dav:1,yeux:"haut",bouche:"moue",plus:'<g class="k-plus" fill="#fff" stroke="#1c5a34" stroke-width="3"><circle cx="133" cy="31" r="3"/><circle cx="142" cy="23" r="4.500"/><circle cx="154" cy="11" r="7.500"/></g>'};
+POSES.encore={g:HAUT,d:[104,146,141,124,25],bouche:"sourire",plus:'<path class="k-plus" d="M160 88A10.500 10.500 0 1 0 155 103M162 77V89H150" fill="none" stroke="#cf2a1e" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>'};
+POSES.danse={g:[56,146,20,112,-20],d:[104,146,140,112,20],yeux:"joie",bouche:"rire",plus:'<g class="k-plus" fill="#cf2a1e" stroke="#cf2a1e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M147 30V8L161 4V25" fill="none"/><ellipse cx="143" cy="31" rx="4" ry="3"/><ellipse cx="157" cy="26" rx="4" ry="3"/><path d="M12 28V8" fill="none"/><ellipse cx="8" cy="29" rx="4" ry="3"/></g>'};
+YEUX.haut=(x,s)=>YEUX.normal(x,s,3,-4);BOUCHES.moue='<path d="M68 117Q76 111 84 115Q89 117 92 113" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round"/>';
+humeur=ok=>{const n=ses.combo;if(ok)return n===3||n>4&&n%5===0?"danse":"joie";if(matchMedia("(prefers-reduced-motion:reduce)").matches)return"encore";setTimeout(()=>app.querySelectorAll(".ke.pense").forEach(k=>poserKe(k,"encore")),1300);return"pense"};
+// fin Ke 2
+// Ke vivant 3 : sa queue montre les tons
+// La queue dessine la mélodie, avec les points de TON : sur la carte d'un ton, ou après la réponse, jamais avant (tonDit = la question déjà validée)
+let tonDit=null;
+const queueTon=k=>{const c=TON[k].c,X=x=>+(132+x*86).toFixed(1),Y=y=>+(137-y*5.6).toFixed(1),[a,m]=c,z=c.at(-1),l=c.length>2?`Q${X(2*m[0]-(a[0]+z[0])/2)} ${Y(2*m[1]-(a[1]+z[1])/2)} `:"L";
+ const mel=`${X(0)} ${Y(a[1])}${l}${X(1)} ${Y(z[1])}`,d=`M98 180C122 190 112 ${Y(a[1])} ${mel}`;
+ return`<g class="k-ton" fill="none" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="${d}" stroke="${KB}" stroke-width="17"/><path pathLength="1" d="${d}" stroke="${KV}" stroke-width="10.500"/><path class="k-pts" d="M${mel}" stroke="#ff9440" stroke-width="5"/></g>`};
+ke=(f=>(h="",cl="",T,o={})=>{const e=ecran==="lecon"&&ses?.file?.[0],t=o.ton||(e&&e===tonDit?e.t:"");return t?f(h,cl+" k-large",T,{...o,ton:t}).replace("0 0 166 200","0 0 232 200"):f(h,cl,T,o)})(ke);
+keQueue=(f=>(o={})=>o.ton?queueTon(o.ton):f(o))(keQueue);
+reagir=(f=>ok=>{const e=ses.file[0];tonDit=/^t(oreille|signe)$/.test(e.k)?e:null;f(ok)})(reagir);
+chanter=(f=>k=>{f(k);document.querySelectorAll(".ke.k-large").forEach(s=>s.classList.toggle("k-chante"))})(chanter);
+// fin Ke 3
+// Ke vivant 4 : un objet selon le chapitre
+// Un objet dans la main selon le chapitre de la leçon, dans l'ordre de UNITES ; la main est au point 0,0
+const OBJETS=(()=>{const T='stroke="#3b1213" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',p=(d,f)=>`<path d="${d}" fill="${f}" ${T}/>`,l=d=>`<path d="${d}" fill="none" ${T}/>`;return[
+ p("M-17 -30H15V6H-17Z","#cf2a1e")+p("M-11 -30H15V6H-11Z","#fffaf0")+l("M-4 -20H9M-4 -12H9M-4 -4H4"), // carnet
+ `<g transform="rotate(-28)">${p("M-5 -40H5V14H-5Z","#ffc629")}${l("M-5 -30H5M-5 6H5")}<g fill="#3b1213"><circle cy="-21" r="2.500"/><circle cy="-12" r="2.500"/><circle cy="-3" r="2.500"/></g></g>`, // flûte de bambou
+ p("M0 6C-26 -12 -20 -32 -8 -32Q-2 -32 0 -24Q2 -32 8 -32C20 -32 26 -12 0 6Z","#cf2a1e")+'<path d="M-11 -23Q-13 -17 -9 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>', // cœur
+ p("M-19 -31H19V5H-19Z","#f0652f")+p("M-13 -25H13V-1H-13Z","#fffaf0")+'<g fill="#3b1213"><circle cx="-5" cy="-16" r="4"/><circle cx="6" cy="-14" r="3.500"/><path d="M-12 -1Q-5 -15 1 -1ZM0 -1Q6 -13 12 -1Z"/></g>', // photo de famille
+ p("M-18 -20H18V7H-18Z","#cf2a1e")+p("M-4 -20H4V7H-4Z","#ffc629")+p("M0 -21C-18 -22 -14 -38 0 -21C14 -38 18 -22 0 -21Z","#ffc629"), // cadeau
+ '<path d="M-9 -28Q-13 -33 -9 -38M3 -28Q-1 -33 3 -38" fill="none" stroke="#a86b12" stroke-width="3" stroke-linecap="round"/>'+l("M8 -18L20 -40M13 -17L26 -37")+p("M-21 -18H21Q20 4 8 7H-8Q-20 4 -21 -18Z","#fffaf0")+'<path d="M-17 -18H17" stroke="#17693a" stroke-width="5" stroke-linecap="round"/><path d="M-17 -8Q0 -3 17 -8" fill="none" stroke="#cf2a1e" stroke-width="3"/>', // bol de phở
+ `<circle cy="-13" r="18" fill="#fffaf0" ${T}/><path d="M0 -21L7 -16L4 -8H-4L-7 -16Z" fill="#3b1213"/>`+l("M0 -21V-30M7 -16L16 -20M4 -8L10 0M-4 -8L-10 0M-7 -16L-16 -20"), // ballon
+ '<path d="M6 -6L16 8" stroke="#3b1213" stroke-width="9" stroke-linecap="round"/>'+`<circle cx="-3" cy="-18" r="14" fill="#dff1fa" ${T}/>`+'<path d="M-11 -20Q-9 -27 -3 -27" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>', // loupe
+ `<g transform="rotate(-14)">${p("M-22 -26H18V-6H-22Z","#9fd6a5")}${p("M-18 -19H22V2H-18Z","#ffc629")}<circle cx="2" cy="-8.500" r="5" fill="#fffaf0" ${T}/></g>`, // billets
+ p("M-13 -28H13L9 8H-9Z","#fffaf0")+'<path d="M-11 -18H11L8.500 6H-8.500Z" fill="#8a4b22"/><path d="M-9.500 -3H9.500L8.500 6H-8.500Z" fill="#fbe3b5"/><path d="M-7 -16H0V-9H-7ZM2 -13H8V-7H2Z" fill="#e8c9a0"/>'+l("M4 -28L9 -44")+l("M-13 -28H13L9 8H-9Z"), // café glacé
+ `<g transform="rotate(8)">${p("M-14 -34H14V8H-14Z","#cf2a1e")}${p("M-14 -34H14L0 -20Z","#a5201a")}<path d="M0 -14L7 -6L0 2L-7 -6Z" fill="#ffc629"/></g>`, // enveloppe rouge
+ `<g transform="rotate(-16) scale(.9)">${p("M-24 -14Q-24 -26 0 -26Q24 -26 24 -14Q24 -10 18 -8H-18Q-24 -10 -24 -14Z","#f0b94e")}<path d="M-19 -7Q-12 -12 -6 -7T7 -7T19 -7" fill="none" stroke="#17693a" stroke-width="5" stroke-linecap="round"/>${p("M-22 -4H22Q20 6 8 6H-8Q-20 6 -22 -4Z","#f0b94e")}${l("M-10 -21L-6 -16M2 -22L6 -17")}</g>` // bánh mì
+]})();
+PLUS.avant.push((h,p)=>{const u=ecran==="lecon"&&ses?.l?ses.l.u:-1;return p.g[3]<130&&OBJETS[u]?`<g class="k-objet"><g transform="translate(${p.g[2]+4} ${p.g[3]-3})">${OBJETS[u]}</g></g>`:""});
+// fin Ke 4
+// Ke vivant 5 : il vit avec toi
+// Sur l'accueil seulement : il bâille de 21 h à 5 h, et dort si la dernière journée d'apprentissage date de trois jours ou plus. Aucun mot de reproche
+POSES.baille={g:[56,148,34,162,-140],d:[104,150,108,124,-15],dav:1,yeux:"clos",bouche:"baille"};
+POSES.dort={g:[56,148,34,162,-140],d:BAS_D,yeux:"clos",bouche:"dort",plus:'<g class="k-plus" fill="none" stroke="#8f1710" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M139 28H148L139 38H148"/><path d="M150 5H162L150 19H162"/></g>'};
+BOUCHES.baille='<path d="M80 105C92 105 95 112 94 118C93 126 87 129 80 129C73 129 67 126 66 118C65 112 68 105 80 105Z" fill="#8f1710" stroke="#3b1213" stroke-width="3"/><path d="M70 122Q80 113 90 122Q86 127 80 127Q74 127 70 122Z" fill="#ff7d6b"/>';BOUCHES.dort='<path d="M72 114Q80 119 88 114" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round"/>';
+const humeurAccueil=()=>{const h=new Date().getHours();return S.jour&&S.jour<=jour(-3)?"dort":h>=21||h<5?"baille":""};
+// fin Ke 5
+// Ke vivant 6 : il réagit au toucher
+// Touché, il rit. Hors exercice, il dit aussi un petit mot, sauf si un son joue, si le micro écoute ou si les bruitages sont coupés
+POSES.rit={g:[56,148,66,164,150],d:[104,148,94,164,-150],gav:1,dav:1,yeux:"joie",bouche:"rire"};
+{const MOTS_KE=[["dạ","oui, poliment"],["trời ơi","oh là là"],["dễ thương","mignon"],["vui","content"]].filter(m=>aSon(m[0]));let n=0,doigt=null;
+// Au doigt, Safari n'envoie pas de clic pour un dessin : on suit le doigt, sans réagir à un défilement ni à un appui long
+ document.addEventListener("touchstart",e=>{const t=e.touches;doigt=t.length===1?[t[0].clientX,t[0].clientY,Date.now()]:null},{passive:true});
+ document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(doigt&&Math.hypot(t.clientX-doigt[0],t.clientY-doigt[1])<10&&Date.now()-doigt[2]<600)toucher(e);doigt=null},{passive:true});
+ document.addEventListener("click",toucher);
+ function toucher(e){const k=e.target.closest?.(".ke");if(!k||k.closest("button,a,summary,label")||k.dataset.h==="rit"||k.dataset.h==="pense"||reco||prise||!lecteur.paused)return;
+  const exo=/^(lecon|chat|jeu)$/.test(ecran);poserKe(k,"rit",1200);if(exo||!bruits||!MOTS_KE.length)return;
+  const[v,f]=MOTS_KE[n++%MOTS_KE.length],r=k.getBoundingClientRect(),d=document.createElement("div");dire(v);
+  d.className="ke-mot";d.innerHTML=`<span lang="vi">${esc(v)}</span><small>${esc(f)}</small>`;$(".ke-mot")?.remove();app.append(d);const l=d.offsetWidth/2+8;d.style.left=Math.min(innerWidth-l,Math.max(l,r.left+r.width/2))+"px";d.style.top=Math.max(d.offsetHeight+8,r.top+4)+"px";setTimeout(()=>d.remove(),1500)}}
+// fin Ke 6
 accueil();relier();relierChat();
 </script>
 <script src="mots.js"></script>
