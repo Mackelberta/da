@@ -94,7 +94,7 @@ button,.onglets,.barre,.chemin{-webkit-user-select:none;user-select:none}
 .opt.bon{animation:oui .3s}.opt.faux{animation:non .35s}.opt:active:not(:disabled),.mot:active:not(:disabled){transform:scale(.97)}
 .opt.bon .courbe path{stroke:#fff}
 .fiche{animation:surgit .3s}
-.image{font-size:76px;line-height:1.15;margin-bottom:6px}.opt .gros{display:block;font-size:58px;line-height:1.25;text-align:center}
+.image{font-size:76px;line-height:1.15;margin-bottom:6px}
 .suitebonne{display:inline-block;background:var(--ocre);border-radius:10px;padding:1px 10px;font-weight:800;margin-left:8px;animation:oui .4s}
 .pied .ke{align-self:flex-end}.pied>.ke+div{flex:1 1 170px}
 .confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}.confetti i{position:absolute;top:-30px;width:16px;height:16px;animation:tombe linear forwards}
@@ -174,6 +174,7 @@ dialog{border:0;border-radius:14px;padding:24px;max-width:340px;color:var(--encr
 .a-qui .enonce{margin:0}
 .pied{border-top:0;box-shadow:0 -2px 0 var(--trait)}
 .carte{background:var(--clair);border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 var(--trait)}
+.qui{margin:-10px 0 34px}.qui p{margin:4px 0 6px}.coche input[type=radio]{width:28px;height:28px;border-radius:50%}.coche input[type=radio]::before{left:3px;top:3px;width:22px;height:22px;background:#fffaf0}.coche input[type=radio]:checked::before{transform:scale(.5)}.coche span{flex:1}
 .encart{position:relative;margin:-10px 0 34px;padding-right:56px}.encart button{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--doux)}.encart button svg{width:16px;height:16px}
 .regl{gap:18px}.regl .carte>b{display:block;font-size:18px;font-weight:800;margin-bottom:4px}
 .rang{background:var(--clair);border:0;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 0 var(--trait);align-items:center}
@@ -346,14 +347,24 @@ button.mot:not(:disabled){touch-action:none;-webkit-touch-callout:none}
 </head>
 <body>
 <main id="app"></main>
-<script src="contenu.js?v=d1ab84abf0"></script>
-<script src="audio.js?v=6e28a07000"></script>
+<script src="contenu.js?v=b78e14f876"></script>
+<script src="audio.js?v=9658a16cbb"></script>
 <script src="boutique.js?v=43e4f99f90"></script>
+<script src="fonds.js?v=05a41bf400"></script>
+<script src="tuiles.js?v=83385dd8bd"></script>
 <script>
 "use strict";
 // Espaces insécables du français : un guillemet ou un « ? » ne passe jamais seul à la ligne
 const lie=s=>s.replace(/« /g,"«\u00a0").replace(/ ([»?!;:])/g,"\u00a0$1");
-const U=JSON.parse(lie(JSON.stringify(UNITES)));
+// « Qui es-tu ? » : h = un homme avec une copine (sans réponse aussi), f = une femme avec un copain. Par appareil, comme les petits sons
+const CQUI="da-qui",quiLu=()=>{try{return localStorage.getItem(CQUI)}catch{return null}},QUI_ES=quiLu()==="f"?"f":"h",hf=(h,f)=>QUI_ES==="f"?f:h;
+const nomme=s=>s.replaceAll("{P}",PRENOM).replaceAll("{p}",PRENOM.toLowerCase());
+// Une phrase dont le vietnamien change garde son texte d'origine en 5e case : c'est lui qui sert de clé (révisions, listes écrites à la main)
+const adapter=us=>{if(QUI_ES!=="f")return us;const M=(id,t)=>{const m=new Map(ELLE.filter(e=>e[0]===id).map(e=>[e[1],nomme(e[2])])),un=s=>m.get(s)??s;
+  const ligne=s=>{if(!s.includes("|"))return un(s);const a=s.split("|"),b=a.map(un).join("|").split("|");if(b[0]!==a[0]){while(b.length<4)b.push("");b[4]=a[0]}return b.join("|")};
+  const tout=v=>typeof v==="string"?ligne(v):Array.isArray(v)?v.map(tout):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,z])=>[k,k==="id"||k==="tons"?z:tout(z)])):v;return tout(t)};
+ return us.map((u,i)=>({...u,t:M("u"+i,u.t),l:u.l.map(l=>M(l.id,l))}))};
+const U=JSON.parse(lie(JSON.stringify(adapter(UNITES))));
 const TON={
  ngang:{n:"plat",e:"ma",s:"fantôme",d:"Voix plate, assez haute. Aucun signe à l'écrit.",c:[[0,3],[1,3]],v:"ma"},
  sac:{n:"montant",e:"má",s:"maman",d:"La voix monte. Signe : á.",c:[[0,0],[.35,1],[1,6]],v:"má"},
@@ -376,11 +387,11 @@ function syllabe(m){
  return{s:o+s,t:MQ[t?.[0]]||"ngang"}}
 const syls=s=>s.replace(/[?!.,…]/g,"").split(/\s+/).filter(Boolean).map(m=>syllabe(m)||{s:m.toLowerCase(),t:null});
 const lire=s=>syls(s).map(x=>x.s).join(" ");
-const word=s=>{const[a,b,n,alt]=s.split("|");return{vi:a,fr:b,n:n||"",alt:alt?alt.split("/"):[]}};
+const word=s=>{const[a,b,n,alt,c]=s.split("|");return{vi:a,fr:b,n:n||"",alt:alt?alt.split("/"):[],...(c?{c}:{})}},org=x=>x.c||x.vi;
 const phrase=s=>({...word(s),phr:1});
 U.forEach(u=>u.l.forEach(l=>{l.w=(l.w||[]).map(word);l.p=(l.p||[]).map(phrase)}));
 const L=U.flatMap((u,i)=>u.l.map((l,j)=>({...l,u:i})));
-const MOTS=L.flatMap(l=>l.w),PHR=L.flatMap(l=>l.p),TOUT=[...MOTS,...PHR],cle=x=>x.vi==="ba"?"ba|"+x.fr:x.vi;
+const MOTS=L.flatMap(l=>l.w),PHR=L.flatMap(l=>l.p),TOUT=[...MOTS,...PHR],cle=x=>x.vi==="ba"?"ba|"+x.fr:org(x);
 
 // ---------- Progression
 const CLE="da-vietnamien",vide=()=>({fait:{},srs:{},xp:0,serie:0,jour:"",libre:false});
@@ -452,7 +463,7 @@ function chanter(k){ // voyelle « a » de synthèse qui suit la courbe du ton
 const sons=t=>aSon(t)?`<button class="son" data-dire="${esc(t)}">${ic("son")}Écouter</button><button class="son" data-lent="${esc(t)}">${ic("lent")}Lentement</button>`:"";
 const courbe=k=>`<svg class="courbe" viewBox="0 0 110 60" preserveAspectRatio="xMinYMid" aria-hidden="true"><path d="M${TON[k].c.map(([x,y])=>(8+x*94).toFixed()+" "+(33-y*2.9).toFixed()).join("L")}"/></svg>`;
 const melodie=s=>`<span class="mel" aria-label="Prononciation : ${esc(lire(s))}">${syls(s).map(x=>`<span>${x.t?`<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M${TON[x.t].c.map(([a,y])=>(3+a*28).toFixed(1)+" "+(11-y*.95).toFixed(1)).join("L")}"/></svg>`:""}${esc(x.s)}</span>`).join("")}</span>`;
-const DICO=new Map([...MOTS.map(x=>[x.vi.toLowerCase(),x.fr]),...GLOSES.map(g=>lie(g).split("|"))]);
+const DICO=new Map([...MOTS.map(x=>[x.vi.toLowerCase(),x.fr]),...[...GLOSES.filter(g=>hf(1,!g.startsWith("lan|"))),...hf([],GLOSES_ELLE.map(nomme))].map(g=>lie(g).split("|"))]);
 function decoupe(vi,dico=DICO){const m=vi.split(/\s+/),p=s=>s.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N} ]/gu,"").trim();let h="";
  for(let i=0;i<m.length;){let k=Math.min(4,m.length-i);for(;k>0;k--){const s=m.slice(i,i+k);if(dico.has(p(s.join(" ")))&&!s.slice(0,-1).some(w=>/[?!.,…]$/.test(w)))break}
   const s=m.slice(i,i+(k||1)).join(" ");h+=k?`<button class="g" data-g="${esc(p(s))}" data-s="${esc(dico.get(p(s)))}">${esc(s)}</button> `:esc(s)+" ";i+=k||1}return h.trim()}
@@ -550,7 +561,7 @@ function poserKe(k,h,ms){const a=k.dataset.h,t=document.createElement("template"
  t.innerHTML=ke(h,"",k.dataset.tenue?.split(","));const n=t.content.firstChild,q=k.querySelector(".k-queue");n.querySelector(".k-queue").replaceWith(q);k.replaceChildren(...n.childNodes);if(a)k.classList.remove(a);if(h)k.classList.add(h);k.dataset.h=h;if(ms)setTimeout(()=>{if(dit())poserKe(k,a)},ms)}
 // fin socle Ke
 const tete=t=>`<div class="tete">${ke("","petit")}<div class="dit-ke"><p class="consigne">${t}</p></div></div>`;
-const FACES={"Ta copine":["#ffb3a1","#2a1716","long"],Em:["#ffb3a1","#2a1716","long"],"Chị Hai":["#ffc629","#2a1716","carre"],"Au café":["#9fd6a5","#4a2418","carre"],"Sa mère":["#ff9a5c","#2a1716","chignon"],"Cô":["#ff9a5c","#2a1716","chignon"],"Son père":["#9cc7e8","#2a1716","court"],"Chú":["#9cc7e8","#2a1716","court"],Anh:["#9fd6a5","#2a1716","court"],"Son grand-père":["#e3b6dd","#d9d4cf","court"],"Sa grand-mère":["#e3b6dd","#d9d4cf","mamie"]};
+const FACES={"Ta copine":["#ffb3a1","#2a1716","long"],Em:["#ffb3a1","#2a1716","long"],"Chị Hai":["#ffc629","#2a1716","carre"],"Au café":["#9fd6a5","#4a2418","carre"],"Sa mère":["#ff9a5c","#2a1716","chignon"],"Cô":["#ff9a5c","#2a1716","chignon"],"Son père":["#9cc7e8","#2a1716","court"],"Chú":["#9cc7e8","#2a1716","court"],Anh:["#9fd6a5","#2a1716","court"],"Ton copain":["#9fd6a5","#2a1716","court"],"Son grand-père":["#e3b6dd","#d9d4cf","court"],"Sa grand-mère":["#e3b6dd","#d9d4cf","mamie"]};
 function visage(n){const[f,c,t]=FACES[n]||FACES["Chị Hai"];
  const der={long:`<path d="M12 52V26Q12 7 30 7Q48 7 48 26V52Z" fill="${c}"/>`,carre:`<path d="M12 40V25Q12 8 30 8Q48 8 48 25V40Z" fill="${c}"/>`,chignon:`<circle cx="30" cy="8" r="7" fill="${c}"/><circle cx="30" cy="25" r="17" fill="${c}"/>`,mamie:`<circle cx="30" cy="8" r="7" fill="${c}"/><circle cx="30" cy="25" r="17" fill="${c}"/>`,court:`<circle cx="30" cy="24" r="16.5" fill="${c}"/>`}[t];
  return`<svg class="visage" viewBox="0 0 60 60" aria-hidden="true"><clipPath id="rond"><circle cx="30" cy="30" r="30"/></clipPath><g clip-path="url(#rond)"><rect width="60" height="60" fill="${f}"/>${der}<ellipse cx="30" cy="60" rx="20" ry="13" fill="${t==="court"?"#2f5f8f":"#cf2a1e"}"/><rect x="25" y="40" width="10" height="10" fill="#e9b48c"/><circle cx="30" cy="31" r="14" fill="#f5c79f"/><path d="${t==="court"?"M16 28Q17 14 30 14Q43 14 44 28Q38 20 30 20Q22 20 16 28Z":"M16 31Q16 15 30 15Q44 15 44 31Q40 20 28 20Q20 22 16 31Z"}" fill="${c}"/><circle cx="25" cy="32" r="2" fill="#3b1213"/><circle cx="35" cy="32" r="2" fill="#3b1213"/>${t==="mamie"?'<g fill="none" stroke="#79402f" stroke-width="1.5"><circle cx="25" cy="32" r="5"/><circle cx="35" cy="32" r="5"/></g>':""}<path d="M25 38Q30 43 35 38" fill="none" stroke="#a5201a" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="37" r="2.5" fill="#ff8f6b"/><circle cx="40" cy="37" r="2.5" fill="#ff8f6b"/></g></svg>`}
@@ -638,10 +649,10 @@ function annonce(t){$(".annonce")?.remove();clearTimeout(finAnnonce);const d=doc
 function chemin(u,i,suiv,pose){const ls=L.filter(l=>l.u===i),H=164,X=k=>160+VIRAGE[(k+i*2)%4],n=ls.filter(l=>S.fait[l.id]).length,ouvert=S.libre||n||suiv?.u===i;
  // Toute la route est visible ; une tuile verrouillée dit quelle leçon finir avant
  const tr=ls.slice(1).map((l,k)=>{const ok=S.fait[ls[k].id]&&(S.fait[l.id]||l===suiv),neuf=ls[k].id===pose;return`<path class="trace" data-k="${k}"/>${ok?`${neuf?`<mask id="avance" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="3000"><path class="avance" pathLength="1" data-k="${k}"/></mask>`:""}<path class="trace ok" ${neuf?'mask="url(#avance)"':""} data-k="${k}"/>`:""}`}).join("");
- const cotes=[1,3].filter(k=>ls[k]&&ls[k]!==suiv),deco=(cotes.length?cotes:[2]).filter(k=>ls[k]).map((k,j)=>`<svg class="decor" viewBox="0 0 100 100" aria-hidden="true" style="left:${X(k)>160?20:X(k)<160?210:k%2?232:6}px;top:${k*H+4}px" data-y="${k},4"><use href="#dc${j?U.length+i%3:i%U.length}"/></svg>`).join("");
- return`<section class="unite${ouvert?"":" ferme"}" style="--b:${BANDE[i%2]};--o:${PANNEAU[i%4]}"><div class="panneau">${dalle(i,ouvert?"fait":"ferme")}<div><h2>${u.t}</h2><p>${u.d}</p>${ouvert?`<div class="jauge"><i style="width:${n/ls.length*100}%"></i></div>`:""}</div>${ouvert?`<b aria-label="${n} leçons faites sur ${ls.length}">${n}/${ls.length}</b>`:CADENAS.replace("cadenas","verrou")}</div>
+ const deco=border(i,ls,X,H,suiv);
+ return`<section class="unite${ouvert?"":" ferme"}" style="--b:${BANDE[i%2]};--o:${PANNEAU[i%4]};${fvars(i)}">${paysage(i,ouvert?"o":"f")}<div class="panneau">${dalle(i,ouvert?"fait":"ferme")}<div><h2>${u.t}</h2><p>${u.d}</p>${ouvert?`<div class="jauge"><i style="width:${n/ls.length*100}%"></i></div>`:""}</div>${ouvert?`<b aria-label="${n} leçons faites sur ${ls.length}">${n}/${ls.length}</b>`:CADENAS.replace("cadenas","verrou")}</div>
  <div class="chemin" style="height:${ls.length*H}px"><svg aria-hidden="true">${tr}</svg>${deco}${ls.map((l,k)=>{const f=S.fait[l.id],la=l===suiv,o=f||S.libre||la;
-  const z=cours(l.id),mi=z?pct(z):0;return`<button class="dalle${o?"":" close"}${la?" la":""}${f>1?" or":""}${l.id===pose?" posee":""}${la&&pose?" neuve":""}" data-l="${l.id}" data-x="${X(k)}" style="left:${X(k)}px;top:${k*H}px" ${o?"":'aria-disabled="true"'} aria-label="${esc(l.t)}, ${f>1?"réussie sans faute":f?"réussie":o?"à faire":"verrouillée"}"><i>${dalle(i,f?"fait":o?"ouvert":"ferme")}${f?`<svg class="badge" viewBox="0 0 24 24">${f>1?ETOILE:'<circle cx="12" cy="12" r="11" fill="#1d7a45" stroke="#fffaf0" stroke-width="2"/><path d="M7 12.500L10.500 16L17 9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`:o?"":CADENAS}</i><span>${l.t}</span>${mi?`<div class="jauge" aria-label="Commencée : ${mi} %"><i style="width:${mi}%"></i></div>`:""}</button>${la?`<div style="position:absolute;left:${X(k)>160?14:X(k)<160?214:k%2?4:228}px;top:${k*H-8}px" data-y="${k},-8">${ke()}</div>`:""}`}).join("")}</div></section>`}
+  const z=cours(l.id),mi=z?pct(z):0;return`<button class="dalle${o?"":" close"}${la?" la":""}${f>1?" or":""}${l.id===pose?" posee":""}${la&&pose?" neuve":""}" data-l="${l.id}" data-x="${X(k)}" style="left:${X(k)}px;top:${k*H}px" ${o?"":'aria-disabled="true"'} aria-label="${esc(l.t)}, ${f>1?"réussie sans faute":f?"réussie":o?"à faire":"verrouillée"}"><i>${faceTuile(l,i,f?"fait":o?"ouvert":"ferme")}${f?`<svg class="badge" viewBox="0 0 24 24">${f>1?ETOILE:'<circle cx="12" cy="12" r="11" fill="#1d7a45" stroke="#fffaf0" stroke-width="2"/><path d="M7 12.500L10.500 16L17 9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`:o?"":CADENAS}</i><span>${l.t}</span>${mi?`<div class="jauge" aria-label="Commencée : ${mi} %"><i style="width:${mi}%"></i></div>`:""}</button>${la?`<div style="position:absolute;left:${X(k)>160?14:X(k)<160?214:k%2?4:228}px;top:${k*H-8}px" data-y="${k},-8">${ke()}</div>`:""}`}).join("")}</div></section>`}
 // Les points partent du bas réel de chaque tuile (nom sur deux lignes, barre) ; l'écart grandit s'il le faut
 function tracer(){const C=[...document.querySelectorAll(".chemin")].map(c=>{const d=[...c.querySelectorAll(".dalle")];return{c,d,h:d.map(b=>b.offsetHeight)}});
  for(const{c,d,h}of C){const y=[0];h.forEach((v,k)=>y.push(y[k]+Math.max(164,v+54)));c.style.height=y[d.length]+"px";d.forEach((b,k)=>b.style.top=y[k]+"px");
@@ -649,6 +660,12 @@ function tracer(){const C=[...document.querySelectorAll(".chemin")].map(c=>{cons
   c.querySelectorAll("[data-k]").forEach(p=>{const k=+p.dataset.k,a=d[k].dataset.x,b=d[k+1].dataset.x,s=y[k]+h[k]+12,f=y[k+1]-15;p.setAttribute("d",`M${a} ${s}C${a} ${s+22} ${b} ${f-22} ${b} ${f}`)})}}
 document.fonts?.addEventListener?.("loadingdone",tracer);
 const encartFerme=()=>{try{return localStorage.getItem("da-encart")==="0"}catch{return false}};
+// ---------- « Qui es-tu ? » : la question sur l'accueil jusqu'à la réponse, puis dans Réglages. Changer recharge la page : toutes les listes sont faites au démarrage
+function choisirQui(v){const avant=QUI_ES;try{localStorage.setItem(CQUI,v)}catch{}if(quiLu()!==v)return false;if(v===avant)return true;
+ if(garde)save();window.motsQui?.();location.reload();return true}
+const choixQui=()=>["h","f"].map(v=>`<label class="coche"><span>${v==="h"?"Un homme, avec une copine":"Une femme, avec un copain"}</span><input type="radio" name="qui" value="${v}" ${QUI_ES===v&&(quiLu()||ecran==="regl")?"checked":""}></label>`).join("");
+const carteQui=()=>!garde||quiLu()?"":`<section class="carte qui" aria-labelledby="qui-t"><b id="qui-t">Qui es-tu ?</b><p>Les phrases s'adaptent à toi. Ta progression est gardée.</p>${choixQui()}</section>`;
+const brancherQui=fait=>app.querySelectorAll("[name=qui]").forEach(b=>b.onchange=()=>fait(choisirQui(b.value)));
 function accueil(vise,pose){
  if(nouvelle&&!pose&&!avisOccupe())return location.reload();venir();if(ecran==="fin")change();ecran="accueil";ses=null;jourVu=jour();taire();
  const n=dus().length,suiv=L.find(l=>!S.fait[l.id]),p=pointsJour(),c=cours(),but=c&&L.find(l=>l.id===c.id)||suiv,nf=L.filter(l=>S.fait[l.id]).length;
@@ -656,11 +673,12 @@ function accueil(vise,pose){
  <div class="accroche">${ke(p>=BUT?"joie":humeurAccueil())}<div class="cote-ke"><p class="dit-ke">${motKe(n)}</p>${boutonTenues()}</div></div>
  ${garde||distant?"":`<p class="intro"><b>Ce navigateur refuse d'enregistrer ta progression.</b> Copie-la depuis les réglages avant de fermer.</p>`}
  <div class="actions">${but?`<button class="btn" data-l="${but.id}">${c?"Reprendre":S.xp?"Continuer":"Commencer"} : ${but.t}</button>`:""}${n?`<button class="btn${but?" sec":""}" id="rev">Réviser (${n})</button>`:""}</div>
+ ${carteQui()}
  ${seule&&!installee&&!encartFerme()?`<div class="carte encart"><button id="fermer" aria-label="Masquer ce conseil">${ic("croix")}</button><b>Installe Dạ sur ton iPhone</b><p>Dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Laisse « Ouvrir comme app web » activé, puis touche Ajouter.</p></div>`:""}
  ${S.libre?`<div class="libre"><p><b>Toutes les leçons sont ouvertes.</b> Le chemin ne te guide plus dans l'ordre.</p><button class="btn sec" id="ferm">Suivre le chemin</button></div>`:""}
  <p class="total"><b>${nf}</b> leçon${nf>1?"s":""} terminée${nf>1?"s":""} sur ${L.length}</p>${boutonAvis()}
  ${U.map((u,i)=>chemin(u,i,suiv,pose)).join("")}</div>${onglets()}`;
- tracer();
+ tracer();brancherQui(ok=>{if(ok)$(".qui")?.remove()});
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(b.classList.contains("close"))annonce(`Termine d'abord « ${suiv.t} ».`);else if(pret())lancer(L.find(l=>l.id===b.dataset.l))});
  if($("#fermer"))$("#fermer").onclick=()=>{try{localStorage.setItem("da-encart","0")}catch{}$(".encart").remove()};
  if(S.libre)$("#ferm").onclick=()=>{S.libre=false;S.libreT=Date.now();save();accueil()};if(n)$("#rev").onclick=reviser;const la=$(".dalle.la");if(vise===true&&la)la.scrollIntoView({block:"center"});else scrollTo(0,vise==="ici"?posAccueil:0)}
@@ -679,6 +697,7 @@ function reglages(){
  venir();ecran="regl";
  app.innerHTML=`<div class="page">${entete("Réglages")}<div class="regl">${boutonAvis()}
  <section class="carte liste"><label class="coche"><span>Ouvrir toutes les leçons<small>Sans suivre le chemin</small></span><input type="checkbox" id="lib" ${S.libre?"checked":""}></label><label class="coche"><span>Petits sons<small>Quand tu réponds</small></span><input type="checkbox" id="bru" ${bruits?"checked":""}></label></section>
+ ${garde?`<section><h2>Qui es-tu ?</h2><p>Les phrases s'adaptent à toi. Ta progression est gardée.</p><div class="carte liste">${choixQui()}</div></section>`:""}
  <section class="sauve"><h2>Ta progression</h2><p>${distant&&etatSync==="ok"?"Elle te suit d'un appareil à l'autre, dans ton compte.":!garde?"Elle ne peut pas être enregistrée ici. Copie-la avant de fermer.":"Elle est seulement sur cet appareil. Garde une copie dans tes notes."}</p><button class="btn" id="cop">Copier ma sauvegarde</button><p id="msg" role="status"></p>
  <details class="pli" id="rest"><summary>Restaurer une sauvegarde${CHEVRON}</summary><textarea id="sv" class="saisie" rows="3" aria-label="Sauvegarde" placeholder="Colle ici le texte copié"></textarea><button class="btn sec" id="imp">Restaurer</button></details></section>
  <section><h2>Bien prononcer</h2><div class="carte liste">
@@ -689,20 +708,29 @@ function reglages(){
   $("#maj").onclick=async()=>{if(nouvelle)return location.reload();if(!sw)return dit("La mise à jour n'est pas possible dans ce navigateur.");dit("Je cherche…");
    try{await sw.update();if(sw.installing||sw.waiting){voulue=true;dit("Nouvelle version trouvée. Dạ redémarre dans un instant.");sw.installing?.addEventListener("statechange",e=>{if(e.target.state==="redundant"){voulue=false;dit("Le téléchargement n'a pas abouti. Réessaie.")}})}else dit("Tu as déjà la dernière version.")}
    catch{dit("Impossible de vérifier. Regarde ta connexion à internet.")}}}
- $("#bru").onchange=e=>{bruits=e.target.checked;try{localStorage.setItem("da-bruits",bruits?"1":"0")}catch{}if(bruits)bruit("oui")};$("#lib").onchange=e=>{S.libre=e.target.checked;S.libreT=Date.now();save()};
+ brancherQui(()=>{});$("#bru").onchange=e=>{bruits=e.target.checked;try{localStorage.setItem("da-bruits",bruits?"1":"0")}catch{}if(bruits)bruit("oui")};$("#lib").onchange=e=>{S.libre=e.target.checked;S.libreT=Date.now();save()};
  const avis=t=>{$("#msg").textContent=t;$("#msg").scrollIntoView({block:"nearest"})};
  $("#cop").onclick=async()=>{const t=JSON.stringify(motsSauve(S));try{await navigator.clipboard.writeText(t);avis("Sauvegarde copiée.")}catch{const s=$("#sv");$("#rest").open=true;s.value=t;s.focus({preventScroll:true});s.select();avis("La copie n'a pas marché. Copie le texte sélectionné ci-dessous.")}};
  $("#imp").onclick=()=>{try{const o=JSON.parse($("#sv").value);if(!Number.isFinite(o.xp)||!o.fait||!o.srs)throw 0;S=fusion(S,propre(o));save();motsRestaure(o);avis("Progression restaurée.")}catch{avis("Ce texte n'est pas une sauvegarde de Dạ. Colle le texte copié en entier.")}};scrollTo(0,0)}
 
 // ---------- Fabrication des exercices
-const son=x=>syls(x.vi).map(z=>z.s+z.t).join(" "),DOUBLES=[["không","hông"],["thêm","còn"],["yêu","thương"],["Anh yêu em","Anh thương em"],["ở","sống"],["Tết","năm mới"],["không","thôi"],["gia đình","cả nhà"],["Dạ, con cảm ơn","Con cảm ơn cô chú"],["Món này là món gì?","Cái này là cái gì?"]];
+const son=x=>syls(x.vi).map(z=>z.s+z.t).join(" "),DOUBLES=[["không","hông"],["thêm","còn"],["yêu","thương"],["Anh yêu em","Anh thương em"],["ở","sống"],["Tết","năm mới"],["không","thôi"],["gia đình","cả nhà"],["Dạ, con cảm ơn","Con cảm ơn cô chú"],["Món này là món gì?","Cái này là cái gì?"],["Con là sinh viên","Con còn đi học"],["Dạ, con xin phép về","Dạ, con chào cô chú, con về"]];
 // Leurres : d'abord la même leçon, puis les leçons faites, puis le reste
 const LECON=new Map(L.flatMap(l=>[...l.w,...l.p].map(x=>[x,l])));
 const rang=(x,y)=>LECON.get(y)===LECON.get(x)?0:S.fait[LECON.get(y)?.id]?1:2;
 const voisins=(x,l)=>{const v=[[],[],[]];l.forEach(y=>v[rang(x,y)].push(y));return v.flatMap(mel)};
 const motsVoisins=(x,f=w=>w)=>{const v=[[],[],[]];PHR.forEach(y=>v[rang(x,y)].push(...f(y.vi.replace(/[?!.,]/g,"")).split(" ")));return[...new Set(v.flatMap(mel))]};
-function leurres(x,champ,n=3,ok=()=>true){const vus=new Set([net(x[champ])]);return voisins(x,x.phr?PHR:MOTS).filter(y=>y.vi!==x.vi&&y.fr!==x.fr&&ok(y)&&son(y)!==son(x)&&!DOUBLES.some(g=>g.includes(x.vi)&&g.includes(y.vi))&&!vus.has(net(y[champ]))&&vus.add(net(y[champ]))).slice(0,n)}
-const qcm=(x,sens)=>{const c=/^(vf|entendu)$/.test(sens)?"fr":"vi";return{k:"qcm",x,sens,bon:x[c],o:mel([x,...leurres(x,c,3,/^(ecoute|entendu)$/.test(sens)?y=>loin(x,y):void 0)]).map(y=>y[c])}};
+// Phrases : d'abord celles déjà vues, puis de longueur proche, dites à la même personne, question contre question, même leçon ou mot en commun. Un peu de hasard pour varier.
+const vue=(x,y)=>!!(S.srs[cle(y)]||S.fait[LECON.get(y)?.id]||LECON.get(y)===LECON.get(x)&&PHR.indexOf(y)<PHR.indexOf(x));
+const diteA=x=>{const p=/ \(([^)]*)\)$/.exec(x.fr)?.[1]||"",q=p.replace(/,? ?avec dạ$/,"");return{q,da:p!==q,g:/^(à|en) .*(aîné|parents|mère|père|famille)/.test(q)?"aînés":/un peu plus âgée?$/.test(q)?"grands":q}};
+const motsClefs=x=>net(x.vi).split(" ").filter(w=>w!=="dạ"&&!GENS.includes(w));
+const phrasesProches=(x,champ)=>{const a=diteA(x),k=motsClefs(x),n=x[champ].length,quoi=s=>s.includes("?");return PHR.map(y=>{const b=diteA(y),m=y[champ].length,r=Math.max(m,n)/Math.min(m,n);
+ return[y,(vue(x,y)?0:20)+(r>=2?6:r>1.6?2:r>1.3?.7:0)+(a.g!==b.g?2.5:a.q!==b.q?.6:0)+(a.da!==b.da?1:0)+(quoi(x.fr)!==quoi(y.fr)?1.5:0)+(LECON.get(x)===LECON.get(y)?0:1.5)+(motsClefs(y).some(w=>k.includes(w))?0:1)+Math.random()*2]}).sort((u,v)=>u[1]-v[1]).map(u=>u[0])};
+function leurres(x,champ,n=3,ok=()=>true){const vus=new Set([net(x[champ])]);return(x.phr?phrasesProches(x,champ):voisins(x,MOTS)).filter(y=>y.vi!==x.vi&&y.fr!==x.fr&&ok(y)&&son(y)!==son(x)&&!DOUBLES.some(g=>g.includes(org(x))&&g.includes(org(y)))&&!vus.has(net(y[champ]))&&vus.add(net(y[champ]))).slice(0,n)}
+// Mauvaises réponses écrites à la main, du vietnamien au français (relues par le chef du vietnamien). Sans parenthèse ici : celle de la bonne réponse est ajoutée.
+const ECRITES={"Chào chị":["Bonjour (à un homme un peu plus âgé)","Merci (à une femme un peu plus âgée)","Pardon (à une femme un peu plus âgée)"],"Chào anh":["Bonjour (à une femme un peu plus âgée)","Merci (à un homme un peu plus âgé)","Pardon (à un homme un peu plus âgé)"],"Chào em":["Bonjour (à une femme un peu plus âgée)","Merci (à quelqu'un de plus jeune)","Pardon (à quelqu'un de plus jeune)"],"Dạ, con cảm ơn":["Pardon","Bonjour","De rien"],"Con xin lỗi":["Merci","Bonjour","De rien"],"Em tên gì?":["Quel âge as-tu cette année ?","Où est-ce que tu habites ?","Comment tu vas à l'école ?"],"Anh thương em":["Je pense à toi (souvent)","Tu me manques (beaucoup)","Je t'attends (patiemment)"],"Anh nhớ em":["Tu m'attends","Tu m'oublies","Je t'écoute"],"Anh yêu em":["Je t'écris (ce soir)","Tu me manques (déjà)","Je t'attends (dehors)"],"Em đang làm gì?":["Qu'est-ce que tu veux ?","Où est-ce que tu vas ?","Qu'est-ce que tu as dit ?"],"Đây là ba của em":["Voici ma maman","Voici mon frère","Voici mon cousin"],"Dạ, bà khỏe không?":["Vous avez mangé, grand-mère ?","Vous avez froid, grand-mère ?","Vous sortez, grand-mère ?"],"Đây là ai?":["Où est-ce ?","C'est quand ?","C'est combien ?"],"Dạ, con chào cô chú":["Merci","Pardon","Bon appétit"],"Dạ, con có chút quà biếu cô chú":["J'ai une petite question pour vous","J'ai une bonne nouvelle pour vous","J'ai préparé un repas pour vous"],"Hẹn gặp lại":["Bon voyage","Bonne nuit","Bienvenue"],"Dạ, cô chú khỏe không?":["Vous avez mangé ?","Vous avez froid ?","Vous sortez ce soir ?"],"Dạ, con mời cô chú ăn cơm":["Bonne nuit","Bonne année","Bon voyage"],"Món này là món gì?":["Il est épicé, ce plat ?","Il est à qui, ce plat ?","C'est combien, ce plat ?"],"Con làm nghề gì?":["Tu fais quoi comme sport ?","Tu viens de quel pays ?","Tu as quel âge cette année ?"],"Mười một":["Douze","Vingt","Quinze"],"Hai mươi mốt":["Vingt-cinq","Trente et un","Vingt-deux"],"Cho em một tô phở":["Un bol de riz, s'il vous plaît","Un verre d'eau, s'il vous plaît","Deux bols de phở, s'il vous plaît"],"Tính tiền nha":["La carte, s'il vous plaît","Un café, s'il vous plaît","De l'eau, s'il vous plaît"],"Chúc mừng năm mới!":["Bon anniversaire !","Bon voyage !","Bonne nuit !"],"Cho con xin cái muỗng":["Je pourrais avoir une serviette ?","Je pourrais avoir un verre d'eau ?","Je pourrais avoir un peu de riz ?"],"Trời mưa rồi":["Il neige, ça y est","Il fait nuit, ça y est","Il est parti, ça y est"]};
+const ecrites=x=>{const m=ECRITES[x.c||x.vi],p=/ \([^()]*\)$/.exec(x.fr)?.[0]||"";return m?.map(z=>z.includes("(")?z:z+p)};
+const qcm=(x,sens)=>{const c=/^(vf|entendu)$/.test(sens)?"fr":"vi";return{k:"qcm",x,sens,bon:x[c],o:sens==="vf"&&ecrites(x)?mel([x[c],...ecrites(x)]):mel([x,...leurres(x,c,3,/^(ecoute|entendu)$/.test(sens)?y=>loin(x,y):void 0)]).map(y=>y[c])}};
 // Mots interchangeables : jamais proposés comme leurres l'un de l'autre
 const PROCHES=[["không","hông"],["quá","lắm","rất"],["yêu","thương"],["ăn","cơm"],["rồi","chưa"],["không","hông","chưa"],["cô","chú","bác","ông","bà","ba","má"],["anh","chị","em","con","mình","bạn"],["này","cái"],["cảm","cám"],["để","cho","biếu","xin"],["sao","gì"],["xin","chào"],["xin","cảm"],["xin","mời"],["xin","chúc"]];
 const PIEGES={
@@ -727,7 +755,7 @@ const PIEGES={
  "Dạ, bà khỏe không?":["có"],
  "Đây là ba của em":["nhà","này"],
  "Đây là má của em":["nhà","này"],
- "Con là bạn trai của Lan":["cô","chú"],
+ "Con là bạn trai của Lan":["cô","chú"],[nomme("Con là bạn gái của anh {P}")]:["bác","ông"],"Em đẹp quá!":["vậy","đi","trời"],
  "Dạ, con có chút quà biếu cô chú":["một","món","này"],
  "Dạ, con xin phép về":["cô","chú"],
  "Dạ, con chào cô chú, con về":["xin"],
@@ -762,18 +790,20 @@ const PIEGES={
  "Em khỏe hông?":["vậy"],
  "Cho con xin cái muỗng":["xài","một","thêm","đi","ba","má"],
  "Hôm nay trời nóng quá":["rồi"]},GENS=["anh","chị","em","con","cô","chú","bác","ông","bà"];
-const permis=(w,x)=>{w=net(w);const m=net(x.vi).split(" ");return!["dạ","nha","cũng","ơi","rất","đang"].includes(w)&&!m.includes(w)&&!PIEGES[x.vi]?.includes(w)&&!(GENS.includes(w)&&!GENS.some(z=>m.includes(z)))&&!PROCHES.some(g=>g.includes(w)&&g.some(z=>m.includes(z)))};
+const permis=(w,x)=>{w=net(w);const m=net(x.vi).split(" ");return!["dạ","nha","cũng","ơi","rất","đang"].includes(w)&&!m.includes(w)&&!PIEGES[org(x)]?.includes(w)&&!PIEGES[x.vi]?.includes(w)&&!(GENS.includes(w)&&!GENS.some(z=>m.includes(z)))&&!PROCHES.some(g=>g.includes(w)&&g.some(z=>m.includes(z)))};
 // Sans sujet dans la phrase (« Chào chị »), un pronom en plus ferait une autre phrase juste (« Em chào chị »)
-const ordre=x=>{const sujet=GENS.includes(net(x.vi).replace(/^dạ /,"").split(" ")[0]),m=x.vi.replace(/[?!.,]/g,"").split(" "),autres=motsVoisins(x).filter(w=>permis(w,x)&&(sujet||!GENS.includes(net(w)))).slice(0,3);return{k:"ordre",x,m:mel([...m,...autres]).map(w=>/^(An|Lan|Bỉ|Việt|Nam|Pháp|Tết)$/.test(w)?w:w.toLowerCase())}};
-const trou=x=>{const m=x.vi.split(" "),c=mel(m.map((_,i)=>i).filter(i=>/^\p{L}+[?!.,]*$/u.test(m[i])&&m[i]!=="An"&&m[i]!=="Lan"))[0],bon=m[c].replace(/[?!.,]/g,"").toLowerCase();
- const pool=motsVoisins(x,s=>s.toLowerCase()).filter(w=>DICO.has(w)&&permis(w,x)&&!["an","lan"].includes(w));
+const ordre=x=>{const sujet=GENS.includes(net(x.vi).replace(/^dạ /,"").split(" ")[0]),m=x.vi.replace(/[?!.,]/g,"").split(" "),autres=motsVoisins(x).filter(w=>permis(w,x)&&(sujet||!GENS.includes(net(w)))).slice(0,3);return{k:"ordre",x,m:mel([...m,...autres]).map(w=>(/^(An|Lan|Bỉ|Việt|Nam|Pháp|Tết)$/.test(w)||w===PRENOM)?w:w.toLowerCase())}};
+const trou=x=>{const m=x.vi.split(" "),c=mel(m.map((_,i)=>i).filter(i=>/^\p{L}+[?!.,]*$/u.test(m[i])&&!["An","Lan",PRENOM].includes(m[i])))[0],bon=m[c].replace(/[?!.,]/g,"").toLowerCase();
+ const pool=motsVoisins(x,s=>s.toLowerCase()).filter(w=>DICO.has(w)&&permis(w,x)&&!["an","lan",PRENOM.toLowerCase()].includes(w));
  return{k:"trou",x,t:m.map((w,i)=>i===c?"____"+w.replace(/[^?!.,]/g,""):w).join(" "),bon,o:mel([bon,...pool.slice(0,3)])}};
-const ADMIS={"Chào chị":["Em chào chị"],"Chào anh":["Em chào anh"],"Chào em":["Anh chào em"],"Cảm ơn em":["Anh cảm ơn em"],"Dạ, để con phụ cô":["Dạ, cô để con phụ"],"nước Bỉ":["Bỉ"],"không":["hông"],"hông":["không"]};
+const ADMIS={"Chào chị":["Em chào chị"],"Chào anh":["Em chào anh"],"Chào em":hf(["Anh chào em"],["Chị chào em"]),"Cảm ơn em":hf(["Anh cảm ơn em"],["Chị cảm ơn em"]),"Dạ, để con phụ cô":["Dạ, cô để con phụ"],"nước Bỉ":["Bỉ"],"không":["hông"],"hông":["không"]};
 const ecrire=x=>({k:"ecrire",x});
 const DESSINS=MOTS.filter(x=>IMAGES[x.vi]&&!(x.vi==="ba"&&x.fr!=="papa"));
-// Dessins trop proches pour être proposés ensemble
-const FLOUS=[["bánh","sinh nhật","bánh mì"],["chén","cơm","canh","phở"],["ly","nước"],["học","trường","sinh viên"],["mệt","nóng","ngủ"],["cười","ngon"],["Tết","lì xì","quà","tiền","sinh nhật"],["nhà","gia đình"],["nấu","canh"],["nước","mưa"]];
-const image=(x,cache=0)=>({k:"image",x,...(cache?{cache}:{}),bon:IMAGES[x.vi],o:mel([x,...voisins(x,DESSINS.filter(y=>son(y)!==son(x)&&(!cache||loin(x,y))&&IMAGES[y.vi]!==IMAGES[x.vi]&&![...PROCHES,...FLOUS].some(g=>g.includes(x.vi)&&g.includes(y.vi)))).slice(0,3)]).map(y=>IMAGES[y.vi])});
+// Une situation en français, quatre mots vietnamiens. Même forme que « Que dis-tu ? », avec le mot en plus : l'ancienne appli sait aussi l'afficher
+const situation=x=>{const[q,non,qf]=SITUATIONS[x.vi],P=MOTS.filter(y=>y.vi!==x.vi&&son(y)!==son(x)&&(non?!non.includes(y.vi)&&!TROP_PETITS.includes(y.vi)&&![...PROCHES,...DOUBLES].some(g=>g.includes(x.vi)&&g.includes(y.vi)):NOMBRES.includes(y.vi)&&y.fr!=="papa")),vus=new Set;
+ return{k:"situ",x,q:lie(typeof QUI_ES==="string"&&QUI_ES==="f"&&qf||q),bon:x.vi,o:mel([x,...voisins(x,P).filter(y=>!vus.has(y.vi)&&vus.add(y.vi)).slice(0,3)]).map(y=>y.vi),y:""}};
+// Leçon commencée avant la v13 : ses questions d'image deviennent une situation, ou le sens à l'oreille
+const sansImage=e=>e.k!=="image"?e:{...(e.cache?qcm(e.x,"entendu"):SITUATIONS[e.x.vi]?situation(e.x):qcm(e.x,"vf")),...(e.bis?{bis:1}:{})};
 // ---------- À l'oreille : entendre sans texte, choisir le sens
 // Jamais ensemble à l'oreille : sons trop proches pour un débutant, puis sens qui se confondent (mots, puis phrases)
 const OREILLE=[["ông","hông"],["anh","ăn"],["là","làm"],["nón","nóng"],["sao","sai"],["tới","mấy"],["chú","chúc"],["ở","dở"],["để","dễ"],["cô","vô","tô"],["đang","ăn"],
@@ -787,34 +817,34 @@ const CHAO=["Bonjour (à quelqu'un de plus jeune)","Bonjour (à une femme un peu
 const ALAMAIN={"Chào em":CHAO,"Chào chị":CHAO,"Chào anh":CHAO,"Cho con hai cái":["Donnez-m'en trois","Donnez-m'en cinq"],"Mười một":["Douze","Vingt"],"Hai mươi mốt":["Vingt-cinq","Trente et un"],"Năm mươi ngàn":["Cinq mille","Quinze mille"],"Dạ, con cảm ơn":["Pardon","Bonjour"],"Cảm ơn em":["Pardon","Bonjour"],"Con cảm ơn cô chú":["Pardon","Bonjour"],"Dạ, con chào cô chú":["Merci","Pardon"],"Dễ thương nghĩa là gì?":[],"Con chúc cô chú năm mới nhiều sức khỏe":[]};
 // Petits mots sans traduction nette : on choisit le mot écrit
 const PETITS=["nha","nè","ơi","vậy","hông","là","đang","lại","quá","lắm","rồi","chưa"];
-const sansTon=x=>syls(x.vi).map(z=>z.s).join(" "),loin=(x,y)=>sansTon(x)!==sansTon(y)&&![...OREILLE,...PROCHES,...DOUBLES].some(g=>g.includes(x.vi)&&g.includes(y.vi));
+const sansTon=x=>syls(x.vi).map(z=>z.s).join(" "),loin=(x,y)=>sansTon(x)!==sansTon(y)&&![...OREILLE,...PROCHES,...DOUBLES].some(g=>g.includes(org(x))&&g.includes(org(y)));
 // « (à un aîné) » se devinerait dès qu'on entend dạ ou con
 const court=s=>s.replace(/ \([^)]*\)$/,"");
 function entendre(x){
  if(!aSon(x.vi))return x.phr?ordre(x):qcm(x,"vf");
- if(!x.phr)return DESSINS.includes(x)?image(x,1):qcm(x,PETITS.includes(x.vi)?"ecoute":"entendu");
- const m=ALAMAIN[x.vi],bon=m===CHAO?x.fr:court(x.fr),n=bon.length,cles=y=>net(y.vi).split(" ").filter(w=>w!=="dạ"&&!GENS.includes(w)),k=cles(x);let o=m?.filter(z=>z!==bon);
+ if(!x.phr)return qcm(x,PETITS.includes(x.vi)?"ecoute":"entendu");
+ const m=ALAMAIN[org(x)],bon=m===CHAO?x.fr:court(x.fr),n=bon.length,cles=y=>net(y.vi).split(" ").filter(w=>w!=="dạ"&&!GENS.includes(w)),k=cles(x);let o=m?.filter(z=>z!==bon);
  if(!m){const l=voisins(x,PHR).filter(y=>y!==x&&loin(x,y)&&court(y.fr)!==bon&&Math.abs(court(y.fr).length-n)<=Math.max(6,n*.3)),a=l.find(y=>cles(y).some(w=>k.includes(w)))||l[0];o=[...new Set([a,...l].filter(Boolean).map(y=>court(y.fr)))].slice(0,2)}
  return o.length<2?ordre(x):{k:"qcm",x,sens:"entendu",bon,o:mel([bon,...o])}}
 // « Je ne peux pas écouter » : la même question, avec le texte
-const enTexte=()=>{const e=ses.file[0];taire();if(e.k==="image")e.cache=0;else if(e.sens==="entendu")e.sens="vf";else Object.assign(e,qcm(e.x,"vf"));montrer()};
+const enTexte=()=>{const e=ses.file[0];taire();if(e.sens==="entendu")e.sens="vf";else Object.assign(e,qcm(e.x,"vf"));montrer()};
 const aEcouter=x=>`<div class="ecoute">${sons(x.vi)}</div><button class="sourd" onclick="enTexte()">Je ne peux pas écouter</button>`;
-const auHasard=x=>x.phr?([ordre,trou,y=>qcm(y,"vf"),entendre][Math.random()*4|0](x)):[()=>qcm(x,"vf"),()=>qcm(x,"fv"),()=>DESSINS.includes(x)?image(x):ecrire(x),()=>entendre(x)][Math.random()*4|0]();
+const auHasard=x=>x.phr?([ordre,trou,y=>qcm(y,"vf"),entendre][Math.random()*4|0](x)):[()=>qcm(x,"vf"),()=>qcm(x,"fv"),()=>DESSINS.includes(x)?situation(x):ecrire(x),()=>entendre(x)][Math.random()*4|0]();
 const situ=([q,o,y])=>({k:"situ",q,bon:o[0],o:mel(o),y});
 function fabriquer(l){
  if(l.dia)return[{k:"dia",f:l.dia,i:0}];
  if(l.tons)return[...l.tons.map(t=>({k:"tcarte",t})),...mel([...l.tons,...l.tons]).map(t=>({k:"toreille",t,o:l.tons})),...mel(l.tons).map(t=>({k:"tsigne",t,o:l.tons}))];
-const q=(x,i)=>DESSINS.includes(x)&&i%2===0?image(x):qcm(x,i%2?"fv":"vf"),carte=x=>({k:"carte",x}),A=l.w.slice(0,3),B=l.w.slice(3),mots=g=>mel(g).map((x,i)=>i===g.length-1?entendre(x):q(x,i)),P=l.p,R=mel(P),E=P.length>1;if(E&&R.at(-1)===P[2])R.reverse(); // la phrase écoutée ensuite ne vient pas d'être vue
+const q=(x,i)=>DESSINS.includes(x)&&i%2===0?situation(x):qcm(x,i%2?"fv":"vf"),carte=x=>({k:"carte",x}),A=l.w.slice(0,3),B=l.w.slice(3),mots=g=>mel(g).map((x,i)=>i===g.length-1?entendre(x):q(x,i)),P=l.p,R=mel(P),E=P.length>1;if(E&&R.at(-1)===P[2])R.reverse(); // la phrase écoutée ensuite ne vient pas d'être vue
  return[...A.map(carte),...mots(A),...B.map(carte),...mots(B),{k:"paires",w:l.w},...(l.q||[]).map(situ),...P.flatMap((x,i)=>[carte(x),...(i%2?[ordre(x)]:i>2?[qcm(x,"vf")]:[]),...(i===1?[entendre(P[0])]:[])]),...R.map((x,i)=>i%2?trou(x):ordre(x)),...(P[2]?[entendre(P[2])]:[]),ecrire(mel(l.w)[0]),...(E?[]:P.map(entendre)),...mel(l.p).slice(0,2).map(x=>({k:"voix",x}))]}
 // Leçons commencées, une par id. L'ancien format n'en gardait qu'une : {id,file,fait,err}
 const CLC="da-cours",enTrain=()=>{try{const o=JSON.parse(lie(localStorage.getItem(CLC)||"null"))||{};return o.id&&o.file?{[o.id]:o}:o}catch{return{}}};
-const cours=id=>{const o=enTrain();return Object.keys(o).filter(k=>(!id||k===id)&&o[k]?.file?.length&&L.some(l=>l.id===k)).map(k=>({...o[k],id:k})).sort((a,b)=>(b.t||0)-(a.t||0))[0]||null};
+const cours=id=>{const o=enTrain();return Object.keys(o).filter(k=>(!id||k===id)&&o[k]?.file?.length&&(o[k].q||"h")===QUI_ES&&L.some(l=>l.id===k)).map(k=>({...o[k],id:k})).sort((a,b)=>(b.t||0)-(a.t||0))[0]||null};
 // Un dialogue compte pour toutes ses répliques à venir
 const reste=f=>f.reduce((n,e)=>n+(e.k==="dia"&&!e.bis?Math.ceil((e.f.length-e.i)/2):1),0),pct=c=>Math.round(c.fait/(c.fait+reste(c.file))*100);
-function garder(file=ses.file,fait=ses.fait){if(!ses?.l||!fait||!file.length)return;try{localStorage.setItem(CLC,JSON.stringify({...enTrain(),[ses.l.id]:{file,fait,err:ses.err,manq:ses.manq,t:Date.now()}}))}catch{}}
+function garder(file=ses.file,fait=ses.fait){if(!ses?.l||!fait||!file.length)return;try{localStorage.setItem(CLC,JSON.stringify({...enTrain(),[ses.l.id]:{file,fait,err:ses.err,manq:ses.manq,t:Date.now(),...hf({},{q:"f"})}}))}catch{}}
 const oublier=id=>{try{const o=enTrain();delete o[id];localStorage.setItem(CLC,JSON.stringify(o))}catch{}};
 function lancer(l){retenir();const c=cours(l.id),vrai=x=>TOUT.find(y=>cle(y)===cle(x)&&y.fr===x.fr)||x;
- if(c)ses={l,file:c.file.map(e=>({...e,...(e.x?{x:vrai(e.x)}:{}),...(e.w?{w:e.w.map(vrai)}:{}),...(e.k==="dia"&&l.dia?.length===e.f.length?{f:l.dia}:{})})),fait:c.fait,err:c.err,manq:c.manq};
+ if(c)ses={l,file:c.file.map(e=>sansImage({...e,...(e.x?{x:vrai(e.x)}:{}),...(e.w?{w:e.w.map(vrai)}:{}),...(e.k==="dia"&&l.dia?.length===e.f.length?{f:l.dia}:{})})),fait:c.fait,err:c.err,manq:c.manq};
  else ses={l,file:fabriquer(l),fait:0,err:0};montrer()}
 // Les mots ratés d'abord (le moins récemment vu en tête, pour qu'aucun ne reste bloqué), puis les plus en retard
 const aRevoir=()=>mel(dus()).map(x=>[x,S.srs[cle(x)]]).sort(([,a],[,b])=>a.b&&b.b?(a.d<b.d?-1:a.d>b.d?1:0):!a.b&&!b.b?(a.t||0)-(b.t||0):a.b?1:-1).map(z=>z[0]);
@@ -863,7 +893,7 @@ const glisser=(lg,bq,fini)=>{lg.onpointerdown=bq.onpointerdown=ev=>{
  finGeste=()=>stop(null);quand("pointermove",bouge);quand("pointerup",e=>{if(bouge(e))stop(vol?vol.k:null)});quand("pointercancel",e=>{if(e.pointerId===ev.pointerId)stop(null)});quand("pointerdown",()=>stop(null),true)}};
 function cadre(html,btn="Vérifier",actif=false){
  const tot=ses.fait+reste(ses.file);
- app.innerHTML=`<div class="lecon"><div class="barre"><button id="quit" aria-label="Quitter la leçon">${ic("croix")}</button><div class="jauge" role="progressbar" aria-label="Avancement" aria-valuenow="${ses.fait}" aria-valuemax="${tot}"><i style="width:${ses.fait/tot*100}%"></i></div></div><div class="scene">${html}</div><div class="pied" id="pied"><div id="retour" role="status"></div><button class="btn" id="ok" ${actif?"":"disabled"}>${btn}</button></div></div>`;
+ app.innerHTML=`<div class="lecon"${fondStyle()}>${fondImage()}<div class="barre"><button id="quit" aria-label="Quitter la leçon">${ic("croix")}</button><div class="jauge" role="progressbar" aria-label="Avancement" aria-valuenow="${ses.fait}" aria-valuemax="${tot}"><i style="width:${ses.fait/tot*100}%"></i></div></div><div class="scene">${html}</div><div class="pied" id="pied"><div id="retour" role="status"></div><button class="btn" id="ok" ${actif?"":"disabled"}>${btn}</button></div></div>`;
  $("#quit").onclick=()=>{if(!ses.fait)return sortir();const d=document.createElement("dialog");d.innerHTML=`<b>${ses.l?"Quitter la leçon ?":ses.parle?"Arrêter de répéter ?":ses.phr?"Arrêter l'entraînement ?":"Quitter la révision ?"}</b><br>${ses.l?"Tu la reprendras ici.":ses.parle?"Tu pourras recommencer quand tu veux"+(ses.avant?".":", avec d'autres phrases."):resteGarde()}<div><button class="btn" id="rester">Continuer</button><button class="btn sec" id="partir">Quitter</button>${ses.l?`<button class="btn sec" id="debut">Recommencer au début</button>`:""}</div>`;app.append(d);d.onclose=()=>d.remove();d.showModal();d.querySelector("#rester").onclick=()=>d.close();d.querySelector("#partir").onclick=sortir;if(ses.l)d.querySelector("#debut").onclick=()=>{const l=ses.l;oublier(l.id);lancer(l)}};
  $("#ok").onclick=appuyer;change();scrollTo(0,0)}
 function suite(){ses.fait++;ses.file.shift();if(ses.file.length){garder();montrer()}else fin()}
@@ -885,13 +915,13 @@ function reagir(ok){change();$(".lecon").classList.add("serre");ses.combo=ok?(se
  queueMicrotask(()=>{if(!p.isConnected)return;const k=$(".a-qui .ke"),r=k?.getBoundingClientRect();if(k&&r.top>=0&&r.bottom<p.getBoundingClientRect().top+12)k.outerHTML=ke(h);else {p.insertAdjacentHTML("afterbegin",ke(h,"petit"));montrerChoix()}})}
 // « Tu as choisi : uống = boire »
 // « ba » : papa ou trois, selon la leçon de la question
-const choisi=(e,sel)=>{const x=e.x,l=x.phr?PHR:MOTS,ici=z=>(e.k==="image"?IMAGES[z.vi]:/^(vf|entendu)$/.test(e.sens)?z.fr:z.vi)===sel||/^(vf|entendu)$/.test(e.sens)&&x.phr&&court(z.fr)===sel,y=e.k==="trou"?DICO.has(sel)&&{vi:sel,fr:DICO.get(sel)}:l.find(z=>ici(z)&&rang(x,z)===0)||l.find(ici);const fr=y&&(y.vi+y.fr).length>40?y.fr.replace(/ \([^)]*\)$/,""):y?.fr;return y?`Tu as choisi : ${y.vi} = ${fr}`:x.phr&&e.k==="qcm"?`Tu as choisi : ${sel}`:""};
+const choisi=(e,sel)=>{const x=e.x,l=x.phr?PHR:MOTS,ici=z=>(/^(vf|entendu)$/.test(e.sens)?z.fr:z.vi)===sel||/^(vf|entendu)$/.test(e.sens)&&x.phr&&court(z.fr)===sel,y=e.k==="trou"?DICO.has(sel)&&{vi:sel,fr:DICO.get(sel)}:l.find(z=>ici(z)&&rang(x,z)===0)||l.find(ici);const fr=y&&(y.vi+y.fr).length>40?y.fr.replace(/ \([^)]*\)$/,""):y?.fr;return y?`Tu as choisi : ${y.vi} = ${fr}`:x.phr&&e.k==="qcm"?`Tu as choisi : ${sel}`:""};
 function verdict(ok,bon,note,x,sel){
  const e=ses.file[0];ses.rep=(ses.rep||0)+1;if(x)noter(x,ok&&!e.bis);
  if(!ok){ses.err++;ses.file.push({...e,bis:1,...(e.o&&!/^t(oreille|signe)$/.test(e.k)?{o:mel(e.o)}:{}),...(e.m?{m:mel(e.m)}:{})})}
  crediter();save();reagir(ok);garder(ses.file.slice(1),ses.fait+1); // quitter maintenant ne fait pas perdre l'erreur
  const[rv,rf]=bon.split(" = ");
- $("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse :"}</strong>${ok&&!e.cache&&e.sens!=="entendu"?"":` <b class="rep">${esc(rv)}</b>${rf?`<span class="rf"><i> = </i>${esc(rf)}</span>`:""}`}${x?melodie(x.vi):""}${!ok&&sel?`<p class="choisi">${esc(choisi(e,sel))}</p>`:""}${note?`<p>${esc(note)}</p>`:""}`;
+ $("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse :"}</strong>${ok&&e.sens!=="entendu"?"":` <b class="rep">${esc(rv)}</b>${rf?`<span class="rf"><i> = </i>${esc(rf)}</span>`:""}`}${x?melodie(x.vi):""}${!ok&&sel?`<p class="choisi">${esc(choisi(e,sel))}</p>`:""}${note?`<p>${esc(note)}</p>`:""}`;
  $("#ok").textContent="Continuer";$("#ok").disabled=false;$("#ok").focus({preventScroll:true});valider=suite;montrerChoix();if(x)dire(x.vi)}
 // Toucher une réponse en vietnamien la prononce, sauf si l'entendre donne la réponse (« Qu'est-ce que tu entends ? », tons).
 // Dans « Que dis-tu ? », certains choix sont en français : sans son dans audio.js, ils restent muets
@@ -904,7 +934,7 @@ function options(liste,bon,cb,rendu=esc,cls=""){
   bs.forEach((b,i)=>b.onclick=()=>{sel=liste[i];bs.forEach(c=>c.classList.toggle("sel",c===b));$("#ok").disabled=false;if(parlant(ses.file[0]))prononcer(liste[i])});presse(bs);
   valider=()=>{if(sel===null)return;bs.forEach((b,i)=>{b.disabled=true;b.classList.remove("sel");if(liste[i]===bon)b.classList.add("bon");else if(liste[i]===sel)b.classList.add("faux")});cb(sel===bon,sel)}});
  return`<div class="choix ${cls}">${liste.map(o=>`<button class="opt">${rendu(o)}</button>`).join("")}</div>`}
-const aQui=x=>{if(!x.phr)return"";const f=x.fr;return/copine/.test(f)?"Ta copine":/grand-père/.test(f)?"Son grand-père":/homme un peu plus âgé/.test(f)?"Anh":/grand/.test(f)?"Sa grand-mère":/ses parents|son père/.test(f)?"Son père":/mère|aîné|famille/.test(f)?"Sa mère":/un peu plus âgé/.test(f)?"Au café":""};
+const aQui=x=>{if(!x.phr)return"";const f=x.fr;return/copine/.test(f)?"Ta copine":/copain/.test(f)?"Ton copain":/grand-père/.test(f)?"Son grand-père":/homme un peu plus âgé/.test(f)?"Anh":/grand/.test(f)?"Sa grand-mère":/ses parents|son père/.test(f)?"Son père":/mère|aîné|famille/.test(f)?"Sa mère":/un peu plus âgé/.test(f)?"Au café":""};
 // Sans personnage, c'est Kè qui pose la question
 const enonce=(x,html)=>{const q=x&&aQui(x);return`<div class="a-qui">${q?visage(q):ke()}<div>${html}</div></div>`};
 function montrer(){
@@ -915,8 +945,8 @@ function montrer(){
  else if(e.k==="carte"){cadre(`${tete(x.phr?"Nouvelle phrase":"Nouveau mot")}<div class="fiche${x.phr?"":" seul"}">${DESSINS.includes(x)?`<p class="image" aria-hidden="true">${IMAGES[x.vi]}</p>`:""}${x.phr?decode(x.vi):`<p class="vi" lang="vi">${esc(x.vi)}</p>`}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${x.n?`<p class="note">${esc(x.n)}</p>`:""}${sons(x.vi)}</div>`,"Continuer",true);valider=suite;dire(x.vi);$("#ok").focus({preventScroll:true})}
  else if(e.k==="qcm"){const dit=e.sens==="entendu",son=dit||e.sens==="ecoute",vf=e.sens==="vf";
   cadre(`<p class="consigne">${dit?"Qu'est-ce que ça veut dire ?":son?"Qu'est-ce que tu entends ?":vf?"Que veut dire :":"Comment dit-on :"}</p>${son?aEcouter(x):enonce(x,`<p class="enonce">${esc(vf?x.vi:x.fr)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z)));if(son)dire(x.vi)}
- else if(e.k==="image"){cadre(`<p class="consigne">Quelle image va avec${e.cache?" ce mot ?":" :"}</p>${e.cache?aEcouter(x):enonce(null,`<p class="enonce" lang="vi">${esc(x.vi)}</p>${sons(x.vi)}`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z),o=>`<span class="gros">${o}</span>`,"deux"));dire(x.vi)}
  else if(e.k==="trou")cadre(`<p class="consigne">Complète : ${esc(x.fr)}</p>${enonce(x,`<p class="enonce" lang="vi">${esc(e.t)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,x.vi,note,x,z)));
+ else if(e.k==="situ"&&x)cadre(`<p class="consigne">Quel mot va ici ?</p>${enonce(null,`<p class="enonce situ">${esc(e.q)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z),esc,"deux"));
  else if(e.k==="situ")cadre(`<p class="consigne">Que dis-tu ?</p>${enonce(null,`<p class="enonce">${esc(e.q)}</p>`)}`+options(e.o,e.bon,ok=>{verdict(ok,e.bon,e.y);prononcer(aDire(e))}));
  else if(e.k==="ordre"){let r=[];
   cadre(`<p class="consigne">Traduis en vietnamien</p>${enonce(x,`<p class="enonce">${esc(x.fr)}</p>`)}<div class="ligne" id="lg" aria-label="Ta réponse"></div><div class="banque" id="bq"></div>`);
@@ -999,7 +1029,7 @@ function comparer(vi,dit){const a=vi.split(/\s+/),A=a.map(w=>entendu(w)[0]||""),
  const T=Array.from({length:A.length+1},()=>Array(B.length+1).fill(0));
  for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)T[i][j]=Math.max(T[i+1][j],T[i][j+1],v(A[i],B[j])?T[i+1][j+1]+v(A[i],B[j]):0);
  const n=A.map(()=>0);let i=0,j=0;while(i<A.length&&j<B.length){const s=v(A[i],B[j]);if(s&&T[i][j]===T[i+1][j+1]+s){n[i]=s;i++;j++}else if(T[i][j]===T[i+1][j])i++;else j++}
- a.forEach((w,k)=>{if(/^(An|Lan)\b/.test(w))n[k]=1});return{a,n,part:n.reduce((x,y)=>x+y,0)/n.length}}
+ a.forEach((w,k)=>{if(/^(An|Lan)\b/.test(w)||w.replace(/[?!.,]/g,"")===PRENOM)n[k]=1});return{a,n,part:n.reduce((x,y)=>x+y,0)/n.length}}
 function exoVoix(x){
  effacer();
  const parle=!coupe&&(ENR||SR&&!sansSR);
@@ -1029,17 +1059,18 @@ let SAMPLE=null,sampleVu=false;
 async function relierChat(){try{SAMPLE=await window.claude?.use?.("sample")||null}catch{}sampleVu=true;if(ecran==="parler")parler(scrollY)}
 const CHEVRON='<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PERSOS=[
- {n:"Ta copine",d:"Un message le soir, tout simple",moi:"anh",lui:"em",r:"la copine vietnamienne de l'utilisateur, tendre et taquine. Elle se dit em et l'appelle anh"},
- {n:"Sa mère",d:"Elle t'accueille à la maison",moi:"con",lui:"cô",r:"la mère de sa copine, chaleureuse, qui l'accueille chez elle et veut le faire manger. Elle se dit cô et l'appelle con"},
- {n:"Son père",d:"Il te pose des questions sur toi",moi:"con",lui:"chú",r:"le père de sa copine, calme et curieux, qui lui demande ce qu'il fait, d'où il vient, ce qu'il aime. Il se dit chú et l'appelle con"},
- {n:"Sa grand-mère",d:"Elle prend de tes nouvelles",moi:"con",lui:"bà",r:"la grand-mère maternelle de sa copine, très douce, aux phrases très courtes. Elle se dit bà et l'appelle con"},
- {n:"Au café",d:"Tu commandes à Saïgon",moi:"em",lui:"chị",r:"la serveuse d'un café de Saïgon, un peu plus âgée que lui. Elle se dit chị et l'appelle em"}];
+ hf({n:"Ta copine",d:"Un message le soir, tout simple",moi:"anh",lui:"em",r:"la copine vietnamienne de l'utilisateur, tendre et taquine. Elle se dit em et l'appelle anh"},
+  {n:"Ton copain",d:"Un message le soir, tout simple",moi:"em",lui:"anh",r:"le copain vietnamien de l'utilisatrice, tendre et taquin. Il se dit anh et l'appelle em"}),
+ {n:"Sa mère",d:"Elle t'accueille à la maison",moi:"con",lui:"cô",r:hf("la mère de sa copine, chaleureuse, qui l'accueille chez elle et veut le faire manger","la mère de son copain, chaleureuse, qui l'accueille chez elle et veut la faire manger")+". Elle se dit cô et l'appelle con"},
+ {n:"Son père",d:"Il te pose des questions sur toi",moi:"con",lui:"chú",r:hf("le père de sa copine, calme et curieux, qui lui demande ce qu'il fait, d'où il vient, ce qu'il aime","le père de son copain, calme et curieux, qui lui demande ce qu'elle fait, d'où elle vient, ce qu'elle aime")+". Il se dit chú et l'appelle con"},
+ {n:"Sa grand-mère",d:"Elle prend de tes nouvelles",moi:"con",lui:"bà",r:"la grand-mère maternelle de "+hf("sa copine","son copain")+", très douce, aux phrases très courtes. Elle se dit bà et l'appelle con"},
+ {n:"Au café",d:"Tu commandes à Saïgon",moi:"em",lui:"chị",r:"la serveuse d'un café de Saïgon, un peu plus âgée "+hf("que lui","qu'elle")+". Elle se dit chị et l'appelle em"}];
 // Avant d'y aller : phrases des leçons, dans l'ordre où elles servent. Rien n'est ouvert ni noté dans la révision
 const AVANT=[
-{t:"Chez ses parents",p:[["Dạ, con chào cô chú","En arrivant, à la porte","Cô chú : ses deux parents. Si ta copine te dit de les appeler bác, dis bác à la place."],["Dạ, con có chút quà biếu cô chú","En donnant ton cadeau, à deux mains"],["Dạ, để con phụ cô","Si elle s'active en cuisine","Cô : sa mère. À son père, dis chú à la place de cô. Ici, répète avec cô."],["Dạ, con mời cô chú ăn cơm","À table, avant la première bouchée"],["Dạ, con cảm ơn","Quand on te donne quelque chose"],["Món này ngon quá!","Après avoir goûté"],["Dạ thôi, con no rồi","Quand on veut te resservir"],["Dạ, con xin phép về","Au moment de partir"]]},
- {t:"Pour le Tết",p:[["Chúc mừng năm mới!","En arrivant, après le bonjour","Le bonjour, le cadeau et le repas sont dans « Chez ses parents »."],["Con chúc ông bà nhiều sức khỏe","Si ses grands-parents sont là, d'abord","S'il n'y en a qu'un, dis seulement ông (lui) ou bà (elle)."],["Con chúc cô chú năm mới nhiều sức khỏe","Ensuite, à ses parents"],["Dạ, con cảm ơn","Si on te donne un lì xì","Lì xì : une enveloppe rouge avec de l'argent. Prends-la à deux mains et ouvre-la plus tard. Chaque famille a ses habitudes, demande à ta copine."]]}
+{t:"Chez ses parents",p:[["Dạ, con chào cô chú","En arrivant, à la porte","Cô chú : ses deux parents. Si "+hf("ta copine","ton copain")+" te dit de les appeler bác, dis bác à la place."],["Dạ, con có chút quà biếu cô chú","En donnant ton cadeau, à deux mains"],["Dạ, để con phụ cô","Si elle s'active en cuisine","Cô : sa mère. À son père, dis chú à la place de cô. Ici, répète avec cô."],["Dạ, con mời cô chú ăn cơm","À table, avant la première bouchée"],["Dạ, con cảm ơn","Quand on te donne quelque chose"],["Món này ngon quá!","Après avoir goûté"],["Dạ thôi, con no rồi","Quand on veut te resservir"],["Dạ, con xin phép về","Au moment de partir"]]},
+ {t:"Pour le Tết",p:[["Chúc mừng năm mới!","En arrivant, après le bonjour","Le bonjour, le cadeau et le repas sont dans « Chez ses parents »."],["Con chúc ông bà nhiều sức khỏe","Si ses grands-parents sont là, d'abord","S'il n'y en a qu'un, dis seulement ông (lui) ou bà (elle)."],["Con chúc cô chú năm mới nhiều sức khỏe","Ensuite, à ses parents"],["Dạ, con cảm ơn","Si on te donne un lì xì","Lì xì : une enveloppe rouge avec de l'argent. Prends-la à deux mains et ouvre-la plus tard. Chaque famille a ses habitudes, demande à "+hf("ta copine","ton copain")+"."]]}
 ];
-const COMPRIS=[["Dạ, con không hiểu","Quand tu es perdu"],["Dạ, cô nói lại được không?","Pour faire répéter"],["Dạ, cô nói chậm lại được không?","Si ça va trop vite"],["Dạ, con hiểu rồi","Quand tu as vraiment compris"]];
+const COMPRIS=[["Dạ, con không hiểu",hf("Quand tu es perdu","Quand tu es perdue")],["Dạ, cô nói lại được không?","Pour faire répéter"],["Dạ, cô nói chậm lại được không?","Si ça va trop vite"],["Dạ, con hiểu rồi","Quand tu as vraiment compris"]];
 const phrase1=v=>PHR.find(x=>x.vi===v);
 const lancerAvant=i=>{ses={l:null,parle:1,avant:1,file:AVANT[i].p.map(([v,quand,mot])=>({k:"voix",x:phrase1(v),quand,mot})).filter(e=>e.x),fait:0,err:0};montrer()};
 function compris(){ecran="parler";ses=null;taire();effacer(); // « parler » le temps de dessiner l'onglet actif
@@ -1053,7 +1084,7 @@ function parler(y=0){
  <section class="partie avant"><h2>Avant d'y aller</h2><p>Les phrases utiles, sans attendre la leçon.</p><div class="carte liste"><button class="perso" id="pascompris"><span>Je n'ai pas compris<small>Quatre phrases à faire écouter ou à montrer</small></span>${CHEVRON}</button>${AVANT.map((a,i)=>`<button class="perso" data-avant="${i}"><span>${a.t}<small>${a.p.length} phrases à dire, dans l'ordre</small></span>${CHEVRON}</button>`).join("")}</div></section>
  <section class="partie"><h2>Discuter</h2><p>Claude joue le rôle et corrige tes phrases. Ça compte dans l'utilisation de ton compte Claude.</p>${SAMPLE?`<div class="carte liste">${PERSOS.map((p,i)=>`<button class="perso" data-p="${i}">${visage(p.n)}<span>${p.n}<small>${p.d}</small></span>${CHEVRON}</button>`).join("")}</div>`:`<div class="bande"><span class="faces">${PERSOS.map(p=>visage(p.n)).join("")}</span>${seule?`<a class="btn sec" href="${PAGE}" target="_blank" rel="noopener">Ouvrir sur la page Claude</a>`:`<p><b>${sampleVu?"La conversation n'est pas disponible ici. Ouvre la page dans Safari, connecté à ton compte Claude.":"Connexion en cours…"}</b></p>`}</div>`}</section>
  <section class="partie"><div class="titre-etat"><h2>Le micro</h2><span class="etat${micro?" oui":""}">${!SR&&!ENR?"Indisponible ici":coupe?"Coupé":enr?"Enregistrement":micro?"Actif":"À activer"}</span></div><p>${enr?coupe?"Les exercices ne te proposent plus de t'enregistrer.":`${SR?"La dictée n'a pas marché sur ce téléphone.":"Le téléphone ne peut pas vérifier ici."} Dans les exercices, tu peux t'enregistrer et comparer à l'oreille.`:!SR?`${installee?"L'appli installée ne peut pas écouter ici.":"Ce navigateur ne sait pas écouter. Essaie dans Safari."} Tu peux répéter sans vérification.`:micro?"Le téléphone vérifie ce que tu dis.":"Touche le bouton, accepte le micro, puis dis « xin chào ». Si la page se recharge, reviens ici et réessaie."}</p>${enr&&!coupe?`<button class="btn sec micro" id="enr">M'enregistrer</button> `:""}${SR?`<button class="btn sec micro" id="essai"${enr&&!coupe?' style="margin-top:12px"':""}>${coupe?"Remettre le micro":sansSR?"Réessayer la dictée":micro?"Tester le micro":"Activer le micro"}</button> `:""}${ENR&&!enr&&!coupe?`<button class="btn sec micro" id="enr" style="margin-top:12px">M'enregistrer</button> `:""}${(SR||ENR)&&!(SR&&coupe)?`<button class="btn sec" id="coupe" style="margin-top:12px">${coupe?"Remettre le micro":"Couper le micro"}</button>`:""}<div id="em" role="status"></div>
- ${SR?`<details class="pli"${micro?"":" open"}><summary>Ce qu'il faut savoir${CHEVRON}</summary><p>Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).</p><p>Le téléphone devine parfois un mot grâce au reste de la phrase. Le vrai test, c'est l'oreille de ta copine.</p></details>`:""}</section></div>${onglets()}`;
+ ${SR?`<details class="pli"${micro?"":" open"}><summary>Ce qu'il faut savoir${CHEVRON}</summary><p>Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).</p><p>Le téléphone devine parfois un mot grâce au reste de la phrase. Le vrai test, c'est l'oreille de ${hf("ta copine","ton copain")}.</p></details>`:""}</section></div>${onglets()}`;
  $("#rep").onclick=()=>{const v=mel(appris.length?appris:L.slice(0,3).flatMap(l=>l.p)).slice(0,8);ses={l:null,parle:1,file:v.map(x=>({k:"voix",x})),fait:0,err:0};montrer()};
  $("#pascompris").onclick=compris;app.querySelectorAll("[data-avant]").forEach(b=>b.onclick=()=>lancerAvant(b.dataset.avant));
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>discuter(PERSOS[b.dataset.p]));
@@ -1066,11 +1097,11 @@ function parler(y=0){
  scrollTo(0,y)}
 
 const consigneChat=p=>{const vus=L.filter(l=>S.fait[l.id]),m=[...new Set((vus.length?vus:L.slice(0,3)).flatMap(l=>[...l.w,...l.p]).map(x=>x.vi))].slice(-160);
- return`Tu joues un rôle pour faire pratiquer le vietnamien à un francophone débutant. Tu es ${p.r}. L'utilisateur est un homme belge ; il se dit « ${p.moi} » et t'appelle « ${p.lui} ».
-Règles : vietnamien du Sud (Saïgon) uniquement, tel qu'on le parle en famille (ba, má, vô, nha, hông, dạ, dễ thương, mắc, ngàn, trái cây…), jamais les formes du Nord (bố, mẹ, vào, nhé, thế). Une ou deux phrases de 10 mots au plus. Reste toujours dans ton rôle et finis en général par une question simple. Appuie-toi d'abord sur ce qu'il connaît, avec au plus deux mots nouveaux par message : ${m.join(" ; ")}.
-S'il écrit sans accents, comprends-le. S'il écrit en français, réponds dans ton rôle et donne sa phrase en vietnamien dans "correction".
+ return`Tu joues un rôle pour faire pratiquer le vietnamien à ${hf("un francophone débutant","une francophone débutante")}. Tu es ${p.r}. ${hf("L'utilisateur est un homme belge ; il","L'utilisatrice est une femme francophone ; elle")} se dit « ${p.moi} » et t'appelle « ${p.lui} ».
+Règles : vietnamien du Sud (Saïgon) uniquement, tel qu'on le parle en famille (ba, má, vô, nha, hông, dạ, dễ thương, mắc, ngàn, trái cây…), jamais les formes du Nord (bố, mẹ, vào, nhé, thế). Une ou deux phrases de 10 mots au plus. Reste toujours dans ton rôle et finis en général par une question simple. Appuie-toi d'abord sur ce qu'${hf("il","elle")} connaît, avec au plus deux mots nouveaux par message : ${m.join(" ; ")}.
+${hf("S'il écrit sans accents, comprends-le. S'il","Si elle écrit sans accents, comprends-la. Si elle")} écrit en français, réponds dans ton rôle et donne sa phrase en vietnamien dans "correction".
 Réponds uniquement avec un objet JSON, sans texte autour :
-{"vi":"ta réplique","fr":"sa traduction naturelle","mots":[["mot vietnamien de ta réplique","sens en français"]],"correction":null ou {"vi":"sa phrase corrigée","pourquoi":"une phrase simple en français"},"idees":[{"vi":"réponse possible pour lui","fr":"traduction"},{"vi":"…","fr":"…"}]}
+{"vi":"ta réplique","fr":"sa traduction naturelle","mots":[["mot vietnamien de ta réplique","sens en français"]],"correction":null ou {"vi":"sa phrase corrigée","pourquoi":"une phrase simple en français"},"idees":[{"vi":"réponse possible pour ${hf("lui","elle")}","fr":"traduction"},{"vi":"…","fr":"…"}]}
 "mots" couvre toute ta réplique, dans l'ordre. "correction" seulement pour une vraie faute de mot, d'ordre, de politesse ou de ton écrit au mauvais endroit ; null si c'est juste ou s'il manque seulement les accents. "idees" : deux réponses courtes et différentes, avec les bons pronoms.`};
 function lireRep(t){const o=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));if(typeof o.vi!=="string"||!o.vi.trim())throw 0;
  const s=v=>typeof v==="string"?v:"";return{vi:s(o.vi),fr:s(o.fr),mots:(Array.isArray(o.mots)?o.mots:[]).filter(m=>Array.isArray(m)&&s(m[0])&&s(m[1])),corr:o.correction&&s(o.correction.vi)?{vi:s(o.correction.vi),pq:s(o.correction.pourquoi)}:null,idees:(Array.isArray(o.idees)?o.idees:[]).filter(i=>i&&s(i.vi)).map(i=>({vi:i.vi,fr:s(i.fr)})).slice(0,3)}}
@@ -1105,7 +1136,7 @@ function fin(){
  // Le carreau gagné prend sa place dans la rangée du chapitre
  const rang=l?L.filter(z=>z.u===l.u):[],nb=rang.filter(z=>S.fait[z.id]).length,parfait=l&&!ses.err,manq=ses.manq||0,corr=ses.err-manq,s=n=>n>1?"s":"",phrase=ses.parle?"":corr>0?`${corr} erreur${s(corr)} corrigée${s(corr)}${manq?`, ${manq} à revoir`:""}`:manq?`${manq} erreur${s(manq)} à revoir, tu vas y arriver`:l?"":"Sans faute";
  app.innerHTML=`<div class="page fin${l?"":" sans"}">${confettis()}<h1>${l?parfait?"Sans faute !":"Leçon réussie !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":ses.phr?"Bien entraîné !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?nb===rang.length?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>
- <div class="trophee">${l?`<div class="carreau${parfait?" or":""}">${dalle(l.u,"fait")}${parfait?`<svg class="badge" viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg>`:""}</div>`:""}${ke("joie")}</div>
+ <div class="trophee">${l?`<div class="carreau${parfait?" or":""}">${faceTuile(l,l.u,"fait")}${parfait?`<svg class="badge" viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg>`:""}</div>`:""}${ke("joie")}</div>
  ${l?`<div class="rangee" role="img" aria-label="${nb} carreaux posés sur ${rang.length} dans ce chapitre">${rang.map(z=>`<i class="${z.id===l.id?"ici":""}">${dalle(z.u,S.fait[z.id]?"fait":"ferme")}</i>`).join("")}</div><p class="chap">${U[l.u].t} : ${nb} sur ${rang.length}</p>`:""}
  <div class="gain"><b>+${gain} points</b><p>${serie()} jour${serie()>1?"s":""} de suite${phrase?` · ${phrase}`:""}${gain<plein?motReduit():""}</p></div><button class="btn" id="ok">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard">Plus tard</button>`:""}</div>`;bruit("fin");
  // Les confettis tombent seulement entre la phrase du haut et la rangée (ou les points) : jamais derrière un texte
@@ -1193,7 +1224,7 @@ POSES.rit={g:[56,148,66,164,150],d:[104,148,94,164,-150],gav:1,dav:1,yeux:"joie"
 // fin Ke 6
 accueil();relier();relierChat();envoyerAvis();
 </script>
-<script src="mots.js?v=a0c9b4751a"></script>
-<script src="jeu-mots.js?v=605b277a36"></script>
+<script src="mots.js?v=8f33145b2b"></script>
+<script src="jeu-mots.js?v=8eba2bb426"></script>
 </body>
 </html>

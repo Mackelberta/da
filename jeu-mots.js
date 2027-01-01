@@ -41,6 +41,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @media(max-width:360px){.onglets button{font-size:12px}}
 /* fin 8 */
 </style>`);
+// « Qui es-tu ? » : pour elle, qui parle à qui et quelques accords changent (jamais le vietnamien ni son son)
+if(QUI_ES==="f")(window.PAQUETS||[]).forEach(p=>p.m.forEach(w=>w.p.forEach(x=>{const{n,...e}=x.el||{};Object.assign(x,e);if(n)w.n=n})));
 const PQ=window.PAQUETS||[],MOTM=new Map(PQ.flatMap(p=>p.m.map((w,k)=>[w.i,{...w,pq:p,k}])));
 // ---------- Progression : m = { id du mot : [force 0 à 5, jour de révision, date] }, p = partie en cours
 const CLM="da-mots",propreM=o=>({m:Object.fromEntries(Object.entries(o?.m&&typeof o.m==="object"?o.m:{}).filter(([,v])=>Array.isArray(v)&&v[0]>=0&&v[0]<=5&&/^\d{4}-\d\d-\d\d$/.test(v[1]))),p:o?.p?.file?.length&&o.p.file.every(e=>(e.k==="voixm"?e.w:[e.i]).every(i=>MOTM.has(i)))?o.p:null});
@@ -50,6 +52,8 @@ const unirM=b=>{for(const i in b)if(!M.m[i]||(b[i][2]||0)>(M.m[i][2]||0))M.m[i]=
 // Un autre onglet a enregistré depuis notre dernière écriture : on réunit au lieu d'écraser
 const relireM=()=>{try{const v=localStorage.getItem(CLM);if(!v||v===ecritM)return;const o=propreM(JSON.parse(v));unirM(o.m);if(!ses?.mots)M.p=o.p;ecritM=v}catch{}};
 relireM();
+// Réglage changé : les choix déjà tirés de la partie en cours se refont, la bonne réponse a pu s'accorder
+window.motsQui=()=>{relireM();if(M.p){M.p.file.forEach(e=>delete e.o);sauverM()}};
 const sauverM=()=>{relireM();try{localStorage.setItem(CLM,ecritM=JSON.stringify(M))}catch{garde=false}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ecran==="mots"&&localStorage.getItem(CLM)!==ecritM)mots()});
 // Appelées par « Copier » et « Restaurer » des réglages : l'ancienne appli ignore « mots », une ancienne sauvegarde n'en a pas
@@ -112,7 +116,7 @@ function fabriquerM(){
 function commencerM(){relireM();const p=M.p||fabriquerM();ses={l:null,mots:1,...p,j:jour()};montrerM()}
 const garderM=(file=ses.file,fait=ses.fait)=>{M.p=file.length?{file,fait,err:ses.err,neufs:ses.neufs,rates:ses.rates,pts:ses.pts}:M.p;sauverM()};
 function suiteM(){ses.fait++;ses.file.shift();if(ses.file.length){garderM();montrerM()}else finM()}
-const QUI={"ta copine":["Em","Ta copine te dit :"],"sa mère":["Cô","Sa mère te dit :"],"son père":["Chú","Son père te dit :"],"sa grand-mère":["Sa grand-mère","Sa grand-mère te dit :"],"son grand-père":["Son grand-père","Son grand-père te dit :"]};
+const QUI={"ta copine":["Em","Ta copine te dit :"],"ton copain":["Anh","Ton copain te dit :"],"sa mère":["Cô","Sa mère te dit :"],"son père":["Chú","Son père te dit :"],"sa grand-mère":["Sa grand-mère","Sa grand-mère te dit :"],"son grand-père":["Son grand-père","Son grand-père te dit :"]};
 function bulleM(i,j,html,son){const q=phr(i,j).q,[a,b]=q.split(" → "),t=QUI[a],n=t?t[1]:b?`Tu dis à ${b} :`:q==="toi, au café ou au marché"?"Au café ou au marché :":q[0].toUpperCase()+q.slice(1)+" :";
  return`<div class="a-qui m">${t?visage(t[0]):ke()}<div><span class="qui-m">${esc(lie(n))}</span><p class="enonce m" lang="vi">${html}</p><span id="so">${son?sonsM(i,j):""}</span></div></div>`}
 const trouer=t=>esc(t).replace(/\[(.*?)\]/g,`<span class="vide-m" aria-label="mot manquant">&nbsp;</span>`);
@@ -132,11 +136,11 @@ function verdictM(ok,e,html){
 function quitterM(){taire();ses=null;mots()}
 function montrerM(){
  ecran="jeu";valider=null;const e=ses.file[0],w=e.i&&MOTM.get(e.i),p=w&&w.p[e.j],note=w?.n?`<p class="note">${esc(lie(w.n))}</p>`:"";
- if(e.k==="devine"){const bon=groupeM(lie(p.f));e.o??=mel([bon,...p.lf.map(lie)]);
+ if(e.k==="devine"){const bon=groupeM(lie(p.f));if(!e.o?.includes(bon))e.o=mel([bon,...p.lf.map(lie)]);
   cadre(`<p class="consigne">Devine le mot surligné</p>${bulleM(e.i,e.j,colorer(p.v),1)}<p class="fr-m" id="fr">${trouer(lie(p.f))}</p>`+choixM(e.o,bon,ok=>{remplir($("#fr"),lie(p.f));verdictM(ok,e,`<p class="fr-m">${colorer(lie(p.f))}</p>${note}`)}));direM(e.i,e.j)}
  else if(e.k==="trouM"){const bon=groupeM(p.v),maj=/^\p{Lu}/u.test(bon);e.o??=mel([bon,...p.lv.map(x=>maj?x[0].toUpperCase()+x.slice(1):x)]);
   cadre(`<p class="consigne">Quel mot manque&nbsp;?</p>${bulleM(e.i,e.j,trouer(p.v),0)}<p class="fr-m">${colorer(lie(p.f))}</p>`+choixM(e.o,bon,ok=>{remplir($(".enonce.m"),p.v);if(innerHeight>700)$("#so").innerHTML=sonsM(e.i,e.j);verdictM(ok,e,`${melodie(plat_(p.v))}${note}`)},"deux"))}
- else if(e.k==="oreille"){const bon=plat_(lie(p.f));e.o??=mel([bon,...mel(w.pq.m.filter(z=>z.i!==e.i).flatMap(z=>z.p)).filter(z=>Math.abs(z.f.length-p.f.length)<22&&!groupeM(z.f).split(" ").some(t=>t.length>3&&bon.includes(t))).slice(0,2).map(z=>plat_(lie(z.f)))]);
+ else if(e.k==="oreille"){const bon=plat_(lie(p.f));if(!e.o?.includes(bon))e.o=mel([bon,...mel(w.pq.m.filter(z=>z.i!==e.i).flatMap(z=>z.p)).filter(z=>Math.abs(z.f.length-p.f.length)<22&&!groupeM(z.f).split(" ").some(t=>t.length>3&&bon.includes(t))).slice(0,2).map(z=>plat_(lie(z.f)))]);
   cadre(`<p class="consigne">Écoute. Que veut dire la phrase&nbsp;?</p><div class="ecoute">${sonsM(e.i,e.j)}</div>`+choixM(e.o,bon,ok=>verdictM(ok,e,`<p class="vi-m" lang="vi">${colorer(p.v)}</p>${melodie(plat_(p.v))}`)));direM(e.i,e.j)}
  else voixM(e);
  $("#quit").setAttribute("aria-label","Quitter la partie");
