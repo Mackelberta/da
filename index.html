@@ -346,9 +346,9 @@ button.mot:not(:disabled){touch-action:none;-webkit-touch-callout:none}
 </head>
 <body>
 <main id="app"></main>
-<script src="contenu.js"></script>
-<script src="audio.js"></script>
-<script src="boutique.js"></script>
+<script src="contenu.js?v=d1ab84abf0"></script>
+<script src="audio.js?v=6e28a07000"></script>
+<script src="boutique.js?v=f5b59db6f9"></script>
 <script>
 "use strict";
 // Espaces insécables du français : un guillemet ou un « ? » ne passe jamais seul à la ligne
@@ -572,8 +572,8 @@ const rafraichir=()=>{if(ecran==="accueil"){const y=scrollY;accueil();scrollTo(0
 const change=()=>{depuis=performance.now()},pret=()=>performance.now()-depuis>=(window.ANTI??350);
 // Appli installée : hors de la page Claude, sur sa propre adresse
 const PAGE="https://claude.ai/artifact/17mn7oLPJRNA288cNAVmmj",seule=/\.github\.io$/.test(location.hostname)||/[?&]appli\b/.test(location.search),installee=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches;
-// ---------- Donner mon avis. AVIS = fonction qui envoie {prenom,avis,ecran,telephone,version} et échoue si rien n'est parti. Tant qu'elle est vide, le bouton reste caché
-const AVIS=null;
+// ---------- Donner mon avis : part vers notre petite base (programme : avis-worker.js). Adresse vide = bouton caché
+const AVIS="https://da-avis.da-appli.workers.dev/";
 const avisOuvert=seule&&!!AVIS,CLA="da-avis",boutonAvis=()=>avisOuvert?'<button class="btn sec donner" data-avis>Donner mon avis</button>':"";
 let venu="",brouillon="",avisEnCours=false,avisMemoire=[];
 const avisOccupe=()=>avisEnCours||!!document.querySelector("#avis");
@@ -588,17 +588,20 @@ async function telephone(){const u=navigator.userAgent,d=navigator.userAgentData
  return`${m}, écran ${screen.width} × ${screen.height}`}
 const lireAvis=()=>{try{const v=JSON.parse(localStorage.getItem(CLA)||"[]");return Array.isArray(v)?v:[]}catch{return[]}};
 const ecrireAvis=f=>{try{localStorage.setItem(CLA,JSON.stringify(f));return true}catch{return false}};
-// Un avis quitte le téléphone une seule fois : un envoi à la fois, retiré de la file dès que la requête est passée
+// Chaque avis garde le même numéro : renvoyé, il n'est jamais écrit deux fois. 200 reçu, 400 ou 413 refusé pour de bon, le reste sera réessayé
+const avisRefuses=new Set(),avisNumero=()=>crypto.randomUUID?.()||[...crypto.getRandomValues(new Uint8Array(16))].map((b,i)=>([4,6,8,10].includes(i)?"-":"")+b.toString(16).padStart(2,"0")).join("");
 async function envoyerAvis(){if(!avisOuvert||avisEnCours)return;avisEnCours=true;
- const vider=async()=>{for(let a;a=lireAvis()[0]||avisMemoire[0];){const{id,...envoi}=a;await AVIS(envoi);
-  avisMemoire=avisMemoire.filter(x=>x.id!==a.id);if(!ecrireAvis(lireAvis().filter(x=>x.id!==a.id))&&lireAvis().length)break;
-  await new Promise(r=>setTimeout(r,400))}}; // un autre onglet voit l'avis retiré avec un peu de retard : on garde le verrou jusque-là
+ const vider=async()=>{for(let a;a=lireAvis()[0]||avisMemoire[0];){const c=new AbortController(),fin=setTimeout(()=>c.abort(),20000);let code;
+  try{code=(await fetch(AVIS,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(a),signal:c.signal})).status}finally{clearTimeout(fin)}
+  const non=code===400||code===413;if(code!==200&&!non)break;
+  if(non){avisRefuses.add(a.id);brouillon||=a.avis;if(!document.querySelector("#avis"))annonce("Un avis n'a pas pu être enregistré.")}
+  avisMemoire=avisMemoire.filter(x=>x.id!==a.id);if(!ecrireAvis(lireAvis().filter(x=>x.id!==a.id))&&lireAvis().length)break}};
  try{if(navigator.locks)await navigator.locks.request(CLA,vider);else await vider()}catch{}avisEnCours=false}
 const avisParti=id=>![...lireAvis(),...avisMemoire].some(a=>a.id===id);
 async function donnerAvis(){if(document.querySelector("#avis"))return;
  const d=document.createElement("dialog"),q=s=>d.querySelector(s),vv=window.visualViewport;d.id="avis";d.setAttribute("aria-labelledby","avT");let nom="";try{nom=localStorage.getItem("da-prenom")||""}catch{}
- const ou=NOMS_ECRAN[ecran]+(venu?`, après ${venu}`:"");let tel="",ver="";
- d.innerHTML=`<h2 id="avT" tabindex="-1" autofocus>Donner mon avis</h2><label>Ton prénom<input class="saisie" id="avN" maxlength="40" autocomplete="given-name" autocorrect="off" enterkeyhint="next"></label><label>Ton avis<textarea class="saisie" id="avT2" maxlength="4000" placeholder="Ce qui te plaît, ce qui te gêne…"></textarea></label><p id="avI"></p><div><button class="btn" id="avE" disabled>Envoyer</button><button class="btn sec" id="avF">Fermer</button></div>`;
+ const ou=(NOMS_ECRAN[ecran]+(venu?`, après ${venu}`:"")).slice(0,60);let tel="",ver="";
+ d.innerHTML=`<h2 id="avT" tabindex="-1" autofocus>Donner mon avis</h2><label>Ton prénom<input class="saisie" id="avN" maxlength="40" autocomplete="given-name" autocorrect="off" enterkeyhint="next"></label><label>Ton avis<textarea class="saisie" id="avT2" maxlength="2000" placeholder="Ce qui te plaît, ce qui te gêne…"></textarea></label><p id="avI"></p><div><button class="btn" id="avE" disabled>Envoyer</button><button class="btn sec" id="avF">Fermer</button></div>`;
  const n=q("#avN"),t=q("#avT2"),e=q("#avE");n.value=nom;t.value=brouillon;
  const pretAvis=()=>{e.disabled=!ver||!t.value.trim()};t.oninput=()=>{brouillon=t.value;pretAvis()};
  n.onkeydown=x=>{if(x.key==="Enter"&&!x.isComposing){x.preventDefault();t.focus()}};
@@ -607,13 +610,13 @@ async function donnerAvis(){if(document.querySelector("#avis"))return;
  vv?.addEventListener("resize",placer);vv?.addEventListener("scroll",placer);
  d.onclose=()=>{vv?.removeEventListener("resize",placer);vv?.removeEventListener("scroll",placer);d.remove()};q("#avF").onclick=()=>d.close();
  e.onclick=async()=>{const avis=t.value.trim().normalize("NFC");if(!avis||e.disabled)return;e.disabled=true;
-  const prenom=n.value.trim().normalize("NFC"),a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),prenom,avis,ecran:ou,telephone:tel,version:ver};
+  const prenom=n.value.trim().normalize("NFC"),a={id:avisNumero(),prenom,avis,ecran:ou,telephone:tel,version:ver};
   try{localStorage.setItem("da-prenom",prenom)}catch{}const garde=ecrireAvis([...lireAvis(),a]);if(!garde)avisMemoire.push(a);brouillon="";
   document.activeElement?.blur();d.innerHTML=`<h2 id="avT">Donner mon avis</h2><p class="merci" id="avM" role="status">Ça part…</p><div><button class="btn" id="avF">Fermer</button></div>`;change();q("#avF").onclick=()=>{if(pret())d.close()};
-  const plusTard=garde?"Pas de connexion pour l'instant. Ton avis est gardé sur ton téléphone. Il partira quand tu rouvriras Dạ avec internet.":"Pas de connexion pour l'instant. Laisse Dạ ouverte : ton avis partira au retour d'internet.",dire=m=>{if(q("#avM"))q("#avM").textContent=m};
-  const lent=setTimeout(()=>dire(plusTard),8000);while(avisEnCours)await new Promise(r=>setTimeout(r,100));await envoyerAvis();clearTimeout(lent);dire(avisParti(a.id)?"C'est parti, merci !":plusTard)};
+  const plusTard=garde?"Pas encore parti. Ton avis est gardé sur ton téléphone, il partira quand tu rouvriras Dạ avec internet.":"Pas encore parti. Laisse Dạ ouverte : ton avis partira au retour d'internet.",dire=m=>{if(q("#avM"))q("#avM").textContent=m};
+  const lent=setTimeout(()=>dire(plusTard),8000);while(avisEnCours)await new Promise(r=>setTimeout(r,100));await envoyerAvis();clearTimeout(lent);dire(avisRefuses.has(a.id)?"Ton avis n'a pas pu être enregistré. Ton texte est gardé : ferme, rouvre, et essaie de le raccourcir.":avisParti(a.id)?"Bien reçu, merci !":plusTard)};
  document.body.append(d);d.showModal();placer();
- [tel,ver]=await Promise.all([telephone(),numero()]);ver||="inconnue";if(q("#avI"))q("#avI").textContent=`Partent aussi : ton écran (${ou}), ton téléphone (${tel}) et la version de Dạ (${ver}). Rien d'autre.`;pretAvis()}
+ [tel,ver]=await Promise.all([telephone(),numero()]);ver||="inconnue";if(q("#avI"))q("#avI").textContent=`Ce qui part : ton prénom, ton avis, ton écran (${ou}), ton téléphone (${tel}), la version de Dạ (${ver}) et un numéro tiré au hasard, pour ne pas l'enregistrer deux fois. Rien d'autre.`;pretAvis()}
 document.addEventListener("click",e=>{if(e.target.closest?.("[data-avis]")&&pret())donnerAvis()});
 addEventListener("online",()=>envoyerAvis());document.addEventListener("visibilitychange",()=>{if(!document.hidden)envoyerAvis()});
 // Une nouvelle version se charge en fond ; la page ne se recharge que depuis l'accueil, jamais pendant une leçon
@@ -1190,7 +1193,7 @@ POSES.rit={g:[56,148,66,164,150],d:[104,148,94,164,-150],gav:1,dav:1,yeux:"joie"
 // fin Ke 6
 accueil();relier();relierChat();envoyerAvis();
 </script>
-<script src="mots.js"></script>
-<script src="jeu-mots.js"></script>
+<script src="mots.js?v=a0c9b4751a"></script>
+<script src="jeu-mots.js?v=605b277a36"></script>
 </body>
 </html>
