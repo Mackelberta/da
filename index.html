@@ -737,10 +737,10 @@ const CLC="da-cours",enTrain=()=>{try{const o=JSON.parse(lie(localStorage.getIte
 const cours=id=>{const o=enTrain();return Object.keys(o).filter(k=>(!id||k===id)&&o[k]?.file?.length&&L.some(l=>l.id===k)).map(k=>({...o[k],id:k})).sort((a,b)=>(b.t||0)-(a.t||0))[0]||null};
 // Un dialogue compte pour toutes ses répliques à venir
 const reste=f=>f.reduce((n,e)=>n+(e.k==="dia"&&!e.bis?Math.ceil((e.f.length-e.i)/2):1),0),pct=c=>Math.round(c.fait/(c.fait+reste(c.file))*100);
-function garder(file=ses.file,fait=ses.fait){if(!ses?.l||!fait||!file.length)return;try{localStorage.setItem(CLC,JSON.stringify({...enTrain(),[ses.l.id]:{file,fait,err:ses.err,t:Date.now()}}))}catch{}}
+function garder(file=ses.file,fait=ses.fait){if(!ses?.l||!fait||!file.length)return;try{localStorage.setItem(CLC,JSON.stringify({...enTrain(),[ses.l.id]:{file,fait,err:ses.err,manq:ses.manq,t:Date.now()}}))}catch{}}
 const oublier=id=>{try{const o=enTrain();delete o[id];localStorage.setItem(CLC,JSON.stringify(o))}catch{}};
 function lancer(l){retenir();const c=cours(l.id),vrai=x=>TOUT.find(y=>cle(y)===cle(x)&&y.fr===x.fr)||x;
- if(c)ses={l,file:c.file.map(e=>({...e,...(e.x?{x:vrai(e.x)}:{}),...(e.w?{w:e.w.map(vrai)}:{}),...(e.k==="dia"&&l.dia?.length===e.f.length?{f:l.dia}:{})})),fait:c.fait,err:c.err};
+ if(c)ses={l,file:c.file.map(e=>({...e,...(e.x?{x:vrai(e.x)}:{}),...(e.w?{w:e.w.map(vrai)}:{}),...(e.k==="dia"&&l.dia?.length===e.f.length?{f:l.dia}:{})})),fait:c.fait,err:c.err,manq:c.manq};
  else ses={l,file:fabriquer(l),fait:0,err:0};montrer()}
 // Les mots ratés d'abord (le moins récemment vu en tête, pour qu'aucun ne reste bloqué), puis les plus en retard
 const aRevoir=()=>mel(dus()).map(x=>[x,S.srs[cle(x)]]).sort(([,a],[,b])=>a.b&&b.b?(a.d<b.d?-1:a.d>b.d?1:0):!a.b&&!b.b?(a.t||0)-(b.t||0):a.b?1:-1).map(z=>z[0]);
@@ -839,7 +839,7 @@ function montrer(){
   const bulles=avant.map((b,n)=>e.bis&&n<e.i?"":Array.isArray(b)?`<div class="avec">${visage(b[0])}<div class="bulle"><b>${b[0]}</b>${decode(b[1],"")}<small>${esc(b[2])}</small>${n===e.i?sons(b[1]):""}</div></div>`:`<div class="bulle moi">${esc(b.o[0])}</div>`).join("");
   e.o??=mel(q.o);
   cadre(bulles+`<p class="consigne suite">${e.bis?"Encore une fois. ":""}${esc(q.q)}</p>`+options(e.o,q.o[0],ok=>{
-   if(!ok&&!e.bis){ses.err++;ses.file.push({k:"dia",f,i:e.i,bis:1})}reagir(ok);if(!e.bis&&e.i+2<f.length)ses.file.splice(1,0,{k:"dia",f,i:e.i+2});garder(ses.file.slice(1),ses.fait+1);$("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse est en vert."}</strong>${melodie(q.o[0])}<div>${esc(q.y)}</div>`;
+   if(!ok&&!e.bis){ses.err++;ses.file.push({k:"dia",f,i:e.i,bis:1})}if(!ok&&e.bis)ses.manq=(ses.manq||0)+1;reagir(ok);if(!e.bis&&e.i+2<f.length)ses.file.splice(1,0,{k:"dia",f,i:e.i+2});garder(ses.file.slice(1),ses.fait+1);$("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse est en vert."}</strong>${melodie(q.o[0])}<div>${esc(q.y)}</div>`;
    $("#ok").textContent="Continuer";montrerChoix();dire(q.o[0]);valider=suite}));
   dire(f[e.i][1]);if(e.i)scrollTo(0,document.body.scrollHeight)}
 }
@@ -996,16 +996,16 @@ function discuter(p){
  demander()}
 
 function fin(){
- const l=ses.l,gain=gainFin((l?10:5)+(ses.err?0:5));
+ const l=ses.l,plein=(l?10:5)+(ses.err?0:5),gain=Math.max(gainFin(plein),ses.deja||0); // jamais moins que ce qui a déjà été donné au fil des réponses
  const deja=ses.deja||0,avant=Math.max(0,pointsJour()-deja),neuf=l&&!S.fait[l.id];if(l){oublier(l.id);S.fait[l.id]=Math.max(+S.fait[l.id]||0,ses.err?1:2);[...l.w,...l.p].forEach(x=>S.srs[cle(x)]??={b:1,d:jour(1),t:Date.now()})}
  minuit();gagner(Math.max(0,gain-deja));if(distant){clearTimeout(minuterie);minuterie=0;envoyer()}ecran="fin";
  const encoreDus=!l&&!ses.parle&&!ses.phr?dus().length:0,obj=avant<BUT&&avant+gain>=BUT;
  // Le carreau gagné prend sa place dans la rangée du chapitre
- const rang=l?L.filter(z=>z.u===l.u):[],nb=rang.filter(z=>S.fait[z.id]).length,parfait=l&&!ses.err,phrase=ses.parle?"":ses.err?`${ses.err} erreur${ses.err>1?"s":""} corrigée${ses.err>1?"s":""}`:l?"":"Sans faute";
+ const rang=l?L.filter(z=>z.u===l.u):[],nb=rang.filter(z=>S.fait[z.id]).length,parfait=l&&!ses.err,manq=ses.manq||0,corr=ses.err-manq,s=n=>n>1?"s":"",phrase=ses.parle?"":corr>0?`${corr} erreur${s(corr)} corrigée${s(corr)}${manq?`, ${manq} à revoir`:""}`:manq?`${manq} erreur${s(manq)} à revoir, tu vas y arriver`:l?"":"Sans faute";
  app.innerHTML=`<div class="page fin${l?"":" sans"}">${confettis()}<h1>${l?parfait?"Sans faute !":"Leçon réussie !":ses.parle?"Bien parlé !":encoreDus?"Bien avancé !":ses.phr?"Bien entraîné !":"Révision terminée !"}</h1><p>${encoreDus?`Encore ${encoreDus} à revoir.${obj?" Objectif du jour atteint !":""}`:obj?"Objectif du jour atteint. Giỏi quá !":l?neuf?nb===rang.length?`Chapitre « ${U[l.u].t} » terminé. Giỏi quá !`:"Un carreau de plus sur ton chemin.":"Tu l'as refaite, ça rentre.":"C'est comme ça que ça rentre."}</p>
  <div class="trophee">${l?`<div class="carreau${parfait?" or":""}">${dalle(l.u,"fait")}${parfait?`<svg class="badge" viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg>`:""}</div>`:""}${ke("joie")}</div>
  ${l?`<div class="rangee" role="img" aria-label="${nb} carreaux posés sur ${rang.length} dans ce chapitre">${rang.map(z=>`<i class="${z.id===l.id?"ici":""}">${dalle(z.u,S.fait[z.id]?"fait":"ferme")}</i>`).join("")}</div><p class="chap">${U[l.u].t} : ${nb} sur ${rang.length}</p>`:""}
- <div class="gain"><b>+${gain} points</b><p>${serie()} jour${serie()>1?"s":""} de suite${phrase?` · ${phrase}`:""}${motReduit()}</p></div><button class="btn" id="ok">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard">Plus tard</button>`:""}</div>`;bruit("fin");
+ <div class="gain"><b>+${gain} points</b><p>${serie()} jour${serie()>1?"s":""} de suite${phrase?` · ${phrase}`:""}${gain<plein?motReduit():""}</p></div><button class="btn" id="ok">${encoreDus?"Continuer la révision":"Continuer"}</button>${encoreDus?`<button class="btn sec" id="tard">Plus tard</button>`:""}</div>`;bruit("fin");
  // Les confettis tombent seulement entre la phrase du haut et la rangée (ou les points) : jamais derrière un texte
  const cf=$(".confetti");if(cf){const haut=$(".fin>p").getBoundingClientRect().bottom+4,h=($(".rangee")||$(".gain b")).getBoundingClientRect().top-10-haut;cf.style.top=haut+scrollY+"px";cf.style.height=h+"px";cf.style.setProperty("--h",h+"px")}
  const pose=neuf?l.id:"",sortie=encoreDus?reviser:ses.phr?()=>carnet():ses.parle?()=>parler():()=>neuf?accueil(true,pose):accueil("ici");valider=sortie;$("#ok").onclick=appuyer;if(encoreDus)$("#tard").onclick=()=>{if(pret())accueil("ici")};change();scrollTo(0,0);$("#ok").focus({preventScroll:true})}
