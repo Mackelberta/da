@@ -11,6 +11,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .piece{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 4px 10px;border:2px solid var(--trait);border-radius:18px;background:var(--clair);color:var(--encre);font:inherit;text-align:center;box-shadow:0 4px 0 var(--trait)}.piece[hidden]{display:none}.piece:active{transform:translateY(3px);box-shadow:none}
 .piece .ke{width:100%;max-width:104px;overflow:hidden}.piece .ke,.piece .ke *{animation:none}.piece b{font-size:15px;font-weight:700;line-height:1.2}.piece small{font-size:13px;line-height:1.25;color:var(--doux);font-weight:500}.piece .et-p{margin-top:auto;padding-top:4px;display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:800}
 .piece.vue{border-color:var(--rouge);background:#ffdf85}.piece.mise{border-color:var(--vert)}.piece.mise .et-p,.piece.acq .et-p{color:var(--vert)}.piece .et-p svg{width:16px;height:16px;flex:none}
+.dit-lixi{margin-top:16px;font-size:16px;line-height:1.35;color:var(--doux)}
 .hors{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .regle-b{margin-top:30px}.regle-b li{margin:6px 0}
 @media(max-width:360px){.pieces{gap:10px 7px}.piece b{font-size:14px}.essai{padding-left:14px}.essai .ke{width:112px}.essai h2{font-size:20px}.vers-b{font-size:15px;padding:6px 12px}}
@@ -110,18 +111,21 @@ const apprises=()=>PHR.filter(x=>S.srs[cle(x)]);
 const boutonPhrases=()=>{const n=Math.min(10,apprises().length);return n>2?`<button class="btn" id="entr" style="width:100%;margin-top:30px">M'entraîner sur ${n} phrases</button>`:""};
 function entrainer(){const v=mel(apprises().sort((a,b)=>(S.srs[cle(a)].t||0)-(S.srs[cle(b)].t||0)).slice(0,18)).slice(0,10);if(!v.length)return;ses={l:null,phr:1,file:v.map(auHasard),fait:0,err:0};montrer()}
 // ---------- Écran
-const ETO=()=>`<svg class="et" viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg>`,OUI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500L9.500 18L20 6.500" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const points=n=>`${n}&nbsp;point${n>1?"s":""}`;
-const boutonTenues=()=>`<button class="vers-b" id="vers-b">Tenues ${ETO()}<span>${solde()}<span class="hors"> point${solde()>1?"s":""} à dépenser</span></span></button>`;
+// L'étoile compte le total gagné ; l'enveloppe rouge du Tết (bao lì xì), ce qu'il reste à dépenser : une par étoile
+const LIXI='<rect x="4" y="1.300" width="16" height="21.400" rx="2" fill="#e5382a" stroke="#ffc629" stroke-width="1.600"/><path d="M4.800 4.700V3.900Q4.800 2.100 6.600 2.100H17.400Q19.200 2.100 19.200 3.900V4.700Q16.500 9.800 12 9.800Q7.500 9.800 4.800 4.700Z" fill="#a5201a"/><path d="M4.800 4.700Q7.500 9.800 12 9.800Q16.500 9.800 19.200 4.700" fill="none" stroke="#ffc629" stroke-width="1.400"/><circle cx="12" cy="11" r="3.700" fill="#ffc629" stroke="#8f1710" stroke-width="1"/>';
+const ETO=()=>`<svg class="et" viewBox="0 0 24 24" aria-hidden="true">${LIXI}</svg>`,OUI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500L9.500 18L20 6.500" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LX='<span lang="vi">lì&nbsp;xì</span>',lixi=n=>`${n}&nbsp;${LX}`;
+const boutonTenues=()=>`<button class="vers-b" id="vers-b">Tenues ${ETO()}<span>${solde()}<span class="hors"> ${LX} à dépenser</span></span></button>`;
 let essai=null;
 const nomP=k=>{const p=PIECES[k];return p.n?`<span lang="vi">${p.n}</span>`:p.f},CADRE={t:"1 -6 158 146",c:"24 70 112 117",k:"0 84 166 116"};
 function boutique(){
  retenir();taire();relire();ecran="boutique";ses=null;essai=null;
- app.innerHTML=`<div class="page"><header class="haut"><button class="retour-b" id="rb" aria-label="Retour aux leçons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="nom titre">Tenues</h1><span class="stat">${ETO()}<b id="sb"></b> <span id="sbt"></span></span></header>
+ app.innerHTML=`<div class="page"><header class="haut"><button class="retour-b" id="rb" aria-label="Retour aux leçons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 class="nom titre">Tenues</h1><span class="stat">${ETO()}<b id="sb"></b> ${LX}</span></header>
  <section class="essai" aria-label="Kè essaie"><div><div id="et" role="status"></div><button class="btn" id="ab"></button></div><span id="ek"></span></section>
+ <p class="dit-lixi">Chaque étoile gagnée te donne un ${LX}, l'enveloppe rouge du <span lang="vi">Tết</span>. Dépense-les ici.</p>
  ${PLACES.map(([s,t],i)=>`<section class="partie"><h2>${t}</h2><div class="pieces">${Object.keys(PIECES).filter(k=>PIECES[k].s===s&&(aMoi(k)||!PAS_ENCORE.includes(k))).sort((a,b)=>rangP(a)-rangP(b)).map(k=>`<button class="piece" data-t="${k}">${ke("","",avec(["rien-t","rien-c","rien-k"],k)).replace(/viewBox="[^"]*"/,`viewBox="${CADRE[s]}"`)}<b>${nomP(k)}</b>${PIECES[k].n?`<small>${PIECES[k].f}</small>`:""}<span class="et-p"></span></button>`).join("")}</div></section>`).join("")}
  <p style="text-align:center;margin-top:28px"><button class="btn sec" id="tb">Remettre la tenue de base</button></p>
- <details class="pli carte regle-b"><summary>Comment gagner des points${CHEVRON}</summary><ul><li>Leçon : 10 à 15</li><li>Révision, partie de Mots ou entraînement de phrases : 5 à 10</li><li>Répète après Kè, ou une conversation : 10</li><li>Phrase dite au micro : 1 de plus, 10 par jour au plus</li></ul><p>La même chose refaite le même jour rapporte moins. Les mêmes mots comptent une fois par jour. Acheter ne baisse ni ton total, ni ton objectif du jour, ni ta série.</p></details></div>${onglets()}`;
+ <details class="pli carte regle-b"><summary><span>Comment gagner des ${LX}</span>${CHEVRON}</summary><ul><li>Leçon : 10 à 15</li><li>Révision, partie de Mots ou entraînement de phrases : 5 à 10</li><li>Répète après Kè, ou une conversation : 10</li><li>Phrase dite au micro : 1 de plus, 10 par jour au plus</li></ul><p>La même chose refaite le même jour rapporte moins. Les mêmes mots comptent une fois par jour. Acheter ne baisse ni tes étoiles, ni ton objectif du jour, ni ta série.</p></details></div>${onglets()}`;
  $("#rb").onclick=()=>{if(pret())accueil("ici")};
  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(!pret())return;const k=b.dataset.t;if(aMoi(k)){essai=null;mettre(avec(porte(),k))}else essai=essai===k?null:k;peindreB()});
  $("#tb").onclick=()=>{if(!pret())return;essai=null;mettre(BASE_T);peindreB("C'est sa tenue de base.")};
@@ -130,13 +134,13 @@ function boutique(){
 const couleurs=k=>Object.keys(PIECES).filter(x=>PIECES[x].de===k&&!aMoi(x)).length;
 function peindreB(dit="",joie=false,n=0){
  const P=porte(),T=essai?avec(P,essai):P,s=solde(),dette=-reste_(),p=essai&&PIECES[essai],manque=p?p.prix-reste_():0;
- $("#sb").textContent=s;$("#sbt").textContent=s>1?"points":"point";$("#ek").innerHTML=ke(joie?"joie":"","",T);
- $("#et").innerHTML=p?`<h2>${nomP(essai)}</h2><p>${p.f}, ${points(p.prix)}.${manque>0?` Il t'en manque ${manque}.`:""}</p>`:`<h2>${dit&&joie?dit:"Kè est prêt"}</h2><p>${dit&&!joie?dit:dette>0?`Deux achats faits en même temps sur deux appareils. Tes ${points(dette)} suivants les finissent de payer.`:n?`Nouveau : ${n>1?n+" autres couleurs":"une autre couleur"}, à côté.`:"Touche une tenue pour l'essayer."}</p>`;
+ $("#sb").textContent=s;$("#ek").innerHTML=ke(joie?"joie":"","",T);
+ $("#et").innerHTML=p?`<h2>${nomP(essai)}</h2><p>${p.f}, ${lixi(p.prix)}.${manque>0?` Il te manque ${lixi(manque)}.`:""}</p>`:`<h2>${dit&&joie?dit:"Kè est prêt"}</h2><p>${dit&&!joie?dit:dette>0?`Deux achats faits en même temps sur deux appareils. Tes ${lixi(dette)} suivants les finissent de payer.`:n?`Nouveau : ${n>1?n+" autres couleurs":"une autre couleur"}, à côté.`:"Touche une tenue pour l'essayer."}</p>`;
  const b=$("#ab");b.hidden=!p||manque>0;b.textContent="Acheter";
  app.querySelectorAll("[data-t]").forEach(c=>{const k=c.dataset.t,mis=T.includes(k),moi=aMoi(k),vu=k===essai;c.hidden=!enVente(k);c.classList.toggle("vue",vu);c.classList.toggle("mise",mis&&!vu);c.classList.toggle("acq",moi);c.setAttribute("aria-pressed",mis);
-  c.querySelector(".et-p").innerHTML=vu?"Essayée":mis?`${OUI}Portée`:moi?PIECES[k].prix?"À toi":"Gratuit":`${ETO()}${PIECES[k].prix}<span class="hors"> points</span>`})}
+  c.querySelector(".et-p").innerHTML=vu?"Essayée":mis?`${OUI}Portée`:moi?PIECES[k].prix?"À toi":"Gratuit":`${ETO()}${PIECES[k].prix}<span class="hors"> ${LX}</span>`})}
 function confirmer(){if(!pret()||!essai)return;const k=essai,p=PIECES[k],d=document.createElement("dialog");relire();
- d.setAttribute("aria-labelledby","dq");d.innerHTML=`<b id="dq">Acheter ${nomP(k)}&nbsp;?</b><br>${points(p.prix)}. Il t'en restera ${solde()-p.prix}.<div><button class="btn" id="oui-b">Acheter</button><button class="btn sec" id="non-b">Pas maintenant</button></div>`;
+ d.setAttribute("aria-labelledby","dq");d.innerHTML=`<b id="dq">Acheter ${nomP(k)}&nbsp;?</b><br>${lixi(p.prix)}. Il te restera ${lixi(solde()-p.prix)}.<div><button class="btn" id="oui-b">Acheter</button><button class="btn sec" id="non-b">Pas maintenant</button></div>`;
  app.append(d);d.onclose=()=>{d.remove();change()};d.showModal();d.querySelector("#non-b").onclick=()=>d.close();
  d.querySelector("#oui-b").onclick=()=>{d.close();if(essai!==k)return;const ok=acheter(k);essai=ok?null:k;if(ok)bruit("fin");peindreB(ok?`${nomP(k)}, c'est à lui&nbsp;!`:"",ok,ok&&couleurs(k));const c=$(`[data-t="${k}"]`);c?.focus({preventScroll:true})}}
 document.addEventListener("click",e=>{if(e.target.closest("#vers-b")&&pret())boutique();else if(e.target.closest("#entr")&&pret())entrainer()});
