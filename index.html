@@ -295,8 +295,9 @@ textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
 dialog{box-sizing:border-box;max-width:min(388px,calc(100vw - 36px))}@media(max-width:360px){dialog{padding:20px 14px}}
 /* DA v3-6 : lignes à déplier, de l'air sur deux lignes et sous le texte */
 .pli summary{box-sizing:border-box;padding:10px 0}.liste>.pli>p:last-child{margin-bottom:0;padding-bottom:16px}
-/* Petit écran, exercice à voix haute : « Écouter » en haut de la fiche, jamais sous la barre */
-@media(max-height:700px){.voix .fiche{display:flex;flex-wrap:wrap}.voix .fiche>*{flex:1 1 100%;min-width:0}.voix .fiche>.son{order:-1;flex:0 0 auto;margin:0 6px 12px 0}}
+/* Exercice à voix haute : « Écouter » en haut de la fiche, jamais sous la barre */
+.voix .fiche{display:flex;flex-wrap:wrap}.voix .fiche>*{flex:1 1 100%;min-width:0}.voix .fiche>.son{order:-1;flex:0 0 auto;margin:0 6px 12px 0}
+@media(max-height:700px){.voix .fiche>.son{margin-bottom:6px}}
 /* DA v3-8 : consigne au milieu de la zone vide */
 .ligne:empty{align-content:center}
 </style>
@@ -341,7 +342,7 @@ const MOTS=L.flatMap(l=>l.w),PHR=L.flatMap(l=>l.p),TOUT=[...MOTS,...PHR],cle=x=>
 // ---------- Progression
 const CLE="da-vietnamien",vide=()=>({fait:{},srs:{},xp:0,serie:0,jour:"",libre:false});
 // Le mode « toutes les leçons ouvertes » choisi avant cette date est remis à zéro : il cachait la progression
-const SEUIL=1798722253223,propre=o=>{const r={...vide(),...(o&&typeof o==="object"&&typeof o.xp==="number"&&o.fait&&o.srs?o:{})};if((r.libreT||0)<SEUIL)r.libre=false;return r};
+const SEUIL=1798722253223,propre=o=>{const r={...vide(),...(o&&typeof o==="object"&&Number.isFinite(o.xp)&&o.fait&&o.srs?o:{})};if(!Number.isInteger(r.serie))r.serie=0;if(!/^\d{4}-\d\d-\d\d$/.test(r.jour))r.jour="";if(r.auj&&!(Number.isFinite(r.auj.n)&&typeof r.auj.j==="string"))delete r.auj;if((r.libreT||0)<SEUIL)r.libre=false;return r};
 let S=vide(),garde=true,distant=null,minuterie=0,ecrit="";
 try{S=propre(JSON.parse(localStorage.getItem(CLE)||"null"));localStorage.setItem(CLE,ecrit=JSON.stringify(S))}catch{garde=false}
 // Réunit deux appareils : on garde toutes les leçons faites et, pour chaque mot, l'état le plus récent
@@ -375,13 +376,13 @@ const serie=()=>S.jour>=jour(-1)?S.serie:0;
 // ---------- Outils
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const IC={leçons:'<path d="M3 11L12 3.500L21 11V20.500H14.500V14H9.500V20.500H3Z"/>',parler:'<path d="M4 4H20A1.500 1.500 0 0 1 21.500 5.500V15A1.500 1.500 0 0 1 20 16.500H12L7 21V16.500H4A1.500 1.500 0 0 1 2.500 15V5.500A1.500 1.500 0 0 1 4 4Z"/><path d="M7 8.500H17M7 12H13" class="tr"/>',phrases:'<path d="M12 6C9 4 6 3.500 2.500 4V18.500C6 18 9 18.500 12 20.500C15 18.500 18 18 21.500 18.500V4C18 3.500 15 4 12 6Z"/><path d="M12 6.500V20" class="tr"/>',reglages:'<path d="M12 2.500L14 5.500L17.500 4.500L18.500 8L21.500 10V14L18.500 16L17.500 19.500L14 18.500L12 21.500L10 18.500L6.500 19.500L5.500 16L2.500 14V10L5.500 8L6.500 4.500L10 5.500Z"/><circle cx="12" cy="12" r="3.200" class="tr"/>',son:'<path d="M3 9H7L12.500 4.500V19.500L7 15H3Z"/><path d="M16 9A4.500 4.500 0 0 1 16 15M18.500 6A9 9 0 0 1 18.500 18" class="li"/>',lent:'<path d="M4 15A7 6.500 0 0 1 18 15Z"/><circle cx="20" cy="13" r="2.600"/><path d="M6.500 15V18.500M15.500 15V18.500M4 15H19" class="li"/>',croix:'<path d="M5 5L19 19M19 5L5 19" class="li"/>'};
+const IC={leçons:'<path d="M3 11L12 3.500L21 11V20.500H14.500V14H9.500V20.500H3Z"/>',parler:'<path d="M4 4H20A1.500 1.500 0 0 1 21.500 5.500V15A1.500 1.500 0 0 1 20 16.500H12L7 21V16.500H4A1.500 1.500 0 0 1 2.500 15V5.500A1.500 1.500 0 0 1 4 4Z"/><path d="M7 8.500H17M7 12H13" class="tr"/>',phrases:'<path d="M12 6C9 4 6 3.500 2.500 4V18.500C6 18 9 18.500 12 20.500C15 18.500 18 18 21.500 18.500V4C18 3.500 15 4 12 6Z"/><path d="M12 6.500V20" class="tr"/>',reglages:'<path d="M12 2.500L14 5.500L17.500 4.500L18.500 8L21.500 10V14L18.500 16L17.500 19.500L14 18.500L12 21.500L10 18.500L6.500 19.500L5.500 16L2.500 14V10L5.500 8L6.500 4.500L10 5.500Z"/><circle cx="12" cy="12" r="3.200" class="tr"/>',son:'<path d="M3 9H7L12.500 4.500V19.500L7 15H3Z"/><path d="M16 9A4.500 4.500 0 0 1 16 15M18.500 6A9 9 0 0 1 18.500 18" class="li"/>',lent:'<path d="M4 15A7 6.500 0 0 1 18 15Z"/><circle cx="20" cy="13" r="2.600"/><path d="M6.500 15V18.500M15.500 15V18.500M4 15H19" class="li"/>',mots:'<path d="M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3Z"/><path d="M12 7L17 12L12 17L7 12Z" class="tr"/>',croix:'<path d="M5 5L19 19M19 5L5 19" class="li"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">${IC[k].replace(/class="li"/g,'fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"').replace(/class="tr"/g,'fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round"')}</svg>`;
-const ICO={accueil:"leçons",parler:"parler",carnet:"phrases",regl:"reglages"};
+const ICO={accueil:"leçons",mots:"mots",parler:"parler",carnet:"phrases",regl:"reglages"};
 const entete=t=>`<header class="haut"><h1 class="nom titre">${t}</h1></header>`;
-const ONG=[["accueil","Leçons"],["parler","Parler"],["carnet","Phrases"],["regl","Réglages"]];
+const ONG=[["accueil","Leçons"],["mots","Mots"],["parler","Parler"],["carnet","Phrases"],["regl","Réglages"]];
 const onglets=()=>`<nav class="onglets" aria-label="Navigation">${ONG.map(([k,t])=>`<button data-va="${k}" ${k===ecran?'aria-current="page"':""}>${ic(ICO[k])}${t}</button>`).join("")}</nav>`;
-const aller=k=>{const retour=k==="accueil"&&ecran!=="accueil";retenir();taire();effacer();if(retour)accueil("ici");else({accueil,parler,carnet,regl:reglages})[k]()};
+const aller=k=>{const retour=k==="accueil"&&ecran!=="accueil";retenir();taire();effacer();if(retour)accueil("ici");else({accueil,mots,parler,carnet,regl:reglages})[k]()};
 const mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const nu=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
 const net=s=>s.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
@@ -495,7 +496,7 @@ let sw=null,nouvelle=false,voulue=false;
 const chercherMaj=()=>sw?.update().catch(()=>{});
 const numero=async()=>{try{return(await caches.keys()).find(k=>/^da-[0-9a-f]{10}$/.test(k))?.slice(3,8)||""}catch{return""}};
 if(seule&&"serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").then(g=>{sw=g}).catch(()=>{});
- let connu=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!connu){connu=true;return}nouvelle=true;if(ecran==="accueil"||voulue)location.reload()});navigator.storage?.persist?.().catch(()=>{})}
+ let connu=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!connu){connu=true;return}nouvelle=true;if(ecran==="accueil"||voulue&&ecran==="regl")location.reload()});navigator.storage?.persist?.().catch(()=>{})}
 const BANDE=["#ffe7a3","#ffd7a6"],PANNEAU=["#cf2a1e","#bd4a10","#8f1710","#17693a"],VIRAGE=[0,64,0,-64];
 function motKe(n){const p=pointsJour();
  if(!S.xp)return"Chào ! Moi, c'est Kè. Je t'apprends à parler avec sa famille.";
@@ -539,7 +540,7 @@ function carnet(){
  ecran="carnet";
  app.innerHTML=`<div class="page">${entete("Phrases")}<div class="outils"><input class="saisie" id="cherche" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot ou une phrase"><label class="coche"><input type="checkbox" id="phs" checked> Phrases seulement</label></div><p class="note">Touche un mot souligné pour voir son sens.</p><div id="liste"></div></div>${onglets()}`;
  // Mot exact, puis mot entier, puis début de mot, puis le reste ; les notes passent en dernier
-  const plat=s=>nu(s.replace(/['’\-/]/g," ")),note=(x,q)=>{const v=plat(x.vi),t=" "+v+"  "+plat(x.fr)+" ";return v===q||plat(x.fr)===q?0:t.includes(" "+q+" ")?1:t.includes(" "+q)?2:t.includes(q)?3:plat(x.n).includes(q)?4:9};
+  const plat=s=>nu(s.replace(/œ/gi,"oe").replace(/['’\-/]/g," ")),note=(x,q)=>{const v=plat(x.vi),t=" "+v+"  "+plat(x.fr)+" ";return v===q||plat(x.fr)===q?0:t.includes(" "+q+" ")?1:t.includes(" "+q)?2:t.includes(q)?3:plat(x.n).includes(q)?4:9};
  const dessin=()=>{const q=plat($("#cherche").value),ph=$("#phs").checked;$("#phs").parentElement.hidden=!!q; // la recherche regarde partout
 
   const ligne=x=>`<div class="rang"><div class="dec"><b lang="vi">${x.phr?decoupe(x.vi):esc(x.vi)}</b>${x.phr?`<p class="glose" role="status" hidden></p>`:""}${melodie(x.vi)}<p>${esc(x.fr)}</p>${x.n?`<small>${esc(x.n)}</small>`:""}</div>${aSon(x.vi)?`<button class="son" data-dire="${esc(x.vi)}" aria-label="Écouter ${esc(x.vi)}">${ic("son")}</button>`:""}</div>`;
@@ -562,8 +563,8 @@ function reglages(){
    catch{dit("Impossible de vérifier. Regarde ta connexion à internet.")}}}
  $("#bru").onchange=e=>{bruits=e.target.checked;try{localStorage.setItem("da-bruits",bruits?"1":"0")}catch{}if(bruits)bruit("oui")};$("#lib").onchange=e=>{S.libre=e.target.checked;S.libreT=Date.now();save()};
  const avis=t=>{$("#msg").textContent=t;$("#msg").scrollIntoView({block:"nearest"})};
- $("#cop").onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);avis("Sauvegarde copiée.")}catch{const s=$("#sv");$("#rest").open=true;s.value=t;s.focus({preventScroll:true});s.select();avis("La copie n'a pas marché. Copie le texte sélectionné ci-dessous.")}};
- $("#imp").onclick=()=>{try{const o=JSON.parse($("#sv").value);if(typeof o.xp!=="number"||!o.fait||!o.srs)throw 0;S=fusion(S,propre(o));save();avis("Progression restaurée.")}catch{avis("Ce texte n'est pas une sauvegarde de Dạ. Colle le texte copié en entier.")}};scrollTo(0,0)}
+ $("#cop").onclick=async()=>{const t=JSON.stringify(motsSauve(S));try{await navigator.clipboard.writeText(t);avis("Sauvegarde copiée.")}catch{const s=$("#sv");$("#rest").open=true;s.value=t;s.focus({preventScroll:true});s.select();avis("La copie n'a pas marché. Copie le texte sélectionné ci-dessous.")}};
+ $("#imp").onclick=()=>{try{const o=JSON.parse($("#sv").value);if(!Number.isFinite(o.xp)||!o.fait||!o.srs)throw 0;S=fusion(S,propre(o));save();motsRestaure(o);avis("Progression restaurée.")}catch{avis("Ce texte n'est pas une sauvegarde de Dạ. Colle le texte copié en entier.")}};scrollTo(0,0)}
 
 // ---------- Fabrication des exercices
 const son=x=>syls(x.vi).map(z=>z.s+z.t).join(" "),DOUBLES=[["không","hông"],["thêm","còn"],["yêu","thương"],["Anh yêu em","Anh thương em"],["ở","sống"],["Tết","năm mới"],["không","thôi"],["gia đình","cả nhà"],["Dạ, con cảm ơn","Con cảm ơn cô chú"],["Món này là món gì?","Cái này là cái gì?"]];
@@ -669,7 +670,7 @@ function reviser(){retenir();const v=mel(aRevoir().slice(0,15));if(v.length){ses
 // ---------- Déroulé
 let valider=null;
 // Points gagnés ; le jour compte pour la série, sauf si on dit non
-const gagner=(n,compte=true)=>{S.auj={j:jour(),n:pointsJour()+n};S.xp+=n;if(compte&&S.jour<jour()){S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save()};
+const gagner=(n,compte=true)=>{S.auj={j:jour(),n:pointsJour()+n};S.xp+=n;if(compte&&S.jour<jour()){if(ses?.j===jour(-1)&&S.jour===jour(-2)){S.serie++;S.jour=ses.j}S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save()};
 // Révision quittée en route : 1 point toutes les 3 réponses, 5 au plus ; le jour compte dès 5 réponses
 const partiel=()=>{const n=ses&&!ses.l&&!ses.parle&&ecran==="lecon"&&ses.rep||0;return{n,pts:Math.min(5,n/3|0),compte:n>=5}};
 const resteGarde=()=>{const{pts,compte}=partiel();return`Tu gardes les mots revus${pts?` et ${pts}&nbsp;point${pts>1?"s":""}`:""}.${compte&&S.jour<jour()?" Ta journée compte.":""}`};
@@ -713,16 +714,17 @@ function verdict(ok,bon,note,x,sel){
 const parlant=e=>["situ","trou","dia"].includes(e.k)||e.k==="qcm"&&e.sens==="fv",prononcer=t=>{taire();dire(aSon(t)?t:t.toLowerCase())};
 // À la validation : la bonne réponse, ou le vietnamien cité dans la question (« Em nhớ anh ») si les choix sont en français
 const aDire=e=>[e.bon,e.q.match(/«\s*(.+?)\s*»/)?.[1]].find(t=>t&&(aSon(t)||BAS[t.toLowerCase()]))||"";
+const presse=bs=>{const f=()=>bs.forEach(b=>b.setAttribute("aria-pressed",b.classList.contains("sel")));f();bs.forEach(b=>b.addEventListener("click",f))};
 function options(liste,bon,cb,rendu=esc,cls=""){
  setTimeout(()=>{let sel=null;const bs=[...app.querySelectorAll(".opt")];
-  bs.forEach((b,i)=>b.onclick=()=>{sel=liste[i];bs.forEach(c=>c.classList.toggle("sel",c===b));$("#ok").disabled=false;if(parlant(ses.file[0]))prononcer(liste[i])});
+  bs.forEach((b,i)=>b.onclick=()=>{sel=liste[i];bs.forEach(c=>c.classList.toggle("sel",c===b));$("#ok").disabled=false;if(parlant(ses.file[0]))prononcer(liste[i])});presse(bs);
   valider=()=>{if(sel===null)return;bs.forEach((b,i)=>{b.disabled=true;b.classList.remove("sel");if(liste[i]===bon)b.classList.add("bon");else if(liste[i]===sel)b.classList.add("faux")});cb(sel===bon,sel)}});
  return`<div class="choix ${cls}">${liste.map(o=>`<button class="opt">${rendu(o)}</button>`).join("")}</div>`}
 const aQui=x=>{if(!x.phr)return"";const f=x.fr;return/copine/.test(f)?"Ta copine":/grand-père/.test(f)?"Son grand-père":/homme un peu plus âgé/.test(f)?"Anh":/grand/.test(f)?"Sa grand-mère":/ses parents|son père/.test(f)?"Son père":/mère|aîné|famille/.test(f)?"Sa mère":/un peu plus âgé/.test(f)?"Au café":""};
 // Sans personnage, c'est Kè qui pose la question
 const enonce=(x,html)=>{const q=x&&aQui(x);return`<div class="a-qui">${q?visage(q):ke()}<div>${html}</div></div>`};
 function montrer(){
- ecran="lecon";const e=ses.file[0],x=e.x;valider=null;
+ ecran="lecon";ses.j??=jour();const e=ses.file[0],x=e.x;valider=null;
  const note=x?x.n:"";
  if(e.k==="carte"&&x.phr&&!e.vu&&aSon(x.vi)){cadre(`${tete("Écoute d'abord. Qu'est-ce que tu reconnais ?")}<div class="duo">${sons(x.vi)}</div>`,"Voir la phrase",true);valider=()=>{e.vu=1;montrer()};dire(x.vi);$("#ok").focus({preventScroll:true})}
  else if(e.k==="voix")exoVoix(x);
@@ -745,7 +747,7 @@ function montrer(){
   cadre(`<p class="consigne">Relie les paires</p><div class="choix deux">${cs.map(c=>`<button class="opt">${esc(c.t)}</button>`).join("")}</div>`,"Continuer");
   const bs=[...app.querySelectorAll(".opt")];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(z=>z.classList.remove("faux"));if(!cs[i].c)prononcer(cs[i].t);
    if(sel===null||cs[sel].c===cs[i].c){if(sel!==null)bs[sel].classList.remove("sel");sel=i;b.classList.add("sel");return}
-   bs[sel].classList.remove("sel");if(cs[sel].x===cs[i].x){[b,bs[sel]].forEach(z=>{z.disabled=true;z.classList.add("pris")});if(++n===g.length){$("#ok").disabled=false;valider=suite;$("#ok").focus({preventScroll:true})}}else{[b,bs[sel]].forEach(z=>z.classList.add("faux"));e.rates??=[];[cs[sel].x,cs[i].x].forEach(m=>{if(!e.rates.includes(cle(m))){e.rates.push(cle(m));ses.err++;noter(m,false)}});save();garder()}sel=null})}
+   bs[sel].classList.remove("sel");if(cs[sel].x===cs[i].x){[b,bs[sel]].forEach(z=>{z.disabled=true;z.classList.add("pris")});if(++n===g.length){$("#ok").disabled=false;valider=suite;$("#ok").focus({preventScroll:true})}}else{[b,bs[sel]].forEach(z=>z.classList.add("faux"));e.rates??=[];[cs[sel].x,cs[i].x].forEach(m=>{if(!e.rates.includes(cle(m))){e.rates.push(cle(m));ses.err++;noter(m,false)}});save();garder()}sel=null});presse(bs)}
  else if(e.k==="tcarte"){const t=TON[e.t];cadre(`<p class="consigne">Ton ${t.n}</p><div class="fiche">${courbe(e.t)}<p class="vi" lang="vi">${t.e}</p><p class="sens">${t.s}</p><p class="note">${t.d} Écoute, puis imite la mélodie à voix haute.</p><button class="son" data-ton="${e.t}">${ic("son")}Mélodie seule</button>${sons(t.v)}</div>`,"Continuer",true);valider=suite}
  else if(e.k==="toreille"){cadre(`<p class="consigne">Quelle mélodie entends-tu&nbsp;?</p><div class="ecoute"><button class="son" data-ton="${e.t}">${ic("son")}Écouter</button></div>`+options(e.o,e.t,ok=>verdict(ok,`ton ${TON[e.t].n}`,TON[e.t].d),k=>courbe(k)+`${TON[k].n}`,"deux")+`<p class="note">Pas de son ? Désactive le mode silencieux.</p>`);chanter(e.t)}
  else if(e.k==="tsigne"){const t=TON[e.t];cadre(`<p class="consigne">Quelle est la mélodie de :</p>${enonce(null,`<p class="vi" lang="vi">${t.e}</p>`)}`+options(e.o,e.t,ok=>{verdict(ok,`ton ${t.n}`,`${t.e} = ${t.s}. ${t.d}`);chanter(e.t)},k=>courbe(k)+TON[k].n,"deux"))}
@@ -823,7 +825,7 @@ function exoVoix(x){
  $("#ok").insertAdjacentHTML("beforebegin",`<p class="note" id="avis" style="flex:1 1 100%;margin:0"></p>`);$("#ok").insertAdjacentHTML("afterend",`<button class="btn micro" id="mic" style="flex:1 1 0;min-width:0;margin:0;padding:8px;font-size:16px"></button>`);
  const passe=()=>{$("#ok").textContent="Continuer";$("#ok").classList.remove("sec");$("#mic").classList.add("sec")};
  const res=(t,r)=>{$("#res").innerHTML=t?`<p>${esc(t)}</p>${petit(r)}`:""},avis=t=>{$("#avis").textContent=t;$("#avis").hidden=!t};
- const parEnr=()=>{avis("Enregistre-toi et compare. Ta voix reste sur cet appareil, effacée quand tu quittes l'exercice.");$("#mic").textContent="M'enregistrer";
+ const parEnr=()=>{avis((innerHeight>700?"Enregistre-toi et compare. ":"")+"Ta voix reste sur cet appareil, effacée quand tu quittes l'exercice.");$("#mic").textContent="M'enregistrer";
   $("#mic").onclick=e=>{if(!prise){res("");e.currentTarget.classList.remove("sec")}enregistrer(e.currentTarget,()=>{
    $("#res").innerHTML=`<button class="son" data-dire="${esc(x.vi)}" style="margin-top:0">${ic("son")}Modèle</button><button class="son" id="moi" style="margin-top:0">${ic("son")}Ma voix</button>`;
    $("#moi").onclick=()=>{taire();lecteur.src=maVoix;lecteur.defaultPlaybackRate=lecteur.playbackRate=1;lecteur.play().catch(e=>{if(e?.name!=="AbortError"&&$("#moi"))$("#res").insertAdjacentHTML("beforeend",`<p class="note">La réécoute n'a pas marché. Réessaie.</p>`)})};
@@ -894,7 +896,7 @@ function discuter(p){
  function envoi(t){t=t.trim().slice(0,300);if(!t||attend||faute)return;fil.push({moi:t});hist.push({role:"user",content:t});n++;$("#sa").value="";demander()}
  $("#env").onclick=()=>envoi($("#sa").value);$("#sa").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)envoi(e.target.value)};
  if(micro)$("#mic").onclick=e=>ecouter(e.currentTarget,l=>{$("#sa").value=l[0];$("#sa").focus()},t=>{$("#bas").insertAdjacentHTML("beforeend",`<p class="note">${esc(t)}</p>`)});
- $("#quit").onclick=()=>{stop?.abort();couper();if(n>=4){ses={l:null,parle:1,file:[],fait:0,err:0};fin()}else parler()};
+ $("#quit").onclick=()=>{stop?.abort();taire();if(n>=4){ses={l:null,parle:1,file:[],fait:0,err:0};fin()}else parler()};
  demander()}
 
 function fin(){
@@ -926,5 +928,7 @@ if(window.visualViewport){const vv=visualViewport,d=document.documentElement;let
  vv.addEventListener("resize",mesure);vv.addEventListener("scroll",mesure);document.addEventListener("focusout",()=>setTimeout(mesure,50))}
 accueil();relier();relierChat();
 </script>
+<script src="mots.js"></script>
+<script src="jeu-mots.js"></script>
 </body>
 </html>
