@@ -229,7 +229,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .groupe .a-qui{margin-bottom:16px}.groupe .note{margin-top:10px}
 .ecoute{display:flex;justify-content:center;align-items:flex-end;gap:16px}.ecoute .son{flex-direction:column;justify-content:center;gap:4px;margin:0;padding:0;width:100px;height:100px;border-radius:50%;font-size:14px;box-shadow:0 5px 0 #cf9408}.ecoute .son .ic{width:28px;height:28px}
 .ecoute .son:first-child{width:124px;height:124px;font-size:16px;box-shadow:0 6px 0 #cf9408,0 0 0 6px #fffaf0}.ecoute .son:first-child .ic{width:42px;height:42px}.ecoute .son:active{box-shadow:none}
-.ligne{align-content:flex-start;min-height:76px;background:#ffdc8c;border:2px dashed #c08a2e;border-radius:16px;padding:10px;margin-bottom:18px}.ligne:empty::before{content:"Touche les mots dans l'ordre.";color:var(--doux);font-size:16px;margin:auto}
+.ligne{align-content:flex-start;min-height:76px;background:#ffdc8c;border:2px dashed #c08a2e;border-radius:16px;padding:10px;margin-bottom:18px}.ligne:empty::before{content:"Touche ou glisse les mots.";color:var(--doux);font-size:16px;margin:auto}
 .mot.vide{background:#f3cf83;border-color:transparent;box-shadow:none;color:transparent;-webkit-user-select:none;user-select:none}
 .fiche.seul .vi{font-size:44px;line-height:1.25}
 .rep{font-size:21px;font-weight:800;line-height:1.35}.pied strong,.rep,.rf{display:block}.rf i{display:none}.pied .mel{gap:0 10px}.suitebonne{margin-left:6px}
@@ -304,6 +304,10 @@ dialog{box-sizing:border-box;max-width:min(388px,calc(100vw - 36px))}@media(max-
 @media(max-height:700px){.voix .fiche>.son{margin-bottom:6px}}
 /* DA v3-8 : consigne au milieu de la zone vide */
 .ligne:empty{align-content:center}
+/* Glisser un mot : le mot tenu suit le doigt, .place montre où il ira. Le doigt posé sur un mot ne fait pas défiler la page */
+button.mot:not(:disabled){touch-action:none;-webkit-touch-callout:none}
+.mot.tenu{position:fixed;left:0;top:0;margin:0;z-index:6;transition:none;cursor:grabbing;filter:none!important;box-shadow:0 10px 18px #3a1a0a59!important}
+.mot.place{background:#fffaf099;border:2px dashed var(--rouge);box-shadow:none;color:transparent;-webkit-user-select:none;user-select:none}
 /* Ke vivant 1 : il écoute et il parle */
 .k-parle,.k-oreille{display:none}.ke-parle .ke .k-parle{display:inline}.ke-parle .ke .k-bouche{display:none}.k-parle>g{transform-box:fill-box;transform-origin:50% 20%;animation:parle .34s ease-in-out infinite alternate}@keyframes parle{from{transform:scale(.8,.3)}45%{transform:scale(1.05,.8)}to{transform:scale(.9,1)}}
 #app:has(.micro.actif) .ke .k-oreille{display:inline}#app:has(.micro.actif) .ke .k-bras-d{display:none}#app:has(.micro.actif) .ke .k-tete{transform:rotate(7deg)}
@@ -760,6 +764,33 @@ const resteGarde=()=>{const{pts,compte}=partiel();return`Tu gardes les mots revu
 const sortir=()=>{taire();effacer();ses?.parle?parler():ses?.phr?carnet():accueil("ici");
  // Double appui sur « Quitter » : le deuxième tomberait sur un bouton de l'écran qui vient d'apparaître
  const t=performance.now(),avale=e=>{if(performance.now()-t<(window.ANTI??350)){e.stopPropagation();e.preventDefault()}};document.addEventListener("click",avale,true);setTimeout(()=>document.removeEventListener("click",avale,true),400)},appuyer=()=>{if(pret())valider?.()};
+// Glisser un mot de la phrase à remettre dans l'ordre. Sous 8 px, c'est un toucher : le clic habituel s'en charge.
+// fini(i,k) : k = nouvelle place du mot i dans la réponse, -1 = hors de la réponse, null = geste interrompu. finGeste() interrompt le geste en cours
+let finGeste=null;
+const glisser=(lg,bq,fini)=>{lg.onpointerdown=bq.onpointerdown=ev=>{
+ const el=ev.target.closest("button.mot");if(!el||el.disabled||ev.button||!ev.isPrimary||finGeste)return;
+ const i=+(el.dataset.a??el.dataset.r),arret=new AbortController,quand=(t,f,capture=false)=>document.addEventListener(t,f,{signal:arret.signal,capture}),q=z=>z.getBoundingClientRect();
+ let vol=null;
+ const stop=k=>{arret.abort();finGeste=null;if(!vol)return;
+  // Le clic qui suit parfois un glisser est avalé ; un nouvel appui ou 400 ms rendent la main
+  const avale=e=>{if(e.detail){e.stopPropagation();e.preventDefault()}},rendre=()=>{document.removeEventListener("click",avale,true);document.removeEventListener("pointerdown",rendre,true)};
+  document.addEventListener("click",avale,true);document.addEventListener("pointerdown",rendre,true);setTimeout(rendre,400);
+  lg.style.minHeight="";if(lg.isConnected)fini(i,k)};
+ // Le bouton touché reste dans la page jusqu'au bout : l'enlever couperait le geste sur iPhone
+ const partir=()=>{const a=q(el),mots=[...lg.querySelectorAll("[data-r]")].filter(b=>b!==el),trou=c=>{const s=document.createElement("span");s.className="mot "+c;s.ariaHidden="true";s.textContent=el.textContent;return s},place=trou("place");
+  lg.style.minHeight=q(lg).height+"px"; // une ligne de moins, même un instant, ferait sauter le défilement
+  if(el.dataset.a)el.before(trou("vide"));
+  el.style.width=a.width+"px";el.style.transform="none";el.classList.add("tenu");const o=q(el);
+  // Chaque place possible est mesurée une fois, lignes comprises ; la réponse garde sa plus grande hauteur, rien ne saute sous le doigt
+  let haut=0;place.style.cssText=`width:${a.width}px;height:${a.height}px`;const places=[...mots,null].map(m=>{lg.insertBefore(place,m);const l=q(lg),p=q(place);haut=Math.max(haut,l.height);return[p.left-l.left+p.width/2,p.top-l.top+p.height/2]});
+  place.remove();lg.style.minHeight=haut+"px";vol={a,o,mots,place,places,k:-1};try{el.setPointerCapture(ev.pointerId)}catch{}};
+ // Le mot tenu flotte 14 px plus haut que sa place, sinon il la cacherait
+ const suivre=(dx,dy)=>{const{a,o,mots,place,places}=vol,x=a.left+dx,y=a.top+dy,l=q(lg),cx=x+a.width/2-l.left,cy=y+a.height/2-l.top;el.style.transform=`translate(${x-o.left}px,${y-o.top-14}px)`;
+  let k=-1;if(cy>-8&&cy<l.height+8&&x<l.right&&x+a.width>l.left){const d=places.map(p=>Math.abs(p[0]-cx)+3*Math.abs(p[1]-cy));k=d.indexOf(Math.min(...d))}
+  if(k===vol.k)return;vol.k=k;if(k<0)place.remove();else lg.insertBefore(place,mots[k]||null)};
+ const bouge=e=>{if(e.pointerId!==ev.pointerId)return false;if(!el.isConnected||e.pointerType==="mouse"&&e.type==="pointermove"&&!e.buttons){stop(null);return false}
+  const dx=e.clientX-ev.clientX,dy=e.clientY-ev.clientY;if(!vol){if(Math.hypot(dx,dy)<8)return true;partir()}suivre(dx,dy);return true};
+ finGeste=()=>stop(null);quand("pointermove",bouge);quand("pointerup",e=>{if(bouge(e))stop(vol?vol.k:null)});quand("pointercancel",e=>{if(e.pointerId===ev.pointerId)stop(null)});quand("pointerdown",()=>stop(null),true)}};
 function cadre(html,btn="Vérifier",actif=false){
  const tot=ses.fait+reste(ses.file);
  app.innerHTML=`<div class="lecon"><div class="barre"><button id="quit" aria-label="Quitter la leçon">${ic("croix")}</button><div class="jauge" role="progressbar" aria-label="Avancement" aria-valuenow="${ses.fait}" aria-valuemax="${tot}"><i style="width:${ses.fait/tot*100}%"></i></div></div><div class="scene">${html}</div><div class="pied" id="pied"><div id="retour" role="status"></div><button class="btn" id="ok" ${actif?"":"disabled"}>${btn}</button></div></div>`;
@@ -821,7 +852,8 @@ function montrer(){
   cadre(`<p class="consigne">Traduis en vietnamien</p>${enonce(x,`<p class="enonce">${esc(x.fr)}</p>`)}<div class="ligne" id="lg" aria-label="Ta réponse"></div><div class="banque" id="bq"></div>`);
   const dessin=()=>{$("#lg").innerHTML=r.map(i=>`<button class="mot" data-r="${i}">${esc(e.m[i])}</button>`).join("");$("#bq").innerHTML=e.m.map((m,i)=>r.includes(i)?`<span class="mot vide" aria-hidden="true">${esc(m)}</span>`:`<button class="mot" data-a="${i}">${esc(m)}</button>`).join("");$("#ok").disabled=!r.length;
    app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{r.push(+b.dataset.a);dessin();prononcer(e.m[+b.dataset.a])});app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{r=r.filter(i=>i!==+b.dataset.r);dessin();taire()})};dessin();
-  valider=()=>{if(!r.length)return;app.querySelectorAll(".mot").forEach(b=>b.disabled=true);const rep=net(r.map(i=>e.m[i]).join(" "));verdict([x.vi,...x.alt,...(ADMIS[x.vi]||[])].some(v=>net(v)===rep),x.vi,note,x)}}
+  glisser($("#lg"),$("#bq"),(i,k)=>{const avant=r.includes(i);if(k!==null){r=r.filter(z=>z!==i);if(k>=0)r.splice(k,0,i)}dessin();if(k>=0&&k!==null&&!avant)prononcer(e.m[i]);else if(k===-1&&avant)taire()});
+  valider=()=>{finGeste?.();if(!r.length)return;app.querySelectorAll(".mot").forEach(b=>b.disabled=true);const rep=net(r.map(i=>e.m[i]).join(" "));verdict([x.vi,...x.alt,...(ADMIS[x.vi]||[])].some(v=>net(v)===rep),x.vi,note,x)}}
  else if(e.k==="ecrire"){
   cadre(`<p class="consigne">Écris en vietnamien</p><div class="groupe">${enonce(x,`<p class="enonce">${esc(x.fr)}</p>`)}<input class="saisie" id="sa" placeholder="Ta réponse" aria-label="Ta réponse" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><p class="note">Tu peux écrire sans les accents.</p></div>`);
   const s=$("#sa");s.focus();s.oninput=()=>$("#ok").disabled=!s.value.trim();
