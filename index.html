@@ -285,6 +285,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .btn:active:not(:disabled),.son:active,.opt:active:not(:disabled),.mot:active:not(:disabled),.barre button:active{transform:translateY(4px);box-shadow:0 0 0 transparent;filter:brightness(.94)}
 .onglets button{transition:transform .08s}.onglets button:active{transform:scale(.93)}.onglets [aria-current]{border-top-width:4px}
 .g:active{background:#ffe08a}
+.duo{display:flex;gap:8px}.duo .son{margin:14px 0 0;padding:8px 12px}
 textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
 .saisie::placeholder{color:#7a5a48;opacity:1}
 /* DA v3-4 : Écouter et Lentement côte à côte */
@@ -294,6 +295,8 @@ textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
 dialog{box-sizing:border-box;max-width:min(388px,calc(100vw - 36px))}@media(max-width:360px){dialog{padding:20px 14px}}
 /* DA v3-6 : lignes à déplier, de l'air sur deux lignes et sous le texte */
 .pli summary{box-sizing:border-box;padding:10px 0}.liste>.pli>p:last-child{margin-bottom:0;padding-bottom:16px}
+/* Petit écran, exercice à voix haute : « Écouter » en haut de la fiche, jamais sous la barre */
+@media(max-height:700px){.voix .fiche{display:flex;flex-wrap:wrap}.voix .fiche>*{flex:1 1 100%;min-width:0}.voix .fiche>.son{order:-1;flex:0 0 auto;margin:0 6px 12px 0}}
 /* DA v3-8 : consigne au milieu de la zone vide */
 .ligne:empty{align-content:center}
 </style>
@@ -339,18 +342,20 @@ const MOTS=L.flatMap(l=>l.w),PHR=L.flatMap(l=>l.p),TOUT=[...MOTS,...PHR],cle=x=>
 const CLE="da-vietnamien",vide=()=>({fait:{},srs:{},xp:0,serie:0,jour:"",libre:false});
 // Le mode « toutes les leçons ouvertes » choisi avant cette date est remis à zéro : il cachait la progression
 const SEUIL=1798722253223,propre=o=>{const r={...vide(),...(o&&typeof o==="object"&&typeof o.xp==="number"&&o.fait&&o.srs?o:{})};if((r.libreT||0)<SEUIL)r.libre=false;return r};
-let S=vide(),garde=true,distant=null,minuterie=0;
-try{S=propre(JSON.parse(localStorage.getItem(CLE)||"null"));localStorage.setItem(CLE,JSON.stringify(S))}catch{garde=false}
+let S=vide(),garde=true,distant=null,minuterie=0,ecrit="";
+try{S=propre(JSON.parse(localStorage.getItem(CLE)||"null"));localStorage.setItem(CLE,ecrit=JSON.stringify(S))}catch{garde=false}
 // Réunit deux appareils : on garde toutes les leçons faites et, pour chaque mot, l'état le plus récent
 function fusion(a,b){const srs={...a.srs};for(const k in b.srs)if(!srs[k]||(b.srs[k].t||0)>(srs[k].t||0))srs[k]=b.srs[k];
  const r=a.jour>=b.jour?a:b,o=r===a?b:a,n=j=>Date.parse(j)/864e5,dr=n(r.jour)-r.serie+1,d0=n(o.jour)-o.serie+1;
  const serie=o.jour&&n(o.jour)>=dr-1?n(r.jour)-Math.min(dr,d0)+1:r.serie,lib=(b.libreT||0)>(a.libreT||0)?b:a;return{...a,libre:lib.libre,libreT:lib.libreT||0,auj:!b.auj?.j||a.auj?.j>b.auj.j?a.auj:a.auj?.j===b.auj.j&&a.auj.n>b.auj.n?a.auj:b.auj,fait:Object.fromEntries([...new Set([...Object.keys(a.fait),...Object.keys(b.fait)])].map(k=>[k,Math.max(+a.fait[k]||0,+b.fait[k]||0)])),srs,xp:Math.max(a.xp,b.xp),jour:r.jour,serie}}
-function save(){try{localStorage.setItem(CLE,JSON.stringify(S))}catch{garde=false}
+// Un autre onglet a enregistré depuis notre dernière écriture : on réunit au lieu d'écraser
+function relire(){try{const v=localStorage.getItem(CLE);if(!v||v===ecrit)return false;S=fusion(S,propre(JSON.parse(v)));ecrit=v;return true}catch{return false}}
+function save(){relire();try{localStorage.setItem(CLE,ecrit=JSON.stringify(S))}catch{garde=false}
  if(distant){clearTimeout(minuterie);minuterie=setTimeout(()=>{minuterie=0;envoyer()},1500)}}
 let enCours=false,encore=false;
 async function envoyer(){if(enCours){encore=true;return}enCours=true;try{const v=await distant.get();if(v.exists)S=fusion(S,propre(JSON.parse(v.data().json)));await distant.set({json:JSON.stringify(S)});etatSync="ok"}catch{etatSync="erreur"}enCours=false;if(encore){encore=false;envoyer()}}
 let etatSync="local";
-document.addEventListener("visibilitychange",async()=>{if(document.hidden){lecteur.pause();ac?.close().catch(()=>{});ac=null}else chercherMaj();
+document.addEventListener("visibilitychange",async()=>{if(document.hidden){couper();lecteur.pause();ac?.close().catch(()=>{});ac=null}else{if(relire())rafraichir();chercherMaj()}
  if(!distant){if(!document.hidden&&ecran==="accueil"&&jourVu!==jour())accueil();return}
  if(document.hidden){if(minuterie){clearTimeout(minuterie);minuterie=0;envoyer()}return}
  try{const v=await distant.get();if(v.exists)S=fusion(S,propre(JSON.parse(v.data().json)))}catch{}rafraichir()});
@@ -376,7 +381,7 @@ const ICO={accueil:"leçons",parler:"parler",carnet:"phrases",regl:"reglages"};
 const entete=t=>`<header class="haut"><h1 class="nom titre">${t}</h1></header>`;
 const ONG=[["accueil","Leçons"],["parler","Parler"],["carnet","Phrases"],["regl","Réglages"]];
 const onglets=()=>`<nav class="onglets" aria-label="Navigation">${ONG.map(([k,t])=>`<button data-va="${k}" ${k===ecran?'aria-current="page"':""}>${ic(ICO[k])}${t}</button>`).join("")}</nav>`;
-const aller=k=>{const retour=k==="accueil"&&ecran!=="accueil";retenir();taire();if(retour)accueil("ici");else({accueil,parler,carnet,regl:reglages})[k]()};
+const aller=k=>{const retour=k==="accueil"&&ecran!=="accueil";retenir();taire();effacer();if(retour)accueil("ici");else({accueil,parler,carnet,regl:reglages})[k]()};
 const mel=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const nu=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
 const net=s=>s.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
@@ -385,7 +390,7 @@ const net=s=>s.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N} ]/gu,"").rep
 const SONS=window.AUDIO||{},lecteur=new Audio();lecteur.preservesPitch=true;
 const BAS=Object.fromEntries(Object.keys(SONS).map(k=>[k.toLowerCase(),k]));const aSon=t=>t in SONS;
 function dire(t,lent){t=aSon(t)?t:BAS[t];if(!t)return;couper();lecteur.src="data:audio/mpeg;base64,"+SONS[t];lecteur.defaultPlaybackRate=lecteur.playbackRate=lent?.6:1;lecteur.play().catch(()=>{})}
-const couper=()=>{if(reco){reco.voulu=true;reco.abort()}};
+const couper=()=>{if(reco){reco.voulu=true;reco.abort()}if(prise)lacher(prise)};
 const taire=()=>{couper();lecteur.pause();try{speechSynthesis.cancel()}catch{}};
 const voixTel=()=>{try{return speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))}catch{}};voixTel();
 function direTel(t){const v=voixTel();if(!v)return;taire();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.85;speechSynthesis.speak(u)}
@@ -667,8 +672,10 @@ let valider=null;
 const gagner=(n,compte=true)=>{S.auj={j:jour(),n:pointsJour()+n};S.xp+=n;if(compte&&S.jour<jour()){S.serie=S.jour===jour(-1)?S.serie+1:1;S.jour=jour()}save()};
 // Révision quittée en route : 1 point toutes les 3 réponses, 5 au plus ; le jour compte dès 5 réponses
 const partiel=()=>{const n=ses&&!ses.l&&!ses.parle&&ecran==="lecon"&&ses.rep||0;return{n,pts:Math.min(5,n/3|0),compte:n>=5}};
-const resteGarde=()=>{const{pts,compte}=partiel();return`Tu gardes les mots revus${pts?` et ${pts} point${pts>1?"s":""}`:""}.${compte&&S.jour<jour()?" Ta journée compte.":""}`};
-const sortir=()=>{taire();const q=partiel();if(q.pts)gagner(q.pts,q.compte);ses?.parle?parler():accueil("ici")},appuyer=()=>{if(pret())valider?.()};
+const resteGarde=()=>{const{pts,compte}=partiel();return`Tu gardes les mots revus${pts?` et ${pts}&nbsp;point${pts>1?"s":""}`:""}.${compte&&S.jour<jour()?" Ta journée compte.":""}`};
+const sortir=()=>{taire();effacer();const q=partiel();if(q.pts)gagner(q.pts,q.compte);ses?.parle?parler():accueil("ici");
+ // Double appui sur « Quitter » : le deuxième tomberait sur un bouton de l'écran qui vient d'apparaître
+ const t=performance.now(),avale=e=>{if(performance.now()-t<(window.ANTI??350)){e.stopPropagation();e.preventDefault()}};document.addEventListener("click",avale,true);setTimeout(()=>document.removeEventListener("click",avale,true),400)},appuyer=()=>{if(pret())valider?.()};
 function cadre(html,btn="Vérifier",actif=false){
  const tot=ses.fait+reste(ses.file);
  app.innerHTML=`<div class="lecon"><div class="barre"><button id="quit" aria-label="Quitter la leçon">${ic("croix")}</button><div class="jauge" role="progressbar" aria-label="Avancement" aria-valuenow="${ses.fait}" aria-valuemax="${tot}"><i style="width:${ses.fait/tot*100}%"></i></div></div><div class="scene">${html}</div><div class="pied" id="pied"><div id="retour" role="status"></div><button class="btn" id="ok" ${actif?"":"disabled"}>${btn}</button></div></div>`;
@@ -701,9 +708,14 @@ function verdict(ok,bon,note,x,sel){
  const[rv,rf]=bon.split(" = ");
  $("#retour").innerHTML=`<strong>${ok?bravo():"La bonne réponse :"}</strong>${ok?"":` <b class="rep">${esc(rv)}</b>${rf?`<span class="rf"><i> = </i>${esc(rf)}</span>`:""}`}${x?melodie(x.vi):""}${!ok&&sel?`<p class="choisi">${esc(choisi(e,sel))}</p>`:""}${note?`<p>${esc(note)}</p>`:""}`;
  $("#ok").textContent="Continuer";$("#ok").disabled=false;$("#ok").focus({preventScroll:true});valider=suite;montrerChoix();if(x)dire(x.vi)}
+// Toucher une réponse en vietnamien la prononce, sauf si l'entendre donne la réponse (« Qu'est-ce que tu entends ? », tons).
+// Dans « Que dis-tu ? », certains choix sont en français : sans son dans audio.js, ils restent muets
+const parlant=e=>["situ","trou","dia"].includes(e.k)||e.k==="qcm"&&e.sens==="fv",prononcer=t=>{taire();dire(aSon(t)?t:t.toLowerCase())};
+// À la validation : la bonne réponse, ou le vietnamien cité dans la question (« Em nhớ anh ») si les choix sont en français
+const aDire=e=>[e.bon,e.q.match(/«\s*(.+?)\s*»/)?.[1]].find(t=>t&&(aSon(t)||BAS[t.toLowerCase()]))||"";
 function options(liste,bon,cb,rendu=esc,cls=""){
  setTimeout(()=>{let sel=null;const bs=[...app.querySelectorAll(".opt")];
-  bs.forEach((b,i)=>b.onclick=()=>{sel=liste[i];bs.forEach(c=>c.classList.toggle("sel",c===b));$("#ok").disabled=false});
+  bs.forEach((b,i)=>b.onclick=()=>{sel=liste[i];bs.forEach(c=>c.classList.toggle("sel",c===b));$("#ok").disabled=false;if(parlant(ses.file[0]))prononcer(liste[i])});
   valider=()=>{if(sel===null)return;bs.forEach((b,i)=>{b.disabled=true;b.classList.remove("sel");if(liste[i]===bon)b.classList.add("bon");else if(liste[i]===sel)b.classList.add("faux")});cb(sel===bon,sel)}});
  return`<div class="choix ${cls}">${liste.map(o=>`<button class="opt">${rendu(o)}</button>`).join("")}</div>`}
 const aQui=x=>{if(!x.phr)return"";const f=x.fr;return/copine/.test(f)?"Ta copine":/grand-père/.test(f)?"Son grand-père":/homme un peu plus âgé/.test(f)?"Anh":/grand/.test(f)?"Sa grand-mère":/ses parents|son père/.test(f)?"Son père":/mère|aîné|famille/.test(f)?"Sa mère":/un peu plus âgé/.test(f)?"Au café":""};
@@ -712,18 +724,18 @@ const enonce=(x,html)=>{const q=x&&aQui(x);return`<div class="a-qui">${q?visage(
 function montrer(){
  ecran="lecon";const e=ses.file[0],x=e.x;valider=null;
  const note=x?x.n:"";
- if(e.k==="carte"&&x.phr&&!e.vu&&aSon(x.vi)){cadre(`${tete("Écoute d'abord. Qu'est-ce que tu reconnais ?")}${sons(x.vi)}`,"Voir la phrase",true);valider=()=>{e.vu=1;montrer()};dire(x.vi);$("#ok").focus({preventScroll:true})}
+ if(e.k==="carte"&&x.phr&&!e.vu&&aSon(x.vi)){cadre(`${tete("Écoute d'abord. Qu'est-ce que tu reconnais ?")}<div class="duo">${sons(x.vi)}</div>`,"Voir la phrase",true);valider=()=>{e.vu=1;montrer()};dire(x.vi);$("#ok").focus({preventScroll:true})}
  else if(e.k==="voix")exoVoix(x);
  else if(e.k==="carte"){cadre(`${tete(x.phr?"Nouvelle phrase":"Nouveau mot")}<div class="fiche${x.phr?"":" seul"}">${DESSINS.includes(x)?`<p class="image" aria-hidden="true">${IMAGES[x.vi]}</p>`:""}${x.phr?decode(x.vi):`<p class="vi" lang="vi">${esc(x.vi)}</p>`}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${x.n?`<p class="note">${esc(x.n)}</p>`:""}${sons(x.vi)}</div>`,"Continuer",true);valider=suite;dire(x.vi);$("#ok").focus({preventScroll:true})}
  else if(e.k==="qcm"){const son=e.sens==="ecoute",vf=e.sens==="vf";
   cadre(`<p class="consigne">${son?"Qu'est-ce que tu entends ?":vf?"Que veut dire :":"Comment dit-on :"}</p>${son?`<div class="ecoute">${sons(x.vi)}</div>`:enonce(x,`<p class="enonce">${esc(vf?x.vi:x.fr)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z)));if(son)dire(x.vi)}
  else if(e.k==="image"){cadre(`<p class="consigne">Quelle image va avec :</p>${enonce(null,`<p class="enonce" lang="vi">${esc(x.vi)}</p>${sons(x.vi)}`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,`${x.vi} = ${x.fr}`,note,x,z),o=>`<span class="gros">${o}</span>`,"deux"));dire(x.vi)}
  else if(e.k==="trou")cadre(`<p class="consigne">Complète : ${esc(x.fr)}</p>${enonce(x,`<p class="enonce" lang="vi">${esc(e.t)}</p>`)}`+options(e.o,e.bon,(ok,z)=>verdict(ok,x.vi,note,x,z)));
- else if(e.k==="situ")cadre(`<p class="consigne">Que dis-tu ?</p>${enonce(null,`<p class="enonce">${esc(e.q)}</p>`)}`+options(e.o,e.bon,ok=>verdict(ok,e.bon,e.y)));
+ else if(e.k==="situ")cadre(`<p class="consigne">Que dis-tu ?</p>${enonce(null,`<p class="enonce">${esc(e.q)}</p>`)}`+options(e.o,e.bon,ok=>{verdict(ok,e.bon,e.y);prononcer(aDire(e))}));
  else if(e.k==="ordre"){let r=[];
   cadre(`<p class="consigne">Traduis en vietnamien</p>${enonce(x,`<p class="enonce">${esc(x.fr)}</p>`)}<div class="ligne" id="lg" aria-label="Ta réponse"></div><div class="banque" id="bq"></div>`);
   const dessin=()=>{$("#lg").innerHTML=r.map(i=>`<button class="mot" data-r="${i}">${esc(e.m[i])}</button>`).join("");$("#bq").innerHTML=e.m.map((m,i)=>r.includes(i)?`<span class="mot vide" aria-hidden="true">${esc(m)}</span>`:`<button class="mot" data-a="${i}">${esc(m)}</button>`).join("");$("#ok").disabled=!r.length;
-   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{r.push(+b.dataset.a);dessin()});app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{r=r.filter(i=>i!==+b.dataset.r);dessin()})};dessin();
+   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{r.push(+b.dataset.a);dessin();prononcer(e.m[+b.dataset.a])});app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{r=r.filter(i=>i!==+b.dataset.r);dessin();taire()})};dessin();
   valider=()=>{if(!r.length)return;app.querySelectorAll(".mot").forEach(b=>b.disabled=true);const rep=net(r.map(i=>e.m[i]).join(" "));verdict([x.vi,...x.alt,...(ADMIS[x.vi]||[])].some(v=>net(v)===rep),x.vi,note,x)}}
  else if(e.k==="ecrire"){
   cadre(`<p class="consigne">Écris en vietnamien</p><div class="groupe">${enonce(x,`<p class="enonce">${esc(x.fr)}</p>`)}<input class="saisie" id="sa" placeholder="Ta réponse" aria-label="Ta réponse" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><p class="note">Tu peux écrire sans les accents.</p></div>`);
@@ -731,8 +743,8 @@ function montrer(){
   valider=()=>{if(!s.value.trim())return;s.disabled=true;const bons=[x.vi,...x.alt,...(ADMIS[x.vi]||[])],ok=bons.some(v=>nu(v)===nu(s.value)),pile=bons.some(v=>net(v)===net(s.value));verdict(ok,x.vi,(ok&&!pile?`Avec les accents : ${x.vi}. `:"")+note,x)}}
  else if(e.k==="paires"){const g=mel(e.w),d=mel(e.w),cs=g.flatMap((a,i)=>[{x:a,t:a.vi,c:0},{x:d[i],t:d[i].fr,c:1}]);let sel=null,n=0;
   cadre(`<p class="consigne">Relie les paires</p><div class="choix deux">${cs.map(c=>`<button class="opt">${esc(c.t)}</button>`).join("")}</div>`,"Continuer");
-  const bs=[...app.querySelectorAll(".opt")];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(z=>z.classList.remove("faux"));
-   if(sel===null||cs[sel].c===cs[i].c){if(sel!==null)bs[sel].classList.remove("sel");sel=i;b.classList.add("sel");if(!cs[i].c)dire(cs[i].t);return}
+  const bs=[...app.querySelectorAll(".opt")];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(z=>z.classList.remove("faux"));if(!cs[i].c)prononcer(cs[i].t);
+   if(sel===null||cs[sel].c===cs[i].c){if(sel!==null)bs[sel].classList.remove("sel");sel=i;b.classList.add("sel");return}
    bs[sel].classList.remove("sel");if(cs[sel].x===cs[i].x){[b,bs[sel]].forEach(z=>{z.disabled=true;z.classList.add("pris")});if(++n===g.length){$("#ok").disabled=false;valider=suite;$("#ok").focus({preventScroll:true})}}else{[b,bs[sel]].forEach(z=>z.classList.add("faux"));e.rates??=[];[cs[sel].x,cs[i].x].forEach(m=>{if(!e.rates.includes(cle(m))){e.rates.push(cle(m));ses.err++;noter(m,false)}});save();garder()}sel=null})}
  else if(e.k==="tcarte"){const t=TON[e.t];cadre(`<p class="consigne">Ton ${t.n}</p><div class="fiche">${courbe(e.t)}<p class="vi" lang="vi">${t.e}</p><p class="sens">${t.s}</p><p class="note">${t.d} Écoute, puis imite la mélodie à voix haute.</p><button class="son" data-ton="${e.t}">${ic("son")}Mélodie seule</button>${sons(t.v)}</div>`,"Continuer",true);valider=suite}
  else if(e.k==="toreille"){cadre(`<p class="consigne">Quelle mélodie entends-tu&nbsp;?</p><div class="ecoute"><button class="son" data-ton="${e.t}">${ic("son")}Écouter</button></div>`+options(e.o,e.t,ok=>verdict(ok,`ton ${TON[e.t].n}`,TON[e.t].d),k=>courbe(k)+`${TON[k].n}`,"deux")+`<p class="note">Pas de son ? Désactive le mode silencieux.</p>`);chanter(e.t)}
@@ -748,19 +760,49 @@ function montrer(){
 }
 // ---------- Parler
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let micro=false,reco=null;try{micro=!!SR&&localStorage.getItem("da-micro")==="1"}catch{}
-const retenirMicro=v=>{micro=v;try{localStorage.setItem("da-micro",v?"1":"0")}catch{}};
-const PANNE={"not-allowed":installee?"Le micro n'est pas autorisé. Si tu viens de l'accepter, réessaie. Sinon, vérifie le micro et la dictée dans les réglages de l'iPhone. Tu peux continuer à répéter sans vérification.":"Le micro n'est pas autorisé. Si tu viens de l'accepter, réessaie. Sinon, ouvre la page dans Safari et autorise le micro et la dictée.","service-not-allowed":"La dictée est coupée sur cet appareil. Sur iPhone : Réglages, Général, Clavier, Activer Dictée.","audio-capture":"Aucun micro trouvé sur cet appareil.","no-speech":"Je n'ai rien entendu. Rapproche-toi du micro et réessaie.",network:"La reconnaissance vocale a besoin d'internet. Vérifie ta connexion.","language-not-supported":"Cet appareil ne reconnaît pas le vietnamien."};
+const ENR=!!(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia);
+// da-micro : absent ou "0" = pas activé (ou refusé par le navigateur), on propose ; "1" = actif ; "non" = coupé exprès dans l'onglet Parler
+// da-dictee : "1" = la dictée a déjà réussi sur cet appareil ; "0" = elle a échoué, on propose de s'enregistrer ; absent = jamais essayée
+let micro=false,coupe=false,reco=null,sansSR=false,reussie=false,ratees=0;try{const v=localStorage.getItem("da-micro"),d=localStorage.getItem("da-dictee");micro=!!SR&&v==="1";coupe=v==="non";sansSR=!!SR&&ENR&&d==="0";reussie=d==="1"||micro&&d!=="0"}catch{}
+const noterDictee=ok=>{sansSR=!ok;reussie=ok;ratees=0;try{localStorage.setItem("da-dictee",ok?"1":"0")}catch{}};
+// Dictée ratée : faut-il passer à l'enregistrement ? Jamais réussie : dès le premier échec. Déjà réussie : au deuxième.
+// Une panne d'internet ne vaut que pour cet exercice, elle n'est jamais retenue
+const passerEnr=c=>{if(!ENR||c==="audio-capture")return false;if(c==="network")return true;if(++ratees<2&&reussie&&!/service|language/.test(c))return false;noterDictee(false);return true};
+const petit=r=>r?`<p class="note" style="margin-top:4px;font-size:13px">${esc(r)}</p>`:"",CONSEIL="Tu pourras réessayer la dictée dans l'onglet Parler.";
+// Un double appui n'arrête pas l'écoute à peine commencée
+let tape=0;const double=()=>performance.now()-tape<(window.ANTI??350);
+const couperMicro=()=>{couper();micro=false;coupe=true;try{localStorage.setItem("da-micro","non")}catch{}};
+// Sans reconnaissance : s'enregistrer et se réécouter. La prise reste en mémoire, jamais sauvegardée ni envoyée
+let prise=null,maVoix="";
+const effacer=()=>{if(!maVoix)return;if(lecteur.src===maVoix){lecteur.pause();lecteur.removeAttribute("src")}URL.revokeObjectURL(maVoix);maVoix=""};
+const lacher=p=>{clearTimeout(p.t);p.flux?.getTracks().forEach(t=>t.stop());if(prise===p)prise=null;p.b.classList.remove("actif");p.b.textContent=p.txt;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}};
+function enregistrer(b,ok,rate){
+ if(prise){if(prise.rec?.state==="recording"&&!double())prise.rec.stop();return}
+ tape=performance.now(); taire();effacer();try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch{}
+ const p=prise={b,txt:b.textContent};b.textContent="Autorise le micro…";
+ navigator.mediaDevices.getUserMedia({audio:true}).then(flux=>{
+  if(prise!==p)return flux.getTracks().forEach(t=>t.stop()); // parti avant d'avoir répondu à la demande
+  p.flux=flux;const r=new MediaRecorder(flux),bouts=[]; // format du navigateur : mp4 sur Safari, webm sur Chrome
+  r.ondataavailable=e=>{if(e.data?.size)bouts.push(e.data)};
+  r.onerror=()=>{if(prise===p){lacher(p);rate("")}};
+  r.onstop=()=>{if(prise!==p)return;lacher(p);if(!bouts.length)return rate("");maVoix=URL.createObjectURL(new Blob(bouts,{type:r.mimeType||bouts[0].type}));ok()};
+  r.start();p.rec=r;p.t=setTimeout(()=>{if(r.state==="recording")r.stop()},10000);b.classList.add("actif");b.textContent="Touche pour finir"
+ }).catch(e=>{if(prise!==p)return;lacher(p);rate(e?.name||"")})}
+const PANNE_ENR=n=>/NotAllowed|Security/.test(n)?"Le micro n'est pas autorisé. Si tu viens de l'accepter, réessaie. Sinon, autorise-le dans les réglages. Tu peux aussi répéter sans t'enregistrer.":/NotFound|Overconstrained/.test(n)?"Aucun micro trouvé sur cet appareil. Tu peux répéter sans t'enregistrer.":"L'enregistrement n'a pas marché. Réessaie, ou répète sans t'enregistrer.";
+const retenirMicro=v=>{micro=v;coupe=false;try{localStorage.setItem("da-micro",v?"1":"0")}catch{}};
+const PANNE={"not-allowed":installee?"Le micro n'est pas autorisé. Si tu viens de l'accepter, réessaie. Sinon, vérifie le micro et la dictée dans les réglages de l'iPhone. Tu peux continuer à répéter sans vérification.":"Le micro n'est pas autorisé. Si tu viens de l'accepter, réessaie. Sinon, ouvre la page dans Safari et autorise le micro et la dictée.","service-not-allowed":"La dictée est coupée sur cet appareil. Sur iPhone : Réglages, Général, Clavier, Activer Dictée.","audio-capture":"Aucun micro trouvé sur cet appareil.","no-speech":"Je n'ai rien entendu. Rapproche-toi du micro et réessaie.",vide:"Je n'ai rien entendu. Rapproche-toi du micro et réessaie.",network:"La reconnaissance vocale a besoin d'internet. Vérifie ta connexion.","language-not-supported":"Cet appareil ne reconnaît pas le vietnamien."};
 const ECOUTE="J'écoute… touche pour finir";
 function ecouter(b,ok,rate){
- if(reco){reco.stop();return}
- taire();try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch{}
- const r=reco=new SR(),txt=b.textContent;let fini=false;r.lang="vi-VN";r.maxAlternatives=5;r.interimResults=false;
- const stop=setTimeout(()=>r.stop(),9000),bout=()=>{clearTimeout(stop);if(reco===r)reco=null;b.classList.remove("actif");if(b.textContent===ECOUTE)b.textContent=txt;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}};
+ if(reco){if(!double())reco.stop();return}
+ tape=performance.now();
+ // « auto » : forcer « play-and-record » rendrait la dictée sourde sur iOS 27 (WebKit 321436)
+ taire();try{if(navigator.audioSession)navigator.audioSession.type="auto"}catch{}
+ const r=reco=new SR(),txt=b.textContent;let fini=false,ouvert="",mot="";const t0=Date.now();r.onaudiostart=()=>{ouvert=", micro ouvert"};r.onspeechstart=()=>{ouvert=", voix détectée"};r.lang="vi-VN";r.maxAlternatives=5;r.interimResults=false;
+ const stop=setTimeout(()=>r.stop(),9000),sourd=setTimeout(()=>{if(reco===r){bout();echec("muet");try{r.abort()}catch{}}},15000),bout=()=>{clearTimeout(stop);clearTimeout(sourd);if(reco===r)reco=null;b.classList.remove("actif");if(b.textContent===ECOUTE)b.textContent=txt;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}};
  b.classList.add("actif");b.textContent=ECOUTE;
- const echec=c=>{if(fini)return;fini=true;if(r.voulu)return;if(/not-allowed/.test(c))retenirMicro(false);if(b.isConnected)rate(PANNE[c]||"La reconnaissance vocale n'a pas marché. Réessaie.")};
- r.onresult=ev=>{if(fini)return;fini=true;retenirMicro(true);if(b.isConnected)ok([...ev.results[0]].map(a=>a.transcript))};
- r.onerror=ev=>echec(ev.error);r.onend=()=>{bout();echec("no-speech")};
+ const echec=c=>{if(fini)return;fini=true;if(r.voulu)return;if(/not-allowed/.test(c))retenirMicro(false);if(b.isConnected)rate(PANNE[c]||"La reconnaissance vocale n'a pas marché. Réessaie.",c,`Raison du téléphone : ${{muet:"aucune réponse",vide:"fin sans résultat"}[c]||c||"erreur inconnue"}${mot} (${Math.round((Date.now()-t0)/1000)}\u00a0s${ouvert}${navigator.userAgent.match(/ Version\/([\d.]+)/)?", Safari "+RegExp.$1:""})`)};
+ r.onresult=ev=>{if(fini)return;fini=true;noterDictee(true);retenirMicro(true);if(b.isConnected)ok([...ev.results[0]].map(a=>a.transcript))};
+ r.onerror=ev=>{mot=ev.message?", "+String(ev.message).slice(0,80):"";echec(ev.error)};r.onend=()=>{bout();echec("vide")};
  try{r.start()}catch{bout();echec("")}}
 const CHIFFRES={1:"một",2:"hai",3:"ba",4:"bốn",5:"năm",6:"sáu",7:"bảy",8:"tám",9:"chín",10:"mười",11:"mười một",20:"hai mươi",21:"hai mươi mốt",50:"năm mươi","50000":"năm mươi ngàn"},PAREIL={"hông":"không","hổng":"không","cám":"cảm","nhé":"nha","vào":"vô","nghìn":"ngàn"};
 const entendu=s=>net(s.replace(/(\d)[.,](?=\d{3})/g,"$1").replace(/\d+/g,n=>CHIFFRES[n]||n)).split(" ").filter(Boolean).map(w=>PAREIL[w]||w);
@@ -772,12 +814,29 @@ function comparer(vi,dit){const a=vi.split(/\s+/),A=a.map(w=>entendu(w)[0]||""),
  const n=A.map(()=>0);let i=0,j=0;while(i<A.length&&j<B.length){const s=v(A[i],B[j]);if(s&&T[i][j]===T[i+1][j+1]+s){n[i]=s;i++;j++}else if(T[i][j]===T[i+1][j])i++;else j++}
  a.forEach((w,k)=>{if(/^(An|Lan)\b/.test(w))n[k]=1});return{a,n,part:n.reduce((x,y)=>x+y,0)/n.length}}
 function exoVoix(x){
- cadre(`${tete("À toi de le dire à voix haute")}<div class="fiche">${decode(x.vi)}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${sons(x.vi)}</div>${micro?`<button class="btn micro" id="mic" style="margin-top:18px;width:100%">Parler</button>`:`<p class="note">Écoute, puis répète deux ou trois fois en suivant la mélodie.${SR?" Active le micro dans l'onglet Parler pour que le téléphone vérifie.":""}</p>`}<div id="res" role="status" style="margin-top:18px"></div>`,micro?"Passer":"Je l'ai dit",true);
- valider=()=>{couper();suite()};dire(x.vi);
- if(micro)$("#mic").onclick=e=>ecouter(e.currentTarget,l=>{
+ effacer();
+ const parle=!coupe&&(ENR||SR&&!sansSR);
+ cadre(`${tete("À toi de le dire à voix haute")}<div class="fiche">${decode(x.vi)}${melodie(x.vi)}<p class="sens">${esc(x.fr)}</p>${sons(x.vi)}</div><p class="note">Écoute, puis répète deux ou trois fois en suivant la mélodie.${coupe&&(SR||ENR)?" Le micro est coupé. Tu peux le remettre dans l'onglet Parler.":""}</p><div id="res" role="status" style="margin-top:18px"></div>`,parle?"Passer":"Je l'ai dit",true);
+ valider=()=>{couper();effacer();suite()};dire(x.vi);if(!parle)return;
+ // Dans la barre du bas, le bouton reste visible même sous une longue phrase
+ $(".lecon").classList.add("voix");$("#ok").classList.add("sec");$("#ok").style.cssText="flex:0 0 auto;min-width:0;margin:0";
+ $("#ok").insertAdjacentHTML("beforebegin",`<p class="note" id="avis" style="flex:1 1 100%;margin:0"></p>`);$("#ok").insertAdjacentHTML("afterend",`<button class="btn micro" id="mic" style="flex:1 1 0;min-width:0;margin:0;padding:8px;font-size:16px"></button>`);
+ const passe=()=>{$("#ok").textContent="Continuer";$("#ok").classList.remove("sec");$("#mic").classList.add("sec")};
+ const res=(t,r)=>{$("#res").innerHTML=t?`<p>${esc(t)}</p>${petit(r)}`:""},avis=t=>{$("#avis").textContent=t;$("#avis").hidden=!t};
+ const parEnr=()=>{avis("Enregistre-toi et compare. Ta voix reste sur cet appareil, effacée quand tu quittes l'exercice.");$("#mic").textContent="M'enregistrer";
+  $("#mic").onclick=e=>{if(!prise){res("");e.currentTarget.classList.remove("sec")}enregistrer(e.currentTarget,()=>{
+   $("#res").innerHTML=`<button class="son" data-dire="${esc(x.vi)}" style="margin-top:0">${ic("son")}Modèle</button><button class="son" id="moi" style="margin-top:0">${ic("son")}Ma voix</button>`;
+   $("#moi").onclick=()=>{taire();lecteur.src=maVoix;lecteur.defaultPlaybackRate=lecteur.playbackRate=1;lecteur.play().catch(e=>{if(e?.name!=="AbortError"&&$("#moi"))$("#res").insertAdjacentHTML("beforeend",`<p class="note">La réécoute n'a pas marché. Réessaie.</p>`)})};
+   $("#mic").textContent="Refaire";avis("");passe();voir()},n=>{res(PANNE_ENR(n));$("#mic").textContent="Réessayer";voir()})}};
+ const voir=()=>{const d=$("#res").getBoundingClientRect().bottom+10-$(".pied").getBoundingClientRect().top;if(d>0)scrollBy(0,d)};
+ if(!SR||sansSR)return parEnr();
+ avis(micro?"":"Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).");$("#mic").textContent="Parler";
+ $("#mic").onclick=e=>{e.currentTarget.classList.remove("sec");ecouter(e.currentTarget,l=>{avis("");
   const m=l.map(d=>({d,...comparer(x.vi,d)})).sort((a,b)=>b.part-a.part)[0],nt=m.n.some(v=>v===.5);
   $("#res").innerHTML=`<p class="dit" lang="vi">${m.a.map((w,i)=>`<span class="${m.n[i]===1?"oui":m.n[i]?"ton":"non"}">${esc(w)}</span>`).join(" ")}</p><p><b>${m.part===1?"Đúng rồi ! Le téléphone a tout compris.":m.part>=.6?"Presque. Réessaie les mots marqués.":"Pas encore. Réécoute lentement, puis réessaie."}</b></p>${nt?`<p class="note" style="margin-top:4px">Souligné : la bonne syllabe, mais entendue avec un autre ton.</p>`:""}<p class="note" style="margin-top:4px">Entendu : ${esc(m.d)}</p>`;
-  $("#mic").textContent="Réessayer";$("#ok").textContent="Continuer"},t=>{$("#res").innerHTML=`<p>${esc(t)}</p>`})}
+  $("#mic").textContent="Réessayer";passe();voir()},(t,c,r)=>{
+  if(passerEnr(c)){parEnr();res((c==="network"?"La vérification a besoin d'internet.":/^not-allowed/.test(c)?"Le micro n'est pas autorisé pour la dictée.":/no-speech|vide|muet|aborted/.test(c)?"Le téléphone n'a rien reconnu.":"La vérification ne marche pas ici.")+" Tu peux t'enregistrer à la place."+(c==="network"?"":" "+CONSEIL),r)}
+  else{res(t,r);$("#mic").textContent="Réessayer"}voir()})}}
 
 let SAMPLE=null,sampleVu=false;
 async function relierChat(){try{SAMPLE=await window.claude?.use?.("sample")||null}catch{}sampleVu=true;if(ecran==="parler")parler(scrollY)}
@@ -789,16 +848,21 @@ const PERSOS=[
  {n:"Sa grand-mère",d:"Elle prend de tes nouvelles",moi:"con",lui:"bà",r:"la grand-mère maternelle de sa copine, très douce, aux phrases très courtes. Elle se dit bà et l'appelle con"},
  {n:"Au café",d:"Tu commandes à Saïgon",moi:"em",lui:"chị",r:"la serveuse d'un café de Saïgon, un peu plus âgée que lui. Elle se dit chị et l'appelle em"}];
 function parler(y=0){
- ecran="parler";ses=null;
+ ecran="parler";ses=null;effacer();const enr=ENR&&(!SR||sansSR);
  const appris=L.filter(l=>S.fait[l.id]).flatMap(l=>l.p);
  app.innerHTML=`<div class="page">${entete("Parler")}
  <section class="vedette"><div><h2>Répète après&nbsp;Kè</h2><p>Huit phrases ${appris.length?"que tu connais":"pour débuter"}, à dire à voix haute.</p><button class="btn" id="rep">Commencer</button></div>${ke()}</section>
  <section class="partie"><h2>Discuter</h2><p>Claude joue le rôle et corrige tes phrases. Ça compte dans l'utilisation de ton compte Claude.</p>${SAMPLE?`<div class="carte liste">${PERSOS.map((p,i)=>`<button class="perso" data-p="${i}">${visage(p.n)}<span>${p.n}<small>${p.d}</small></span>${CHEVRON}</button>`).join("")}</div>`:`<div class="bande"><span class="faces">${PERSOS.map(p=>visage(p.n)).join("")}</span>${seule?`<a class="btn sec" href="${PAGE}" target="_blank" rel="noopener">Ouvrir sur la page Claude</a>`:`<p><b>${sampleVu?"La conversation n'est pas disponible ici. Ouvre la page dans Safari, connecté à ton compte Claude.":"Connexion en cours…"}</b></p>`}</div>`}</section>
- <section class="partie"><div class="titre-etat"><h2>Le micro</h2><span class="etat${micro?" oui":""}">${!SR?"Indisponible ici":micro?"Actif":"Coupé"}</span></div><p>${!SR?`${installee?"L'appli installée ne peut pas écouter ici.":"Ce navigateur ne sait pas écouter. Essaie dans Safari."} Tu peux répéter sans vérification.`:micro?"Le téléphone vérifie ce que tu dis.":"Touche le bouton, accepte le micro, puis dis « xin chào ». Si la page se recharge, reviens ici et réessaie."}</p>${SR?`<button class="btn sec micro" id="essai">${micro?"Tester le micro":"Activer le micro"}</button>`:""}<p id="em" role="status"></p>
+ <section class="partie"><div class="titre-etat"><h2>Le micro</h2><span class="etat${micro?" oui":""}">${!SR&&!ENR?"Indisponible ici":coupe?"Coupé":enr?"Enregistrement":micro?"Actif":"À activer"}</span></div><p>${enr?coupe?"Les exercices ne te proposent plus de t'enregistrer.":`${SR?"La dictée n'a pas marché sur ce téléphone.":"Le téléphone ne peut pas vérifier ici."} Dans les exercices, tu peux t'enregistrer et comparer à l'oreille.`:!SR?`${installee?"L'appli installée ne peut pas écouter ici.":"Ce navigateur ne sait pas écouter. Essaie dans Safari."} Tu peux répéter sans vérification.`:micro?"Le téléphone vérifie ce que tu dis.":"Touche le bouton, accepte le micro, puis dis « xin chào ». Si la page se recharge, reviens ici et réessaie."}</p>${enr&&!coupe?`<button class="btn sec micro" id="enr">M'enregistrer</button> `:""}${SR?`<button class="btn sec micro" id="essai"${enr&&!coupe?' style="margin-top:12px"':""}>${coupe?"Remettre le micro":sansSR?"Réessayer la dictée":micro?"Tester le micro":"Activer le micro"}</button> `:""}${ENR&&!enr&&!coupe?`<button class="btn sec micro" id="enr" style="margin-top:12px">M'enregistrer</button> `:""}${(SR||ENR)&&!(SR&&coupe)?`<button class="btn sec" id="coupe" style="margin-top:12px">${coupe?"Remettre le micro":"Couper le micro"}</button>`:""}<div id="em" role="status"></div>
  ${SR?`<details class="pli"${micro?"":" open"}><summary>Ce qu'il faut savoir${CHEVRON}</summary><p>Ta voix est transcrite par la dictée de ton navigateur (Apple sur iPhone).</p><p>Le téléphone devine parfois un mot grâce au reste de la phrase. Le vrai test, c'est l'oreille de ta copine.</p></details>`:""}</section></div>${onglets()}`;
  $("#rep").onclick=()=>{const v=mel(appris.length?appris:L.slice(0,3).flatMap(l=>l.p)).slice(0,8);ses={l:null,parle:1,file:v.map(x=>({k:"voix",x})),fait:0,err:0};montrer()};
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>discuter(PERSOS[b.dataset.p]));
- if($("#essai"))$("#essai").onclick=e=>ecouter(e.currentTarget,l=>{$("#em").textContent="Ça marche. J'ai entendu : "+l[0]},t=>{$("#em").textContent=t});
+ if($("#coupe"))$("#coupe").onclick=()=>{if(coupe)retenirMicro(false);else couperMicro();parler(scrollY)};
+ const bilan=(t,c,r)=>{const e=c!=null&&passerEnr(c);parler(scrollY);$("#em").innerHTML=`<p>${esc(e&&c!=="network"?(/^not-allowed/.test(c)?t:"La dictée n'a pas marché.")+" Touche «\u00a0M'enregistrer\u00a0» pour voir si le micro t'entend.":t)}</p>${petit(r)}`;const d=$("#em").getBoundingClientRect().bottom+10-$(".onglets").getBoundingClientRect().top;if(d>0)scrollBy(0,d)};
+ // S'enregistrer et se réécouter : dit si le micro lui-même marche, même quand la dictée est en panne
+ if($("#enr"))$("#enr").onclick=e=>{const b=e.currentTarget;if(!prise)$("#em").innerHTML="";enregistrer(b,()=>{b.textContent="Refaire";$("#em").innerHTML=`<button class="son" id="moi" style="margin-top:0">${ic("son")}Ma voix</button><p class="note" style="margin-top:8px">Si tu t'entends, le micro marche. Ta voix reste sur cet appareil, effacée quand tu quittes cet écran.</p>`;
+  $("#moi").onclick=()=>{taire();lecteur.src=maVoix;lecteur.defaultPlaybackRate=lecteur.playbackRate=1;lecteur.play().catch(e=>{if(e?.name!=="AbortError"&&$("#em"))$("#em").insertAdjacentHTML("beforeend",`<p class="note">La réécoute n'a pas marché. Réessaie.</p>`)})}},n=>{$("#em").innerHTML=`<p>${esc(PANNE_ENR(n))}</p>${petit(n?"Raison du téléphone : "+n:"")}`;b.textContent="Réessayer"})};
+ if($("#essai"))$("#essai").onclick=e=>{if(coupe)retenirMicro(false);ecouter(e.currentTarget,l=>bilan("Ça marche. J'ai entendu : "+l[0]),bilan)};
  scrollTo(0,y)}
 
 const consigneChat=p=>{const vus=L.filter(l=>S.fait[l.id]),m=[...new Set((vus.length?vus:L.slice(0,3)).flatMap(l=>[...l.w,...l.p]).map(x=>x.vi))].slice(-160);
@@ -811,7 +875,7 @@ Réponds uniquement avec un objet JSON, sans texte autour :
 function lireRep(t){const o=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));if(typeof o.vi!=="string"||!o.vi.trim())throw 0;
  const s=v=>typeof v==="string"?v:"";return{vi:s(o.vi),fr:s(o.fr),mots:(Array.isArray(o.mots)?o.mots:[]).filter(m=>Array.isArray(m)&&s(m[0])&&s(m[1])),corr:o.correction&&s(o.correction.vi)?{vi:s(o.correction.vi),pq:s(o.correction.pourquoi)}:null,idees:(Array.isArray(o.idees)?o.idees:[]).filter(i=>i&&s(i.vi)).map(i=>({vi:i.vi,fr:s(i.fr)})).slice(0,3)}}
 function discuter(p){
- ecran="chat";const fil=[],hist=[{role:"user",content:consigneChat(p)+"\n\nCommence la conversation."}];let attend=false,faute="",n=0,stop=null;
+ ecran="chat";taire();effacer();const fil=[],hist=[{role:"user",content:consigneChat(p)+"\n\nCommence la conversation."}];let attend=false,faute="",n=0,stop=null;
  app.innerHTML=`<div class="lecon"><div class="barre"><button id="quit" aria-label="Finir la conversation">${ic("croix")}</button>${visage(p.n)}<b>${p.n}</b></div><div class="scene"><div class="fil" id="fil" aria-live="polite"></div><div id="bas"></div></div><div class="pied"><div class="envoi">${micro?`<button class="son micro" id="mic">Parler</button>`:""}<input class="saisie" id="sa" aria-label="Ton message" placeholder="Écris, même sans accents" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="btn" id="env">Envoyer</button></div></div></div>`;
  const ici=()=>ecran==="chat"&&$("#fil");
  const dico=m=>new Map([...DICO,...m.map(([a,b])=>[a.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N} ]/gu,"").trim(),b])]);
