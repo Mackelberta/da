@@ -45,7 +45,7 @@ button,.onglets,.barre,.chemin{-webkit-user-select:none;user-select:none}
 .haut::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--rouge)}
 .stat{display:inline-flex;align-items:center;gap:5px}.stat svg{width:22px;height:24px}
 .but{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}.but .jauge{background:var(--ombre);height:14px;border-radius:7px}.but .jauge i{background:var(--ocre);border-radius:7px}
-.accroche{display:flex;align-items:flex-end;gap:14px;margin:16px 0 18px}.ke{flex:none;width:116px;height:auto;display:block}.ke.petit{width:78px}
+.accroche{display:flex;align-items:flex-end;gap:14px;margin:16px 0 18px}.ke{flex:none;width:116px;height:auto;display:block;overflow:visible}.ke.petit{width:78px}
 .dit-ke{position:relative;background:var(--clair);border-radius:18px;padding:12px 16px;font-weight:600;margin-bottom:26px}
 .dit-ke::before{content:"";position:absolute;left:-9px;bottom:16px;border:9px solid transparent;border-right-color:var(--clair);border-left:0}
 .tete{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}.tete .dit-ke{margin-bottom:12px}.tete .consigne{margin:0}
@@ -297,6 +297,11 @@ textarea{font:inherit;color:inherit}.envoi .son{justify-content:center}
 @media(max-width:360px){.fiche .son{font-size:16px;gap:5px;padding:8px 9px;margin-right:6px}.fiche .son .ic{width:20px;height:20px}}
 /* DA v3-5 : la fenêtre « Quitter » garde une marge sur petit écran */
 dialog{box-sizing:border-box;max-width:min(388px,calc(100vw - 36px))}@media(max-width:360px){dialog{padding:20px 14px}}
+/* Donner mon avis : la fenêtre se range au-dessus du clavier */
+.donner{display:block;margin:0 auto 20px}.regl .donner{margin:0;width:100%}
+#avis{width:388px;max-height:calc(100% - 36px);overflow:auto;overscroll-behavior:contain}#avis h2{margin:0 0 10px;font-size:22px;font-weight:800;line-height:1.25}#avis label{display:block;font-weight:700;margin-bottom:10px}#avis .saisie{display:block;font-size:18px;padding:10px 12px;margin-top:4px;font-weight:500}#avis textarea{resize:none;height:130px}#avis p{margin:0;font-size:15px;line-height:1.4;color:var(--doux);overflow-wrap:anywhere}#avis p.merci{font-size:18px;font-weight:600;color:var(--encre)}#avis div{margin:12px 0 0}
+@media(max-height:620px){#avis textarea{height:92px}#avis div{grid-template-columns:1fr 1fr}}
+#avis.serree{padding-top:12px;padding-bottom:0;scroll-padding-bottom:74px}#avis.serree h2{font-size:18px;margin-bottom:4px}#avis.serree textarea{height:76px}#avis.serree label{margin-bottom:6px}#avis.serree div{grid-template-columns:1fr 1fr;margin:0;padding:8px 0 14px;position:sticky;bottom:0;background:var(--clair)}#avis.serree .btn{padding:10px 8px;margin:0}
 /* DA v3-6 : lignes à déplier, de l'air sur deux lignes et sous le texte */
 .pli summary{box-sizing:border-box;padding:10px 0}.liste>.pli>p:last-child{margin-bottom:0;padding-bottom:16px}
 /* Exercice à voix haute : « Écouter » en haut de la fiche, jamais sous la barre */
@@ -503,24 +508,42 @@ function dalle(u,etat){const[a,b,c]=etat==="fait"?COUL[u%COUL.length]:POSE;
 // Tenues : si la boutique est là, sa fonction habit() habille chaque couche (t tête, c cou, k corps, m manches) ; sinon, le dessin de base
 const KV="#4cc26a",KB="#1c5a34",KT=`stroke="${KB}" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"`,HAUT=[56,146,22,128,-40],BAS_D=[104,148,126,162,140];
 const POSES={"":{g:HAUT,d:BAS_D},joie:{g:HAUT,d:[104,146,138,128,40],yeux:"joie",bouche:"rire"},triste:{g:[56,148,34,162,-140],d:BAS_D,yeux:"triste",bouche:"triste"}},PLUS={fond:[],tete:[],avant:[]},LOIN=[-999,-999,-999,-999],tenue=(T,q,o,...a)=>typeof habit==="function"?habit(T||porte(),q,o,...a):o;
-const YEUX={joie:x=>`<path d="M${x-13} 80Q${x} 58 ${x+13} 80" fill="none" stroke="#3b1213" stroke-width="5.500" stroke-linecap="round"/>`,
- clos:x=>`<path d="M${x-13} 74Q${x} 88 ${x+13} 74" fill="none" stroke="#3b1213" stroke-width="5" stroke-linecap="round"/>`,
- normal:(x,s,dx=0,dy=0,plus="")=>`<g class="oeil"><circle cx="${x}" cy="74" r="19" fill="#fff" stroke="#1c5a34" stroke-width="3"/><circle cx="${x+s+dx}" cy="${75+dy}" r="15" fill="#ffbe2e"/><ellipse cx="${x+s+dx}" cy="${75+dy}" rx="7" ry="13" fill="#3b1213"/><circle cx="${x+s+4+dx}" cy="${69+dy}" r="4.500" fill="#fff"/><circle cx="${x+s-3+dx}" cy="${82+dy}" r="2" fill="#fff"/></g>${plus}`,
+// Look : lumière d'en haut à gauche. Les dégradés sont écrits une seule fois dans la page ; kd-vol est transparent et se pose sur n'importe quelle couleur
+{const st=a=>a.map(([o,c,p])=>`<stop offset="${o}" stop-color="${c}"${p==null?"":` stop-opacity="${p}"`}/>`).join(""),R=(i,x,y,r,...a)=>`<radialGradient id="kd-${i}" cx="${x}" cy="${y}" r="${r}">${st(a)}</radialGradient>`,V=(i,c,p)=>`<linearGradient id="kd-${i}" x1="0" y1="0" x2="0" y2="1">${st([[.25,c,p],[1,c,0]])}</linearGradient>`;
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${R("doigt",.36,.26,.8,[0,"#9be8a0"],[.42,KV],[1,"#258a49"])}${R("peau",.4,.26,.85,[0,"#8ce596"],[.45,"#52c76e"],[.8,"#43b863"],[1,"#2a9450"])}${R("oeil",.5,.3,.65,[0,"#b4f2b2"],[.6,"#7bdb8b",.65],[1,"#5fcd78",0])}${R("nez",.5,.5,.5,[0,"#e2ffd8",.5],[1,"#e2ffd8",0])}${R("ventre",.42,.4,.68,[0,"#fdffd9"],[.6,"#eef3ae"],[1,"#bccb6c"])}${R("iris",.5,.75,.75,[0,"#ffe98a"],[.5,"#ffb92a"],[1,"#c0660a"])}${R("joue",.5,.5,.5,[0,"#ff7f6e",.95],[1,"#ff7f6e",0])}${R("sol",.5,.5,.5,[0,"#5a2b00",.45],[1,"#5a2b00",0])}${R("vol",.34,.3,.8,[0,"#fff",.38],[.4,"#fff",0],[.55,"#24081c",0],[1,"#24081c",.5])}<linearGradient id="kd-cone">${st([[0,"#7a4208",.3],[.33,"#fff",.5],[.55,"#7a4208",0],[1,"#7a4208",.55]])}</linearGradient>${V("cou","#0b4a22",.6)}${V("col","#2a0614",.5)}</defs></svg>`)}
+const vol=(d,o="")=>`<path d="${d}" fill="url(#kd-vol)"${o&&` opacity="${o}"`}/>`;
+// Membre en volume : bord, couleur, côté sombre, côté clair. « a » = attributs en plus (queue des tons)
+const keTube=(d,a="")=>[["",KB,17,1],["",KV,10.5,1],[' transform="translate(1.300 2.800)"',"#11582d",4.5,.38],[' transform="translate(-1.300 -2.600)"',"#c9f7c6",3,.75]].map(([t,c,l,o])=>`<path ${a}d="${d}"${t} fill="none" stroke="${c}" stroke-width="${l}" stroke-opacity="${o}" stroke-linecap="round"/>`).join("");
+// La bosse claire reste immobile, seul l'œil cligne
+const keBosse=x=>`<circle cx="${x}" cy="75" r="23.300" fill="url(#kd-oeil)"/>`;
+const YEUX={joie:x=>`${keBosse(x)}<path d="M${x-13} 80Q${x} 58 ${x+13} 80" fill="none" stroke="#3b1213" stroke-width="5.500" stroke-linecap="round"/>`,
+ clos:x=>`${keBosse(x)}<path d="M${x-13} 74Q${x} 88 ${x+13} 74" fill="none" stroke="#3b1213" stroke-width="5" stroke-linecap="round"/>`,
+ normal:(x,s,dx=0,dy=0,plus="")=>`${keBosse(x)}<g class="oeil"><circle cx="${x}" cy="74" r="19" fill="#fff" stroke="${KB}" stroke-width="3"/><circle cx="${x+s+dx}" cy="${75+dy}" r="15" fill="url(#kd-iris)"/><ellipse cx="${x+s+dx}" cy="${75+dy}" rx="7" ry="13" fill="#2a0c0d"/><circle cx="${x+s+4.5+dx}" cy="${69+dy}" r="4.800" fill="#fff"/><circle cx="${x+s-3.5+dx}" cy="${82.5+dy}" r="2.200" fill="#fff"/></g>${plus}`,
  triste:(x,s)=>YEUX.normal(x,s,0,2,`<path d="M${x-s*17} 64L${x+s*11} 55" stroke="#1c5a34" stroke-width="4" stroke-linecap="round"/>`)};
 const BOUCHES={sourire:'<path d="M56 107Q66 121 80 120Q94 121 104 107" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
  rire:'<path d="M57 105Q80 112 103 105Q97 128 80 128Q63 128 57 105Z" fill="#8f1710" stroke="#3b1213" stroke-width="3" stroke-linejoin="round"/><path d="M68 121Q74 114 80 117Q86 114 92 121Q86 126 80 126Q74 126 68 121Z" fill="#ff7d6b"/>',
  triste:'<path d="M67 121Q80 109 93 121" fill="none" stroke="#3b1213" stroke-width="4" stroke-linecap="round"/><path d="M26 90C21 98 23 104 27 104S33 98 26 90Z" fill="#7cc8f2"/>'};
-const keBras=([x,y,X,Y])=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${KB}" stroke-width="17" stroke-linecap="round"/><path d="M${x} ${y}L${X} ${Y}" stroke="${KV}" stroke-width="10.500" stroke-linecap="round"/>`;
-const keMain=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="${KV}" ${KT}><circle r="8"/><circle cx="-9" cy="-4" r="5"/><circle cx="9" cy="-4" r="5"/><circle cx="0" cy="-9" r="5.500"/><circle r="7" stroke="none"/></g>`;
-const keMembre=(b,c,T)=>`<g class="${c}">${keBras(b)}${tenue(T,"m","",b,LOIN)}${keMain(b[2],b[3],b[4])}</g>`;
-function keQueue(){return`<g fill="none" stroke-linecap="round"><path d="M98 178C140 190 162 162 148 144C138 132 124 146 136 154" stroke="${KB}" stroke-width="17"/><path d="M98 178C140 190 162 162 148 144C138 132 124 146 136 154" stroke="${KV}" stroke-width="10.500"/><path d="M126 176L128 184M144 167L151 171M149 151L155 148" stroke="#ff9440" stroke-width="4"/></g>`}
-function keCorps(T,p){return`<path d="M80 122C104 122 112 146 112 164C112 184 98 192 80 192C62 192 48 184 48 164C48 146 56 122 80 122Z" fill="${KV}" ${KT}/><path d="M80 136C94 136 100 152 100 165C100 180 92 187 80 187C68 187 60 180 60 165C60 152 66 136 80 136Z" fill="#f3f7b8"/><path d="M69 168Q80 172 91 168M70 177Q80 181 90 177" fill="none" stroke="#c9d67a" stroke-width="2.500" stroke-linecap="round"/>${tenue(T,"k","",p.g,p.d,keMain(p.g[2],p.g[3],p.g[4])+keMain(p.d[2],p.d[3],p.d[4]))}${keMain(58,191,0)}${keMain(102,191,0)}`}
-function keCou(){return'<g stroke="#2b2b33" stroke-linejoin="round"><path d="M92 140L108 144L104 172L88 168Z" fill="#fff" stroke-width="3"/><path d="M96 142L92.500 168M102.500 143L99 170M91 149L107 153M89.500 158L105.500 162" stroke-width="3" fill="none"/><path d="M45 124Q80 146 115 124L117 137Q80 160 43 137Z" fill="#fff" stroke-width="3"/><path d="M55 130L53 143M66 134L65 147M77 136V149M88 135.500L89 148M99 132L101 145M44 131Q80 153 116 131" fill="none" stroke-width="3"/></g>'}
-function keChapeau(){return'<path d="M22 49Q80 69 138 49L136 54Q80 73 24 54Z" fill="#1c5a34" opacity=".45"/><path d="M80 4C92 18 124 38 142 48Q80 68 18 48C36 38 68 18 80 4Z" fill="#ffdc85" stroke="#a86b12" stroke-width="3.500" stroke-linejoin="round"/><path d="M80 5C90 20 118 40 141 48Q118 56 92 57.500Q92 28 80 5Z" fill="#f0b94e"/><path d="M62 22Q80 28 98 22M44 34Q80 45 116 34" fill="none" stroke="#a86b12" stroke-width="2"/>'}
+const keBras=([x,y,X,Y])=>keTube(`M${x} ${y}L${X} ${Y}`);
+const keMain=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="url(#kd-doigt)" ${KT}><circle r="8"/><circle cx="-9" cy="-4" r="5"/><circle cx="9" cy="-4" r="5"/><circle cx="0" cy="-9" r="5.500"/><circle r="7" fill="${KV}" stroke="none"/></g>`;
+// mf = intérieur de la manche, sous le bras ; m = manche ; mo = objet de la tenue, tenu par la main
+const keMembre=(b,c,T)=>`<g class="${c}">${tenue(T,"mf","",b)}${keBras(b)}${tenue(T,"m","",b)}${tenue(T,"mo","",b,c)}${keMain(b[2],b[3],b[4])}</g>`;
+function keQueue(){return`<g>${keTube("M98 178C140 190 162 162 148 144C138 132 124 146 136 154")}<path d="M126 176L128 184M144 167L151 171M149 151L155 148" stroke="#ff9440" stroke-width="4" stroke-linecap="round"/></g>`}
+function keCorps(T,p){const h=tenue(T,"k","",p.g,p.d,keMain(p.g[2],p.g[3],p.g[4])+keMain(p.d[2],p.d[3],p.d[4]));return`<path d="M80 122C104 122 112 146 112 164C112 184 98 192 80 192C62 192 48 184 48 164C48 146 56 122 80 122Z" fill="url(#kd-peau)" ${KT}/><path d="M80 136C94 136 100 152 100 165C100 180 92 187 80 187C68 187 60 180 60 165C60 152 66 136 80 136Z" fill="url(#kd-ventre)"/><path d="M66 154Q80 158.500 94 154M64 161Q80 165.500 96 161M65 168Q80 172 95 168M70 177Q80 181 90 177" fill="none" stroke="#b9c75f" stroke-width="2.200" stroke-linecap="round"/><path d="M51 152q3 4 6 0M49 161q3 4 6 0M51 170q3 4 6 0M102 152q3 4 6 0M104 161q3 4 6 0M103 170q3 4 6 0" fill="none" stroke="#2c9449" stroke-opacity=".75" stroke-width="1.700" stroke-linecap="round"/>${h}<path d="M56 131Q80 122 104 131Q108 138 107 143Q80 158 53 143Q53 136 56 131Z" fill="url(#kd-${h?"col":"cou"})"/>${keMain(58,191,0)}${keMain(102,191,0)}`}
+// Foulard noué : il fait le tour du cou, gros carreaux, un seul bout. « c » = couleur des carreaux
+const KF="M50 121C43 124 41 133 46 139C54 149 68 153.500 82 153.500C96 153.500 108 149 114 139C119 133 117 124 110 121Q80 142 50 121Z",KP="M85 148C90 155 91 165 88 179L105 181C109 168 106 156 98 147Z",KN="M82 142C85 136.500 97 136.500 100 142C102 148 98 155.500 91.500 155.500C84.500 155.500 80 148 82 142Z";
+const keFoulard=c=>`<path d="M47 143Q62 160 84 160Q92 160 96 155" fill="none" stroke="#0c2a1c" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><g stroke="${c}" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M91 180L90.500 185M96.500 181L96 186M102 181.500L102 186" stroke-width="2.400"/><path d="${KP}" stroke-width="3"/><path d="M93 155Q99 165 97 179M90.500 161L106 160M90.500 171L106.500 171" stroke-width="2.800" fill="none"/>${vol(KP)}<path d="${KF}" stroke-width="3"/><path d="M44 131Q60 146 82 146.500Q102 146 116 131M55 124Q52 134 55 146M69 130Q66 141 69 151M105 125Q109 133 107 145" stroke-width="2.900" fill="none"/>${vol(KF)}<path d="${KN}" stroke-width="3"/><path d="M90.500 139Q93 147 91 154" stroke-width="2.600" fill="none"/>${vol(KN)}</g>`;
+const keCou=()=>keFoulard("#2b2b33");
+// Chapeau porté : tf = ce qu'on voit derrière la tête, to = ombre sur le front, t = le devant
+const keOmbre=()=>'<path d="M21 62Q24 52 42 50Q80 46 118 50Q136 52 139 62Q140 66 140 70Q80 55 20 70Q20 66 21 62Z" fill="#0b4a22" opacity=".36"/>';
+const keDessous=()=>'<path d="M7 61Q80 44 153 61Q146 78 80 79Q14 78 7 61Z" fill="#b9782a" stroke="#7a4a0c" stroke-width="3" stroke-linejoin="round"/><path d="M12 64Q16 70 30 74M148 64Q144 70 130 74" fill="none" stroke="#e0a850" stroke-width="2"/>';
+const KC="M77.500 5Q80 2 82.500 5Q112 35 153 60Q155 63 151 63Q80 47 9 63Q5 63 7 60Q48 35 77.500 5Z";
+function keChapeau(){const r=t=>{const y=+(4+57*t).toFixed(1),x=71*t;return`M${(80-x).toFixed(1)} ${y}Q80 ${(y-15*t).toFixed(1)} ${(80+x).toFixed(1)} ${y}`};
+ return`<path d="${KC}" fill="#ffdc85"/><path d="${[-60,-46,-31,-15,0,15,31,46,60].map(x=>`M80 5L${80+x} ${(55+x*x*.0015).toFixed(1)}`).join("")}${[.3,.4,.6,.7].map(r).join("")}" fill="none" stroke="#c08a35" stroke-opacity=".6" stroke-width="1.100"/><path d="${[.22,.5,.8].map(r).join("")}" fill="none" stroke="#a86b12" stroke-width="1.900"/><path d="${KC}" fill="url(#kd-cone)"/><path d="${KC}" fill="none" stroke="#a86b12" stroke-width="3.200" stroke-linejoin="round"/><path d="M13 59.500Q80 43.500 147 59.500" fill="none" stroke="#fff3c4" stroke-width="2.200" stroke-linecap="round"/>`}
 function keTete(h,T){const p=POSES[h]||POSES[""],oeil=YEUX[p.yeux||"normal"];
- return`<path d="M80 50C108 44 140 52 142 74C143 90 128 96 117 107C107 118 100 134 80 134C60 134 53 118 43 107C32 96 17 90 18 74C20 52 52 44 80 50Z" fill="${KV}" ${KT}/><path d="M45 106C56 117 62 128 80 128C98 128 104 117 115 106C106 118 99 132.500 80 132.500C61 132.500 54 118 45 106Z" fill="#34a354"/><path d="M72 60Q80 66 88 60M70 70Q80 77 90 70" fill="none" stroke="#2f9a4e" stroke-width="4" stroke-linecap="round"/><g fill="#ff9440"><circle cx="80" cy="84" r="3.500"/><circle cx="72" cy="91" r="2.300"/><circle cx="88" cy="91" r="2.300"/><circle cx="27" cy="84" r="2.500"/><circle cx="133" cy="84" r="2.500"/></g><ellipse cx="50" cy="101" rx="7" ry="4.500" fill="#ff8f7a" opacity=".9"/><ellipse cx="110" cy="101" rx="7" ry="4.500" fill="#ff8f7a" opacity=".9"/>${oeil(45,1)}${oeil(115,-1)}<circle cx="75" cy="101" r="2" fill="#1c5a34"/><circle cx="85" cy="101" r="2" fill="#1c5a34"/><g class="k-bouche">${BOUCHES[p.bouche||"sourire"]}</g>${PLUS.tete.map(f=>f(h)).join("")}${tenue(T,"t",keChapeau())}`}
+ return`${tenue(T,"tf",keDessous())}<path d="M80 50C108 44 140 52 142 74C143 90 128 96 117 107C107 118 100 134 80 134C60 134 53 118 43 107C32 96 17 90 18 74C20 52 52 44 80 50Z" fill="url(#kd-peau)" ${KT}/><path d="M45 106C56 117 62 128 80 128C98 128 104 117 115 106C106 118 99 132.500 80 132.500C61 132.500 54 118 45 106Z" fill="#1f7d40" opacity=".55"/><ellipse cx="74" cy="95" rx="22" ry="13" fill="url(#kd-nez)"/>${tenue(T,"to",keOmbre())}<path d="M72 60Q80 66 88 60M70 70Q80 77 90 70" fill="none" stroke="#2f9a4e" stroke-width="3" stroke-linecap="round"/><g fill="#ff9440"><circle cx="80" cy="84" r="3.500"/><circle cx="72" cy="91" r="2.300"/><circle cx="88" cy="91" r="2.300"/></g><ellipse cx="50" cy="103" rx="11" ry="7" fill="url(#kd-joue)"/><ellipse cx="110" cy="103" rx="11" ry="7" fill="url(#kd-joue)"/>${oeil(45,1)}${oeil(115,-1)}<circle cx="75" cy="101" r="2" fill="${KB}"/><circle cx="85" cy="101" r="2" fill="${KB}"/><path d="M70 125Q80 127.500 90 125" fill="none" stroke="#a9efac" stroke-opacity=".7" stroke-width="2.200" stroke-linecap="round"/><g class="k-bouche">${BOUCHES[p.bouche||"sourire"]}</g>${PLUS.tete.map(f=>f(h)).join("")}${tenue(T,"t",keChapeau())}`}
+// dos = ce que la tenue porte dans le dos, derrière tout le reste
 function ke(h="",cl="",T,o={}){const p=POSES[h]||POSES[""],g=keMembre(p.g,"k-bras-g",T),d=keMembre(p.d,"k-bras-d",T);
- return`<svg class="ke ${h} ${cl}" data-h="${h}"${T?` data-tenue="${T}"`:""} viewBox="0 0 166 200" aria-hidden="true"><g class="k-queue">${keQueue(o)}</g>${PLUS.fond.map(f=>f(h,p,T)).join("")}${p.gav?"":g}${p.dav?"":d}<g class="k-corps">${keCorps(T,p)}</g><g class="k-cou">${tenue(T,"c",keCou())}</g><g class="k-tete">${keTete(h,T)}</g>${p.gav?g:""}${p.dav?d:""}${p.plus||""}${PLUS.avant.map(f=>f(h,p,T)).join("")}</svg>`}
+ return`<svg class="ke ${h} ${cl}" data-h="${h}"${T?` data-tenue="${T}"`:""} viewBox="0 0 166 200" aria-hidden="true"><ellipse cx="86" cy="193" rx="70" ry="7" fill="url(#kd-sol)"/>${tenue(T,"dos","")}<g class="k-queue">${keQueue(o)}</g>${PLUS.fond.map(f=>f(h,p,T)).join("")}${p.gav?"":g}${p.dav?"":d}<g class="k-corps">${keCorps(T,p)}</g><g class="k-cou">${tenue(T,"c",keCou())}</g><g class="k-tete">${keTete(h,T)}</g>${p.gav?g:""}${p.dav?d:""}${p.plus||""}${PLUS.avant.map(f=>f(h,p,T)).join("")}</svg>`}
 // Humeur après une réponse ; change la pose d'un Kè déjà à l'écran (sa queue reste), et la rend après « ms » si demandé
 function humeur(ok){return ok?"joie":"triste"}
 function poserKe(k,h,ms){const a=k.dataset.h,t=document.createElement("template"),dit=()=>k.isConnected&&k.dataset.h===h;if(a===h)return;
@@ -549,12 +572,56 @@ const rafraichir=()=>{if(ecran==="accueil"){const y=scrollY;accueil();scrollTo(0
 const change=()=>{depuis=performance.now()},pret=()=>performance.now()-depuis>=(window.ANTI??350);
 // Appli installée : hors de la page Claude, sur sa propre adresse
 const PAGE="https://claude.ai/artifact/17mn7oLPJRNA288cNAVmmj",seule=/\.github\.io$/.test(location.hostname)||/[?&]appli\b/.test(location.search),installee=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches;
+// ---------- Donner mon avis. AVIS = fonction qui envoie {prenom,avis,ecran,telephone,version} et échoue si rien n'est parti. Tant qu'elle est vide, le bouton reste caché
+const AVIS=null;
+const avisOuvert=seule&&!!AVIS,CLA="da-avis",boutonAvis=()=>avisOuvert?'<button class="btn sec donner" data-avis>Donner mon avis</button>':"";
+let venu="",brouillon="",avisEnCours=false,avisMemoire=[];
+const avisOccupe=()=>avisEnCours||!!document.querySelector("#avis");
+// L'écran quitté pour venir sur l'accueil ou dans les réglages : c'est souvent de lui que parle l'avis
+const NOMS_ECRAN={accueil:"Accueil",regl:"Réglages",mots:"Mots",parler:"Parler",carnet:"Phrases",compris:"Pas compris",chat:"Discussion",jeu:"Jeu des mots",finm:"Fin du jeu des mots",boutique:"Boutique"};
+const venir=()=>{if(!ecran||ecran==="accueil"||ecran==="regl")return;const t=ses?.l?`Leçon « ${ses.l.t} »`:ses?.parle?"Répéter":ses?.phr?"Entraînement":"Révision";venu=ecran==="lecon"?t:ecran==="fin"?t+", fin":NOMS_ECRAN[ecran]||ecran};
+// L'iPhone ne dit jamais son modèle exact, seulement iPhone et la version de son système ou de Safari
+async function telephone(){const u=navigator.userAgent,d=navigator.userAgentData;let m=/iPhone|iPad/.exec(u)?.[0]||"";
+ if(m){const v=/Version\/([\d.]+)/.exec(u)?.[1],o=/OS ([\d_]+)/.exec(u)?.[1];m+=v?`, Safari ${v}`:o?`, iOS ${o.replace(/_/g,".")}`:""}
+ else{try{const h=await d?.getHighEntropyValues?.(["model","platformVersion"]);if(h?.model)m=`${h.model}, ${d.platform} ${h.platformVersion}`}catch{}
+  m||=/Android[^;)]*(?:; [^;)]+)?/.exec(u)?.[0]||(/Macintosh/.test(u)?navigator.maxTouchPoints>1?"iPad":"Mac":/Windows/.test(u)?"Windows":"Autre appareil")}
+ return`${m}, écran ${screen.width} × ${screen.height}`}
+const lireAvis=()=>{try{const v=JSON.parse(localStorage.getItem(CLA)||"[]");return Array.isArray(v)?v:[]}catch{return[]}};
+const ecrireAvis=f=>{try{localStorage.setItem(CLA,JSON.stringify(f));return true}catch{return false}};
+// Un avis quitte le téléphone une seule fois : un envoi à la fois, retiré de la file dès que la requête est passée
+async function envoyerAvis(){if(!avisOuvert||avisEnCours)return;avisEnCours=true;
+ const vider=async()=>{for(let a;a=lireAvis()[0]||avisMemoire[0];){const{id,...envoi}=a;await AVIS(envoi);
+  avisMemoire=avisMemoire.filter(x=>x.id!==a.id);if(!ecrireAvis(lireAvis().filter(x=>x.id!==a.id))&&lireAvis().length)break;
+  await new Promise(r=>setTimeout(r,400))}}; // un autre onglet voit l'avis retiré avec un peu de retard : on garde le verrou jusque-là
+ try{if(navigator.locks)await navigator.locks.request(CLA,vider);else await vider()}catch{}avisEnCours=false}
+const avisParti=id=>![...lireAvis(),...avisMemoire].some(a=>a.id===id);
+async function donnerAvis(){if(document.querySelector("#avis"))return;
+ const d=document.createElement("dialog"),q=s=>d.querySelector(s),vv=window.visualViewport;d.id="avis";d.setAttribute("aria-labelledby","avT");let nom="";try{nom=localStorage.getItem("da-prenom")||""}catch{}
+ const ou=NOMS_ECRAN[ecran]+(venu?`, après ${venu}`:"");let tel="",ver="";
+ d.innerHTML=`<h2 id="avT" tabindex="-1" autofocus>Donner mon avis</h2><label>Ton prénom<input class="saisie" id="avN" maxlength="40" autocomplete="given-name" autocorrect="off" enterkeyhint="next"></label><label>Ton avis<textarea class="saisie" id="avT2" maxlength="4000" placeholder="Ce qui te plaît, ce qui te gêne…"></textarea></label><p id="avI"></p><div><button class="btn" id="avE" disabled>Envoyer</button><button class="btn sec" id="avF">Fermer</button></div>`;
+ const n=q("#avN"),t=q("#avT2"),e=q("#avE");n.value=nom;t.value=brouillon;
+ const pretAvis=()=>{e.disabled=!ver||!t.value.trim()};t.oninput=()=>{brouillon=t.value;pretAvis()};
+ n.onkeydown=x=>{if(x.key==="Enter"&&!x.isComposing){x.preventDefault();t.focus()}};
+ // Le clavier recouvre la page : la fenêtre prend la place qui reste
+ const placer=()=>{const k=vv&&vv.scale<1.05&&document.documentElement.clientHeight-vv.height>100;d.classList.toggle("serree",!!k);d.style.cssText=k?`margin-top:0;top:calc(${Math.round(vv.offsetTop)}px + max(8px,env(safe-area-inset-top)));max-height:calc(${Math.round(vv.height)}px - 8px - max(8px,env(safe-area-inset-top)))`:"";if(k&&d.contains(document.activeElement))document.activeElement.scrollIntoView({block:"nearest"})};
+ vv?.addEventListener("resize",placer);vv?.addEventListener("scroll",placer);
+ d.onclose=()=>{vv?.removeEventListener("resize",placer);vv?.removeEventListener("scroll",placer);d.remove()};q("#avF").onclick=()=>d.close();
+ e.onclick=async()=>{const avis=t.value.trim().normalize("NFC");if(!avis||e.disabled)return;e.disabled=true;
+  const prenom=n.value.trim().normalize("NFC"),a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),prenom,avis,ecran:ou,telephone:tel,version:ver};
+  try{localStorage.setItem("da-prenom",prenom)}catch{}const garde=ecrireAvis([...lireAvis(),a]);if(!garde)avisMemoire.push(a);brouillon="";
+  document.activeElement?.blur();d.innerHTML=`<h2 id="avT">Donner mon avis</h2><p class="merci" id="avM" role="status">Ça part…</p><div><button class="btn" id="avF">Fermer</button></div>`;change();q("#avF").onclick=()=>{if(pret())d.close()};
+  const plusTard=garde?"Pas de connexion pour l'instant. Ton avis est gardé sur ton téléphone. Il partira quand tu rouvriras Dạ avec internet.":"Pas de connexion pour l'instant. Laisse Dạ ouverte : ton avis partira au retour d'internet.",dire=m=>{if(q("#avM"))q("#avM").textContent=m};
+  const lent=setTimeout(()=>dire(plusTard),8000);while(avisEnCours)await new Promise(r=>setTimeout(r,100));await envoyerAvis();clearTimeout(lent);dire(avisParti(a.id)?"C'est parti, merci !":plusTard)};
+ document.body.append(d);d.showModal();placer();
+ [tel,ver]=await Promise.all([telephone(),numero()]);ver||="inconnue";if(q("#avI"))q("#avI").textContent=`Partent aussi : ton écran (${ou}), ton téléphone (${tel}) et la version de Dạ (${ver}). Rien d'autre.`;pretAvis()}
+document.addEventListener("click",e=>{if(e.target.closest?.("[data-avis]")&&pret())donnerAvis()});
+addEventListener("online",()=>envoyerAvis());document.addEventListener("visibilitychange",()=>{if(!document.hidden)envoyerAvis()});
 // Une nouvelle version se charge en fond ; la page ne se recharge que depuis l'accueil, jamais pendant une leçon
 let sw=null,nouvelle=false,voulue=false;
 const chercherMaj=()=>sw?.update().catch(()=>{});
 const numero=async()=>{try{return(await caches.keys()).find(k=>/^da-[0-9a-f]{10}$/.test(k))?.slice(3,8)||""}catch{return""}};
 if(seule&&"serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").then(g=>{sw=g}).catch(()=>{});
- let connu=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!connu){connu=true;return}nouvelle=true;if(ecran==="accueil"||voulue&&ecran==="regl")location.reload()});navigator.storage?.persist?.().catch(()=>{})}
+ let connu=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!connu){connu=true;return}nouvelle=true;if(!avisOccupe()&&(ecran==="accueil"||voulue&&ecran==="regl"))location.reload()});navigator.storage?.persist?.().catch(()=>{})}
 const BANDE=["#ffe7a3","#ffd7a6"],PANNEAU=["#cf2a1e","#bd4a10","#8f1710","#17693a"],VIRAGE=[0,64,0,-64];
 function motKe(n){const p=pointsJour();
  if(!S.xp)return"Chào ! Moi, c'est Kè. Je t'apprends à parler avec sa famille.";
@@ -580,7 +647,7 @@ function tracer(){const C=[...document.querySelectorAll(".chemin")].map(c=>{cons
 document.fonts?.addEventListener?.("loadingdone",tracer);
 const encartFerme=()=>{try{return localStorage.getItem("da-encart")==="0"}catch{return false}};
 function accueil(vise,pose){
- if(nouvelle&&!pose)return location.reload();if(ecran==="fin")change();ecran="accueil";ses=null;jourVu=jour();taire();
+ if(nouvelle&&!pose&&!avisOccupe())return location.reload();venir();if(ecran==="fin")change();ecran="accueil";ses=null;jourVu=jour();taire();
  const n=dus().length,suiv=L.find(l=>!S.fait[l.id]),p=pointsJour(),c=cours(),but=c&&L.find(l=>l.id===c.id)||suiv,nf=L.filter(l=>S.fait[l.id]).length;
  app.innerHTML=`<div class="page"><header class="haut"><h1 class="nom">Dạ!</h1><span class="stat">${FLAMME}<b>${serie()}</b> jour${serie()>1?"s":""}</span><span class="stat"><svg viewBox="0 0 24 24" aria-hidden="true">${ETOILE}</svg><b>${S.xp}</b> points</span><div class="but"><div class="jauge" role="progressbar" aria-label="Objectif du jour" aria-valuenow="${Math.min(p,BUT)}" aria-valuemax="${BUT}"><i style="width:${Math.min(100,p/BUT*100)}%"></i></div>${p>=BUT?"Objectif atteint":`${p}/${BUT} aujourd'hui`}</div></header>
  <div class="accroche">${ke(p>=BUT?"joie":humeurAccueil())}<div class="cote-ke"><p class="dit-ke">${motKe(n)}</p>${boutonTenues()}</div></div>
@@ -588,7 +655,7 @@ function accueil(vise,pose){
  <div class="actions">${but?`<button class="btn" data-l="${but.id}">${c?"Reprendre":S.xp?"Continuer":"Commencer"} : ${but.t}</button>`:""}${n?`<button class="btn${but?" sec":""}" id="rev">Réviser (${n})</button>`:""}</div>
  ${seule&&!installee&&!encartFerme()?`<div class="carte encart"><button id="fermer" aria-label="Masquer ce conseil">${ic("croix")}</button><b>Installe Dạ sur ton iPhone</b><p>Dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Laisse « Ouvrir comme app web » activé, puis touche Ajouter.</p></div>`:""}
  ${S.libre?`<div class="libre"><p><b>Toutes les leçons sont ouvertes.</b> Le chemin ne te guide plus dans l'ordre.</p><button class="btn sec" id="ferm">Suivre le chemin</button></div>`:""}
- <p class="total"><b>${nf}</b> leçon${nf>1?"s":""} terminée${nf>1?"s":""} sur ${L.length}</p>
+ <p class="total"><b>${nf}</b> leçon${nf>1?"s":""} terminée${nf>1?"s":""} sur ${L.length}</p>${boutonAvis()}
  ${U.map((u,i)=>chemin(u,i,suiv,pose)).join("")}</div>${onglets()}`;
  tracer();
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(b.classList.contains("close"))annonce(`Termine d'abord « ${suiv.t} ».`);else if(pret())lancer(L.find(l=>l.id===b.dataset.l))});
@@ -606,8 +673,8 @@ function carnet(){
   $("#liste").innerHTML=h||"<p>Rien trouvé. Essaie un autre mot, en français ou en vietnamien.</p>"};
  dessin();$("#cherche").oninput=dessin;$("#phs").onchange=dessin;scrollTo(0,0)}
 function reglages(){
- ecran="regl";
- app.innerHTML=`<div class="page">${entete("Réglages")}<div class="regl">
+ venir();ecran="regl";
+ app.innerHTML=`<div class="page">${entete("Réglages")}<div class="regl">${boutonAvis()}
  <section class="carte liste"><label class="coche"><span>Ouvrir toutes les leçons<small>Sans suivre le chemin</small></span><input type="checkbox" id="lib" ${S.libre?"checked":""}></label><label class="coche"><span>Petits sons<small>Quand tu réponds</small></span><input type="checkbox" id="bru" ${bruits?"checked":""}></label></section>
  <section class="sauve"><h2>Ta progression</h2><p>${distant&&etatSync==="ok"?"Elle te suit d'un appareil à l'autre, dans ton compte.":!garde?"Elle ne peut pas être enregistrée ici. Copie-la avant de fermer.":"Elle est seulement sur cet appareil. Garde une copie dans tes notes."}</p><button class="btn" id="cop">Copier ma sauvegarde</button><p id="msg" role="status"></p>
  <details class="pli" id="rest"><summary>Restaurer une sauvegarde${CHEVRON}</summary><textarea id="sv" class="saisie" rows="3" aria-label="Sauvegarde" placeholder="Colle ici le texte copié"></textarea><button class="btn sec" id="imp">Restaurer</button></details></section>
@@ -1077,7 +1144,7 @@ humeur=ok=>{const n=ses.combo;if(ok)return n===3||n>4&&n%5===0?"danse":"joie";if
 let tonDit=null;
 const queueTon=k=>{const c=TON[k].c,X=x=>+(132+x*86).toFixed(1),Y=y=>+(137-y*5.6).toFixed(1),[a,m]=c,z=c.at(-1),l=c.length>2?`Q${X(2*m[0]-(a[0]+z[0])/2)} ${Y(2*m[1]-(a[1]+z[1])/2)} `:"L";
  const mel=`${X(0)} ${Y(a[1])}${l}${X(1)} ${Y(z[1])}`,d=`M98 180C122 190 112 ${Y(a[1])} ${mel}`;
- return`<g class="k-ton" fill="none" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="${d}" stroke="${KB}" stroke-width="17"/><path pathLength="1" d="${d}" stroke="${KV}" stroke-width="10.500"/><path class="k-pts" d="M${mel}" stroke="#ff9440" stroke-width="5"/></g>`};
+ return`<g class="k-ton" fill="none" stroke-linecap="round" stroke-linejoin="round">${keTube(d,'pathLength="1" ')}<path class="k-pts" d="M${mel}" stroke="#ff9440" stroke-width="5"/></g>`};
 ke=(f=>(h="",cl="",T,o={})=>{const e=ecran==="lecon"&&ses?.file?.[0],t=o.ton||(e&&e===tonDit?e.t:"");return t?f(h,cl+" k-large",T,{...o,ton:t}).replace("0 0 166 200","0 0 232 200"):f(h,cl,T,o)})(ke);
 keQueue=(f=>(o={})=>o.ton?queueTon(o.ton):f(o))(keQueue);
 reagir=(f=>ok=>{const e=ses.file[0];tonDit=/^t(oreille|signe)$/.test(e.k)?e:null;f(ok)})(reagir);
@@ -1085,7 +1152,7 @@ chanter=(f=>k=>{f(k);document.querySelectorAll(".ke.k-large").forEach(s=>s.class
 // fin Ke 3
 // Ke vivant 4 : un objet selon le chapitre
 // Un objet dans la main selon le chapitre de la leçon, dans l'ordre de UNITES ; la main est au point 0,0
-const OBJETS=(()=>{const T='stroke="#3b1213" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',p=(d,f)=>`<path d="${d}" fill="${f}" ${T}/>`,l=d=>`<path d="${d}" fill="none" ${T}/>`;return[
+const OBJETS=(()=>{const T='stroke="#3b1213" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',p=(d,f)=>`<path d="${d}" fill="${f}" ${T}/>${vol(d,.55)}`,l=d=>`<path d="${d}" fill="none" ${T}/>`;return[
  p("M-17 -30H15V6H-17Z","#cf2a1e")+p("M-11 -30H15V6H-11Z","#fffaf0")+l("M-4 -20H9M-4 -12H9M-4 -4H4"), // carnet
  `<g transform="rotate(-28)">${p("M-5 -40H5V14H-5Z","#ffc629")}${l("M-5 -30H5M-5 6H5")}<g fill="#3b1213"><circle cy="-21" r="2.500"/><circle cy="-12" r="2.500"/><circle cy="-3" r="2.500"/></g></g>`, // flûte de bambou
  p("M0 6C-26 -12 -20 -32 -8 -32Q-2 -32 0 -24Q2 -32 8 -32C20 -32 26 -12 0 6Z","#cf2a1e")+'<path d="M-11 -23Q-13 -17 -9 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>', // cœur
@@ -1094,10 +1161,10 @@ const OBJETS=(()=>{const T='stroke="#3b1213" stroke-width="3" stroke-linejoin="r
  '<path d="M-9 -28Q-13 -33 -9 -38M3 -28Q-1 -33 3 -38" fill="none" stroke="#a86b12" stroke-width="3" stroke-linecap="round"/>'+l("M8 -18L20 -40M13 -17L26 -37")+p("M-21 -18H21Q20 4 8 7H-8Q-20 4 -21 -18Z","#fffaf0")+'<path d="M-17 -18H17" stroke="#17693a" stroke-width="5" stroke-linecap="round"/><path d="M-17 -8Q0 -3 17 -8" fill="none" stroke="#cf2a1e" stroke-width="3"/>', // bol de phở
  `<circle cy="-13" r="18" fill="#fffaf0" ${T}/><path d="M0 -21L7 -16L4 -8H-4L-7 -16Z" fill="#3b1213"/>`+l("M0 -21V-30M7 -16L16 -20M4 -8L10 0M-4 -8L-10 0M-7 -16L-16 -20"), // ballon
  '<path d="M6 -6L16 8" stroke="#3b1213" stroke-width="9" stroke-linecap="round"/>'+`<circle cx="-3" cy="-18" r="14" fill="#dff1fa" ${T}/>`+'<path d="M-11 -20Q-9 -27 -3 -27" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>', // loupe
- `<g transform="rotate(-14)">${p("M-22 -26H18V-6H-22Z","#9fd6a5")}${p("M-18 -19H22V2H-18Z","#ffc629")}<circle cx="2" cy="-8.500" r="5" fill="#fffaf0" ${T}/></g>`, // billets
+ `<g transform="translate(6 0) rotate(-14)">${p("M-22 -26H18V-6H-22Z","#9fd6a5")}${p("M-18 -19H22V2H-18Z","#ffc629")}<circle cx="2" cy="-8.500" r="5" fill="#fffaf0" ${T}/></g>`, // billets
  p("M-13 -28H13L9 8H-9Z","#fffaf0")+'<path d="M-11 -18H11L8.500 6H-8.500Z" fill="#8a4b22"/><path d="M-9.500 -3H9.500L8.500 6H-8.500Z" fill="#fbe3b5"/><path d="M-7 -16H0V-9H-7ZM2 -13H8V-7H2Z" fill="#e8c9a0"/>'+l("M4 -28L9 -44")+l("M-13 -28H13L9 8H-9Z"), // café glacé
  `<g transform="rotate(8)">${p("M-14 -34H14V8H-14Z","#cf2a1e")}${p("M-14 -34H14L0 -20Z","#a5201a")}<path d="M0 -14L7 -6L0 2L-7 -6Z" fill="#ffc629"/></g>`, // enveloppe rouge
- `<g transform="rotate(-16) scale(.9)">${p("M-24 -14Q-24 -26 0 -26Q24 -26 24 -14Q24 -10 18 -8H-18Q-24 -10 -24 -14Z","#f0b94e")}<path d="M-19 -7Q-12 -12 -6 -7T7 -7T19 -7" fill="none" stroke="#17693a" stroke-width="5" stroke-linecap="round"/>${p("M-22 -4H22Q20 6 8 6H-8Q-20 6 -22 -4Z","#f0b94e")}${l("M-10 -21L-6 -16M2 -22L6 -17")}</g>` // bánh mì
+ `<g transform="translate(3 0) rotate(-16) scale(.9)">${p("M-24 -14Q-24 -26 0 -26Q24 -26 24 -14Q24 -10 18 -8H-18Q-24 -10 -24 -14Z","#f0b94e")}<path d="M-19 -7Q-12 -12 -6 -7T7 -7T19 -7" fill="none" stroke="#17693a" stroke-width="5" stroke-linecap="round"/>${p("M-22 -4H22Q20 6 8 6H-8Q-20 6 -22 -4Z","#f0b94e")}${l("M-10 -21L-6 -16M2 -22L6 -17")}</g>` // bánh mì
 ]})();
 PLUS.avant.push((h,p)=>{const u=ecran==="lecon"&&ses?.l?ses.l.u:-1;return p.g[3]<130&&OBJETS[u]?`<g class="k-objet"><g transform="translate(${p.g[2]+4} ${p.g[3]-3})">${OBJETS[u]}</g></g>`:""});
 // fin Ke 4
@@ -1121,7 +1188,7 @@ POSES.rit={g:[56,148,66,164,150],d:[104,148,94,164,-150],gav:1,dav:1,yeux:"joie"
   const[v,f]=MOTS_KE[n++%MOTS_KE.length],r=k.getBoundingClientRect(),d=document.createElement("div");dire(v);
   d.className="ke-mot";d.innerHTML=`<span lang="vi">${esc(v)}</span><small>${esc(f)}</small>`;$(".ke-mot")?.remove();app.append(d);const l=d.offsetWidth/2+8;d.style.left=Math.min(innerWidth-l,Math.max(l,r.left+r.width/2))+"px";d.style.top=Math.max(d.offsetHeight+8,r.top+4)+"px";setTimeout(()=>d.remove(),1500)}}
 // fin Ke 6
-accueil();relier();relierChat();
+accueil();relier();relierChat();envoyerAvis();
 </script>
 <script src="mots.js"></script>
 <script src="jeu-mots.js"></script>
