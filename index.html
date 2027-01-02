@@ -349,9 +349,9 @@ button.mot:not(:disabled){touch-action:none;-webkit-touch-callout:none}
 <main id="app"></main>
 <script src="contenu.js?v=b78e14f876"></script>
 <script src="audio.js?v=9658a16cbb"></script>
-<script src="boutique.js?v=43e4f99f90"></script>
-<script src="fonds.js?v=05a41bf400"></script>
-<script src="tuiles.js?v=83385dd8bd"></script>
+<script src="boutique.js?v=9a5313eb32"></script>
+<script src="fonds.js?v=e755730286"></script>
+<script src="tuiles.js?v=819409e715"></script>
 <script>
 "use strict";
 // Espaces insécables du français : un guillemet ou un « ? » ne passe jamais seul à la ligne
@@ -553,7 +553,7 @@ function keChapeau(){const r=t=>{const y=+(4+57*t).toFixed(1),x=71*t;return`M${(
 function keTete(h,T){const p=POSES[h]||POSES[""],oeil=YEUX[p.yeux||"normal"];
  return`${tenue(T,"tf",keDessous())}<path d="M80 50C108 44 140 52 142 74C143 90 128 96 117 107C107 118 100 134 80 134C60 134 53 118 43 107C32 96 17 90 18 74C20 52 52 44 80 50Z" fill="url(#kd-peau)" ${KT}/><path d="M45 106C56 117 62 128 80 128C98 128 104 117 115 106C106 118 99 132.500 80 132.500C61 132.500 54 118 45 106Z" fill="#1f7d40" opacity=".55"/><ellipse cx="74" cy="95" rx="22" ry="13" fill="url(#kd-nez)"/>${tenue(T,"to",keOmbre())}<path d="M72 60Q80 66 88 60M70 70Q80 77 90 70" fill="none" stroke="#2f9a4e" stroke-width="3" stroke-linecap="round"/><g fill="#ff9440"><circle cx="80" cy="84" r="3.500"/><circle cx="72" cy="91" r="2.300"/><circle cx="88" cy="91" r="2.300"/></g><ellipse cx="50" cy="103" rx="11" ry="7" fill="url(#kd-joue)"/><ellipse cx="110" cy="103" rx="11" ry="7" fill="url(#kd-joue)"/>${oeil(45,1)}${oeil(115,-1)}<circle cx="75" cy="101" r="2" fill="${KB}"/><circle cx="85" cy="101" r="2" fill="${KB}"/><path d="M70 125Q80 127.500 90 125" fill="none" stroke="#a9efac" stroke-opacity=".7" stroke-width="2.200" stroke-linecap="round"/><g class="k-bouche">${BOUCHES[p.bouche||"sourire"]}</g>${PLUS.tete.map(f=>f(h)).join("")}${tenue(T,"t",keChapeau())}`}
 // dos = ce que la tenue porte dans le dos, derrière tout le reste
-function ke(h="",cl="",T,o={}){const p=POSES[h]||POSES[""],g=keMembre(p.g,"k-bras-g",T),d=keMembre(p.d,"k-bras-d",T);
+function ke(h="",cl="",T,o={}){const b=POSES[h]||POSES[""],p=typeof prendreB==="function"?prendreB(T,b):b,g=keMembre(p.g,"k-bras-g",T),d=keMembre(p.d,"k-bras-d",T);
  return`<svg class="ke ${h} ${cl}" data-h="${h}"${T?` data-tenue="${T}"`:""} viewBox="0 0 166 200" aria-hidden="true"><ellipse cx="86" cy="193" rx="70" ry="7" fill="url(#kd-sol)"/>${tenue(T,"dos","")}<g class="k-queue">${keQueue(o)}</g>${PLUS.fond.map(f=>f(h,p,T)).join("")}${p.gav?"":g}${p.dav?"":d}<g class="k-corps">${keCorps(T,p)}</g><g class="k-cou">${tenue(T,"c",keCou())}</g><g class="k-tete">${keTete(h,T)}</g>${p.gav?g:""}${p.dav?d:""}${p.plus||""}${PLUS.avant.map(f=>f(h,p,T)).join("")}</svg>`}
 // Humeur après une réponse ; change la pose d'un Kè déjà à l'écran (sa queue reste), et la rend après « ms » si demandé
 function humeur(ok){return ok?"joie":"triste"}
@@ -1224,7 +1224,7 @@ POSES.rit={g:[56,148,66,164,150],d:[104,148,94,164,-150],gav:1,dav:1,yeux:"joie"
 // fin Ke 6
 accueil();relier();relierChat();envoyerAvis();
 </script>
-<script src="mots.js?v=8f33145b2b"></script>
-<script src="jeu-mots.js?v=8eba2bb426"></script>
+<script src="mots.js?v=29688592ca"></script>
+<script src="jeu-mots.js?v=267075a565"></script>
 </body>
 </html>

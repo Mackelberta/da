@@ -40,6 +40,9 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 /* dessin-mots 8 : cinq onglets à 320 px : les noms ne se touchent plus */
 @media(max-width:360px){.onglets button{font-size:12px}}
 /* fin 8 */
+/* v14 : « Devine le mot surligné » : la phrase française attend derrière ce bouton */
+.indice{align-self:flex-start;min-height:44px;margin:0 0 18px;padding:8px 18px;border:2px solid var(--trait);border-radius:16px;background:var(--clair);color:var(--encre);font-size:17px;font-weight:600}.indice:active{filter:brightness(.94)}@media(max-height:700px){.indice{margin-bottom:10px;font-size:16px}}
+/* fin v14 */
 </style>`);
 // « Qui es-tu ? » : pour elle, qui parle à qui et quelques accords changent (jamais le vietnamien ni son son)
 if(QUI_ES==="f")(window.PAQUETS||[]).forEach(p=>p.m.forEach(w=>w.p.forEach(x=>{const{n,...e}=x.el||{};Object.assign(x,e);if(n)w.n=n})));
@@ -119,8 +122,8 @@ function suiteM(){ses.fait++;ses.file.shift();if(ses.file.length){garderM();mont
 const QUI={"ta copine":["Em","Ta copine te dit :"],"ton copain":["Anh","Ton copain te dit :"],"sa mère":["Cô","Sa mère te dit :"],"son père":["Chú","Son père te dit :"],"sa grand-mère":["Sa grand-mère","Sa grand-mère te dit :"],"son grand-père":["Son grand-père","Son grand-père te dit :"]};
 function bulleM(i,j,html,son){const q=phr(i,j).q,[a,b]=q.split(" → "),t=QUI[a],n=t?t[1]:b?`Tu dis à ${b} :`:q==="toi, au café ou au marché"?"Au café ou au marché :":q[0].toUpperCase()+q.slice(1)+" :";
  return`<div class="a-qui m">${t?visage(t[0]):ke()}<div><span class="qui-m">${esc(lie(n))}</span><p class="enonce m" lang="vi">${html}</p><span id="so">${son?sonsM(i,j):""}</span></div></div>`}
-const trouer=t=>esc(t).replace(/\[(.*?)\]/g,`<span class="vide-m" aria-label="mot manquant">&nbsp;</span>`);
-const remplir=(el,t)=>{const m=[...t.matchAll(/\[(.*?)\]/g)];el.querySelectorAll(".vide-m").forEach((s,k)=>{s.textContent=m[k][1];s.classList.add("plein")})};
+const trouer=t=>esc(t).replace(/\[(.*?)\]/g,`<span class="vide-m" role="img" aria-label="mot manquant">&nbsp;</span>`);
+const remplir=(el,t)=>{const m=[...t.matchAll(/\[(.*?)\]/g)];el.querySelectorAll(".vide-m").forEach((s,k)=>{s.textContent=m[k][1];s.removeAttribute("role");s.removeAttribute("aria-label");s.classList.add("plein")})};
 const groupeM=t=>[...t.matchAll(/\[(.*?)\]/g)].map(m=>m[1]).join(" … ");
 function choixM(liste,bon,cb,cls=""){
  setTimeout(()=>{let sel=null;const bs=[...app.querySelectorAll(".scene>.choix .opt")];bs.forEach((b,i)=>b.onclick=()=>{sel=i;bs.forEach(c=>{c.classList.toggle("sel",c===b);c.setAttribute("aria-pressed",c===b)});$("#ok").disabled=false});
@@ -136,8 +139,12 @@ function verdictM(ok,e,html){
 function quitterM(){taire();ses=null;mots()}
 function montrerM(){
  ecran="jeu";valider=null;const e=ses.file[0],w=e.i&&MOTM.get(e.i),p=w&&w.p[e.j],note=w?.n?`<p class="note">${esc(lie(w.n))}</p>`:"";
- if(e.k==="devine"){const bon=groupeM(lie(p.f));if(!e.o?.includes(bon))e.o=mel([bon,...p.lf.map(lie)]);
-  cadre(`<p class="consigne">Devine le mot surligné</p>${bulleM(e.i,e.j,colorer(p.v),1)}<p class="fr-m" id="fr">${trouer(lie(p.f))}</p>`+choixM(e.o,bon,ok=>{remplir($("#fr"),lie(p.f));verdictM(ok,e,`<p class="fr-m">${colorer(lie(p.f))}</p>${note}`)}));direM(e.i,e.j)}
+ // Sens en deux morceaux (« Ne … pas ») : impossible à imiter dans les choix, le même mot est demandé en « Quel mot manque ? ». Vaut aussi pour une partie déjà commencée
+ if(e.k==="devine"&&p.f.split("[").length>2){e.k="trouM";delete e.o}
+ if(e.k==="devine"){const bon=groupeM(lie(p.f));const C=[bon,...p.lf.map(lie)];if(e.o?.length!==C.length||!C.every(x=>e.o.includes(x)))e.o=mel(C); // choix tirés par une ancienne version : à refaire
+  cadre(`<p class="consigne">Devine le mot surligné</p>${bulleM(e.i,e.j,colorer(p.v),1)}<button class="indice" id="indice">Un indice</button><p class="fr-m" id="fr" tabindex="-1" hidden>${trouer(lie(p.f))}</p>`+choixM(e.o,bon,ok=>{$("#indice")?.remove();$("#fr").hidden=false;remplir($("#fr"),lie(p.f));verdictM(ok,e,`<p class="fr-m">${colorer(lie(p.f))}</p>${note}`)}));
+  // Le bouton laisse sa place à la phrase : le clavier et le lecteur d'écran y vont aussi
+  $("#indice").onclick=()=>{$("#fr").hidden=false;$("#fr").focus({preventScroll:true});$("#indice").remove()};direM(e.i,e.j)}
  else if(e.k==="trouM"){const bon=groupeM(p.v),maj=/^\p{Lu}/u.test(bon);e.o??=mel([bon,...p.lv.map(x=>maj?x[0].toUpperCase()+x.slice(1):x)]);
   cadre(`<p class="consigne">Quel mot manque&nbsp;?</p>${bulleM(e.i,e.j,trouer(p.v),0)}<p class="fr-m">${colorer(lie(p.f))}</p>`+choixM(e.o,bon,ok=>{remplir($(".enonce.m"),p.v);if(innerHeight>700)$("#so").innerHTML=sonsM(e.i,e.j);verdictM(ok,e,`${melodie(plat_(p.v))}${note}`)},"deux"))}
  else if(e.k==="oreille"){const bon=plat_(lie(p.f));if(!e.o?.includes(bon))e.o=mel([bon,...mel(w.pq.m.filter(z=>z.i!==e.i).flatMap(z=>z.p)).filter(z=>Math.abs(z.f.length-p.f.length)<22&&!groupeM(z.f).split(" ").some(t=>t.length>3&&bon.includes(t))).slice(0,2).map(z=>plat_(lie(z.f)))]);
