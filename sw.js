@@ -1,5 +1,5 @@
 // Garde toute l'appli sur le téléphone. VERSION est écrite par outils/version.py : la changer déclenche la mise à jour.
-const VERSION="f069df87ba",SONS="9658a16cbb",CACHE="da-"+VERSION,CSONS="da-sons-"+SONS,POLICES="da-polices",MOTS="da-mots";
+const VERSION="874a248be3",SONS="9658a16cbb",CACHE="da-"+VERSION,CSONS="da-sons-"+SONS,POLICES="da-polices",MOTS="da-mots";
 const FICHIERS=["./","index.html","contenu.js","mots.js","jeu-mots.js","boutique.js","fonds.js","tuiles.js","logo.svg","logo.png","icone-180.png","icone-192.png","icone-512.png","manifest.webmanifest"];
 const CSS="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Bungee&display=swap";
 async function polices(){try{const c=await caches.open(POLICES);if(await c.match(CSS))return;

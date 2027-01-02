@@ -101,11 +101,15 @@ rep(7,i=>R(1,i*58-10,116+(i*37%36),48,120))+G(40,66,1.700,P(2,"M6 24A10 10 0 0 1
 const semis=[nuage(0,10,.85).replace("pn","p5"),L(3,"M4 20q9 -12 18 0q9 -12 18 0M22 36q5 -7 10 0q5 -7 10 0",2.500)];
 return{scene,semis}})();
 document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${FS.semis.map((h,i)=>`<symbol id="fe${i}" viewBox="0 0 48 48">${h}</symbol>`).join("")}</svg>`);
-const fvars=i=>FPAL[i].map((c,k)=>`--p${k}:${c}`).join(";");
+// Le soir (de 19 h à 5 h), la route ouverte prend les mêmes dessins avec une palette de nuit : les clairs deviennent des fenêtres allumées
+const soir=()=>{const h=new Date().getHours();return h>=19||h<5},versNuit=(c,k,n)=>"#"+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+parseInt(n.slice(i,i+2),16)*k).toString(16).padStart(2,"0")).join(""),
+ CIELS=["#3a3a78","#2c4a78","#50376f","#28506a","#33407c","#2a4677","#3b4379","#2d4f78","#4a3a72","#3d3168","#46306a","#37346f"],
+ PSOIR=CIELS.map((n,i)=>{const p=FPAL[i];return[n,versNuit(p[1],.72,n),versNuit(p[2],.56,n),versNuit(versNuit(p[3],.5,n),.35,"#1a1838"),versNuit(p[4],.06,n),"#ffd97e"]});
+const fvars=(i,s)=>(s?PSOIR:FPAL)[i].map((c,k)=>`--p${k}:${c}`).join(";");
 // Chaque paysage devient une image de fond, fabriquée à la première demande : bien plus léger que des centaines de formes dans la page.
 // Sur grand écran elle se répète, ses bords se raccordent. mode : o = route, f = chapitre fermé, e = exercice
 const SABLE=["","#f9dc92","#f3d083","#ebc272","#e9bb66","#fdeebb"],feuilleFonds=document.head.appendChild(document.createElement("style")),faits=new Set;
-const paysage=(i,mode="e")=>{const c=`ps${i}${mode}`;if(!faits.has(c)){faits.add(c);const p=mode==="f"?SABLE:FPAL[i],t=mode==="f"?["#f8e0a0","#dfb15c"]:["#e9a977","#4a2420"];
+const paysage=(i,mode="e")=>{const c=`ps${i}${mode}`;if(!faits.has(c)){faits.add(c);const p=mode==="f"?SABLE:mode==="s"?PSOIR[i]:FPAL[i],t=mode==="f"?["#f8e0a0","#dfb15c"]:["#e9a977","#4a2420"];
  const css=[1,2,3,4,5].map(k=>`.p${k}{fill:${p[k]}}.l${k}{stroke:${p[k]}}`).join("")+`.pn{fill:${mode==="e"?p[5]:"none"}}.pt{fill:${t[0]}}.lt{stroke:${t[0]}}.pk{fill:${t[1]}}.lk{stroke:${t[1]}}.lk,.l1,.l2,.l3,.l4,.l5,.lt{fill:none;stroke-linecap:round;stroke-linejoin:round}text{font-family:system-ui,sans-serif}`;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="390" height="262" viewBox="0 0 390 262"><style>${css}</style>${FS.scene[i]}</svg>`;
  feuilleFonds.append(`.paysage.${c}{background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}")}`)}
@@ -183,6 +187,10 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .unite.ferme{--p0:#ffe7a3!important;--p1:#f9dc92!important;--p2:#f3d083!important;--p3:#ebc272!important;--p4:#e9bb66!important;--p5:#fdeebb!important}
 .unite.ferme:nth-of-type(even){--p0:#fde0a0!important}
 .unite>.panneau,.unite>.chemin{position:relative;z-index:1}
+/* Étoiles : les ombres d'un seul point. Une image répétée faisait tomber le défilement de 60 à 38 images par seconde dans Safari */
+.unite.soir::before{content:"";position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;pointer-events:none;box-shadow:9vw 40px 0 .3px #fff3c9,37vw 87px 0 -.2px #fff3c9,64vw 134px 0 -.4px #fff3c9,88vw 181px 0 .3px #fff3c9,21vw 228px 0 -.2px #fff3c9,76vw 275px 0 -.4px #fff3c9,47vw 322px 0 .3px #fff3c9,9vw 369px 0 -.2px #fff3c9,37vw 416px 0 -.4px #fff3c9,64vw 463px 0 .3px #fff3c9,88vw 510px 0 -.2px #fff3c9,21vw 557px 0 -.4px #fff3c9,76vw 604px 0 .3px #fff3c9,47vw 651px 0 -.2px #fff3c9,9vw 698px 0 -.4px #fff3c9,37vw 745px 0 .3px #fff3c9,64vw 792px 0 -.2px #fff3c9,88vw 839px 0 -.4px #fff3c9,21vw 886px 0 .3px #fff3c9,76vw 933px 0 -.2px #fff3c9,47vw 980px 0 -.4px #fff3c9,9vw 1027px 0 .3px #fff3c9,37vw 1074px 0 -.2px #fff3c9,64vw 1121px 0 -.4px #fff3c9,88vw 1168px 0 .3px #fff3c9,21vw 1215px 0 -.2px #fff3c9,76vw 1262px 0 -.4px #fff3c9,47vw 1309px 0 .3px #fff3c9,9vw 1356px 0 -.2px #fff3c9,37vw 1403px 0 -.4px #fff3c9,64vw 1450px 0 .3px #fff3c9,88vw 1497px 0 -.2px #fff3c9,21vw 1544px 0 -.4px #fff3c9}
+.unite.soir:first-of-type{background:linear-gradient(#ffe7a3,#f7b183 50px,#b56b86 130px,var(--p0) 250px)}.unite.soir:first-of-type::before{top:200px}
+.unite.soir .chemin{--p3:#9a92cc}.unite.soir .trace.ok{stroke:#ffc629}.unite.soir .trace:not(.ok){stroke:#ffffff70}.unite.soir use[href="#fe0"]{--p5:#7f83b8}
 .paysage{position:absolute;left:0;right:0;bottom:0;height:262px;background:center bottom/390px 262px repeat-x;pointer-events:none}
 .chemin>.semis{inset:auto;width:44px;height:44px}
 .dalle span{background:#fffaf0e6;display:inline;padding:1px 7px;border-radius:9px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.unite.ferme .dalle span{background:#fff3cfe6}
